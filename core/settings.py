@@ -126,6 +126,7 @@ INSTALLED_APPS = [
     "pages",
     "projects",
     "leads",
+    "contacts",
 ]
 
 MIDDLEWARE = [

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import Footer from "../components/Footer";
 import Header from "../components/Header";
+import WhatsAppButton from "../components/WhatsAppButton";
 import { routeFromLegacyHash } from "../lib/legacyAnchors";
 
 /**
@@ -50,6 +51,8 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
+      {/* RF-01/RF-09: floating WhatsApp CTA on every route (server-side redirect). */}
+      <WhatsAppButton />
     </>
   );
 }
