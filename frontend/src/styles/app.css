@@ -45,6 +45,36 @@
 }
 
 @layer components {
+  /* RF-02: único momento orquestrado de animação — entrada do conteúdo do
+     hero. Com prefers-reduced-motion: reduce, a regra global do base desliga
+     toda animação; a imagem do hero nunca é animada (candidata ao LCP). */
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .hero-enter > * {
+    animation: hero-in 0.45s var(--ease-standard) both;
+  }
+
+  .hero-enter > *:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  .hero-enter > *:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+
+  .hero-enter > *:nth-child(4) {
+    animation-delay: 0.24s;
+  }
+
   /* Link "Pular para o conteúdo" (RF-01): visível ao receber foco. */
   .skip-link {
     position: fixed;

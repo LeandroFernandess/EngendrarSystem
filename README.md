@@ -4,10 +4,11 @@ Site institucional e de captação de clientes da Engendrar Soluções Mecânica
 Django 6.1 + PostgreSQL 18 (back-end e Admin) + SPA React (front-end, a partir da
 Sprint 1). Especificação completa em [`PRD.md`](PRD.md).
 
-**Estado atual: Sprint 1 (fundação do front-end) concluída.** O back-end sobe em
+**Estado atual: Sprint 2 (home completa e SEO técnico) concluída.** O back-end sobe em
 Docker Compose com PostgreSQL 18, o shell da SPA é renderizado pelo Django com
-SEO por rota, e o front-end React (Vite 8 + Tailwind 4) roda em dev server com
-HMR ou build com cache imutável via WhiteNoise.
+SEO por rota, a home tem as 7 seções com serviços vindos de `/api/services/`
+(com fallback estático), sitemap/robots/JSON-LD publicados e linha de base de
+performance registrada em `docs/PERFORMANCE_VALIDATION_REPORT.md`.
 
 ## Requisitos
 
@@ -21,8 +22,10 @@ HMR ou build com cache imutável via WhiteNoise.
 ```text
 core/        # projeto Django: settings (django-environ), urls, wsgi/asgi
 base/        # infraestrutura compartilhada: TimeStampedModel, wait_for_db, migrate_locked
-pages/       # shell da SPA (spa.html), SEO por rota, /health/, template tag do Vite
+pages/       # shell da SPA (spa.html), SEO por rota, sitemap, robots, /health/, template tag do Vite
+leads/       # Service (seed por migração), /api/services/ (formulário de leads na S6)
 frontend/    # SPA React (Vite 8, React 19, TypeScript, Tailwind 4, Vitest, Playwright)
+scripts/     # scripts de operação (medição Lighthouse, deploy/backup na S8)
 ```
 
 ## Setup local
@@ -118,6 +121,14 @@ Cada regra de negócio tem ao menos um teste automatizado (RNF-11).
   com shell; rota desconhecida → HTTP 404 com o shell e `noindex`.
 - **Template tag do Vite** (RF-01, D-02): modo dev (HMR) e modo manifest
   (assets com hash + modulepreload).
+- **Serviços** (RF-02): `GET /api/services/` com os 6 serviços da tabela 1.2
+  (seed idempotente por migração), somente ativos, por `display_order`;
+  POST → 405.
+- **SEO técnico** (RNF-09): `sitemap.xml` com as 6 rotas públicas;
+  `robots.txt` bloqueando `ADMIN_URL` e `/api/`; JSON-LD `LocalBusiness`
+  (nome, razão social, CNPJ, matriz em Cataguases/MG, `areaServed`,
+  e-mail) no shell com slot de nonce CSP; preload do hero por `media` na
+  home (mobile ≤ 640 px e desktop).
 
 **Front-end (Vitest + Playwright):**
 
@@ -128,6 +139,10 @@ Cada regra de negócio tem ao menos um teste automatizado (RNF-11).
 - `Layout`: skip link primeiro focável, `<main>` focável, redirecionamento
   das 8 âncoras legadas do portfólio (RF-01).
 - `NotFound`: mensagem e link para `/` (RF-01).
+- `About` (home): 7 seções na ordem, CTAs do hero e da chamada final, imagens
+  do hero com dimensões explícitas, serviços via API e fallback estático
+  (RF-02).
+- `loadServices`: sucesso da API, fallback em falha/5xx/corpo inválido (RF-02).
 - Varredura de cores literais fora de `tokens.css` (RNF-02).
 - **E2E Playwright** (RNF-01 + DoD): sem overflow horizontal em
   320/360/768/1280/1920 px em todas as rotas públicas; skip link focado
@@ -149,6 +164,22 @@ Cada regra de negócio tem ao menos um teste automatizado (RNF-11).
 
 - [`PRD.md`](PRD.md) — requisitos, arquitetura, sprints e plano de deploy
 - [`docs/politica-de-privacidade.md`](docs/politica-de-privacidade.md) — rascunho v1.0 (publicação condicionada a DP-08)
+- [`docs/adr/`](docs/adr/) — decisões registradas (orientações de design da S1)
+- [`docs/PERFORMANCE_VALIDATION_REPORT.md`](docs/PERFORMANCE_VALIDATION_REPORT.md) — linha de base Lighthouse (5 execuções por perfil)
+
+## Performance
+
+Medição de linha de base (laboratório local, 5 execuções por perfil):
+
+```bash
+# build production-like no ar (docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d app)
+CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  scripts/measure_lighthouse_home.sh /tmp/lighthouse-home
+```
+
+Metas (RNF-03): Performance ≥ 91 (mediana de 5 execuções) em mobile e desktop;
+LCP ≤ 2,5 s mobile; CLS ≤ 0,05; TBT ≤ 150 ms. Resultados e medianas em
+`docs/PERFORMANCE_VALIDATION_REPORT.md`.
 
 ## Roadmap
 
