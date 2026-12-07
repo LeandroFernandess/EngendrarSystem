@@ -31,6 +31,16 @@ def spa_not_found(request, exception=None):
     return response
 
 
+def spa_project_detail(request, slug: str):
+    """SPA shell for /projetos/{slug}: 404 when the slug does not exist or
+    the project is unpublished (RF-04, section 7.5)."""
+    from projects.models import Project
+
+    if not Project.objects.filter(slug=slug, is_published=True).exists():
+        return spa_not_found(request)
+    return spa_shell(request, route="/projetos/{slug}", slug=slug)
+
+
 def robots_txt(request):
     """robots.txt: blocks ADMIN_URL and /api/, points to the sitemap (RNF-09)."""
     lines = [

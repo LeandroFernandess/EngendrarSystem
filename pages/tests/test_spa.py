@@ -30,13 +30,39 @@ class SpaShellSeoTests(TestCase):
                 self.assertContains(response, f'property="og:url" content="{SITE_URL}{route}"')
                 self.assertContains(response, 'property="og:locale" content="pt_BR"')
 
-    def test_project_slug_route_serves_shell(self):
+    def test_published_project_slug_serves_shell(self):
+        from io import BytesIO
+
+        from django.core.files.base import ContentFile
+        from PIL import Image
+
+        from projects.models import Project
+
+        buffer = BytesIO()
+        Image.new("RGB", (200, 150), color=(200, 180, 140)).save(buffer, format="JPEG")
+        project = Project.objects.create(
+            title="Pórtico de Elevação",
+            slug="portico-de-elevacao",
+            summary="Resumo.",
+            technical="Técnico.",
+            solves="Resolve.",
+            description="Descrição.",
+            cover_alt="Pórtico — imagem 1",
+            display_order=1,
+            is_published=True,
+        )
+        project.cover_image.save("cover.jpg", ContentFile(buffer.getvalue()), save=True)
         response = self.client.get("/projetos/portico-de-elevacao")
         self.assertEqual(response.status_code, 200)
         self.assertContains(
             response,
             f'rel="canonical" href="{SITE_URL}/projetos/portico-de-elevacao"',
         )
+
+    def test_unknown_project_slug_returns_404_with_shell(self):
+        response = self.client.get("/projetos/portico-de-elevacao")
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, 'id="root"', status_code=404)
 
     def test_unknown_route_returns_404_with_shell(self):
         response = self.client.get("/rota-inexistente")
