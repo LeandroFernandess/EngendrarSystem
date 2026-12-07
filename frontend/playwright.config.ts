@@ -17,7 +17,7 @@ export default defineConfig({
   webServer: {
     // The e2e override serves the built manifest (VITE_DEV_MODE=False).
     command:
-      "docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d app",
+      "cd .. && docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d app",
     url: "http://localhost:8000/health/",
     reuseExistingServer: true,
     timeout: 120_000,

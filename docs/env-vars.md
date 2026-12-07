@@ -29,8 +29,19 @@ nunca são versionados (RNF-13).
 |---|---|---|
 | `IP_HASH_SALT` | *(string aleatória ≥ 32)* | **Secret.** IP armazenado apenas como SHA-256(IP + sal) |
 | `RATE_LIMIT_CONTACT` | `5/h` | Contato (RF-08); excedente → 429 + `Retry-After` |
-| `RATE_LIMIT_LEADS` | `5/h,20/d` | Leads (Sprint 6, RF-10) |
-| `CONTACT_RETENTION_DAYS` | `365` | Retenção de contatos (RNF-08; anonimização em S6) |
+| `RATE_LIMIT_LEADS` | `5/h,20/d` | Leads (RF-10); excedente → 429 + `Retry-After` |
+| `LEAD_RETENTION_DAYS` | `730` | Retenção de leads (RNF-08; `anonymize_expired_records`) |
+| `CONTACT_RETENTION_DAYS` | `365` | Retenção de contatos (RNF-08; `anonymize_expired_records`) |
+| `PRIVACY_POLICY_VERSION` | `2026-12-v1` | Gravada em cada consentimento (RF-10/RF-13); trocar ao publicar revisão jurídica (DP-08) |
+
+## Cron do host (seção 12.6)
+
+```cron
+# Reenvio de notificações pendentes (RF-11) — a cada 15 min
+*/15 * * * * cd /srv/engendrar && .venv/bin/python manage.py resend_pending_notifications >> /var/log/engendrar/resend.log 2>&1
+# Anonimização por retenção (RNF-08) — diário, madrugada
+15 3 * * * cd /srv/engendrar && .venv/bin/python manage.py anonymize_expired_records >> /var/log/engendrar/anonymize.log 2>&1
+```
 
 ## Reenvio de notificações (RF-11, seção 12.6)
 

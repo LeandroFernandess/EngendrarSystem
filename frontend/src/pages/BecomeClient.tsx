@@ -1,24 +1,449 @@
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent, ChangeEvent } from "react";
 import { Link } from "react-router";
+import { maskPhone } from "../lib/contactValidation";
+import { maskCnpj } from "../lib/cnpj";
+import { postJson } from "../lib/api";
+import {
+  CITY_MAX,
+  CONTACT_NAME_MAX,
+  DESCRIPTION_MAX,
+  JOB_TITLE_MAX,
+  LEGAL_NAME_MAX,
+  SEGMENT_OTHER_MAX,
+  TRADE_NAME_MAX,
+  validateLead,
+  type LeadErrors,
+  type LeadValues,
+} from "../lib/leadValidation";
 
 /**
- * "Seja um cliente" (RF-10). Sprint 1 ships the route; the lead form with
- * LGPD consent, Admin management and e-mail notification arrive in
- * Sprints 5-6.
+ * "Seja um cliente" (RF-10): lead form with mirrored validation, progress
+ * mask, visible counter, focus on the first invalid field, sessionStorage
+ * draft (RF-10: preserved when the visitor opens the privacy policy) and
+ * the WhatsApp CTA with `origem=seja-cliente` (RF-09).
+ *
+ * The honeypot field `website` is a hidden input; bots filling it get the
+ * identical success (server-side, nothing is recorded).
  */
+
+const EMPTY: LeadValues = {
+  cnpj: "",
+  legal_name: "",
+  trade_name: "",
+  contact_name: "",
+  job_title: "",
+  email: "",
+  phone: "",
+  city: "",
+  state: "",
+  segment: "",
+  segment_other: "",
+  services: [],
+  demand_type: "",
+  desired_deadline: "",
+  description: "",
+  referral_source: "",
+  privacy_consent: false,
+};
+
+const SEGMENTS: Array<[string, string]> = [
+  ["boilermaking", "Caldeiraria"],
+  ["metalworking", "Metalúrgica"],
+  ["machining", "Usinagem"],
+  ["equipment_manufacturer", "Fabricante de equipamentos"],
+  ["industrial_maintenance", "Manutenção industrial"],
+  ["industry_other", "Indústria — outro ramo"],
+  ["other", "Outro"],
+];
+
+const SERVICES: Array<[string, string]> = [
+  ["mechanical_design", "Desenvolvimento de projetos mecânicos, máquinas e dispositivos"],
+  ["modeling_detailing", "Modelagem 3D e detalhamento técnico para fabricação"],
+  ["components_assemblies", "Desenvolvimento de componentes e conjuntos mecânicos"],
+  ["steel_structures", "Projetos e documentação de estruturas metálicas"],
+  ["bom_documentation", "Elaboração de listas de materiais e documentação técnica"],
+  ["technical_support", "Apoio técnico às equipes de engenharia e manutenção industrial"],
+];
+
+const DEADLINES: Array<[string, string]> = [
+  ["urgent", "Até 15 dias"],
+  ["days_30", "Até 30 dias"],
+  ["days_60", "Até 60 dias"],
+  ["days_90_plus", "90 dias ou mais"],
+  ["undefined", "A definir"],
+];
+
+const REFERRALS: Array<[string, string]> = [
+  ["google", "Google"],
+  ["linkedin", "LinkedIn"],
+  ["instagram", "Instagram"],
+  ["referral", "Indicação"],
+  ["event", "Evento/feira"],
+  ["portfolio", "Portfólio anterior"],
+  ["other", "Outro"],
+];
+
+const DRAFT_KEY = "lead-draft";
+
+const UFS = [
+  "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS",
+  "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC",
+  "SP", "SE", "TO",
+];
+
 export default function BecomeClient() {
-  return (
-    <section className="mx-auto max-w-[var(--container-site)] px-4 py-16 sm:px-6">
-      <h1 className="text-3xl font-bold">Seja um cliente</h1>
-      <p className="mt-3 max-w-xl text-lg text-fg-soft">
-        O formulário de solicitação chega na Sprint 6. Enquanto isso, fale
-        com a gente pelo canal de contato.
-      </p>
-      <Link
-        to="/contato"
-        className="mt-6 inline-flex min-h-12 items-center rounded-[var(--radius-sm)] bg-accent px-6 font-semibold text-on-accent transition-colors hover:bg-accent-strong"
+  const [values, setValues] = useState<LeadValues>(() => {
+    try {
+      const draft = sessionStorage.getItem(DRAFT_KEY);
+      if (draft) return { ...EMPTY, ...(JSON.parse(draft) as LeadValues) };
+    } catch {
+      // Corrupt draft is ignored.
+    }
+    return EMPTY;
+  });
+  const [errors, setErrors] = useState<LeadErrors>({});
+  const [status, setStatus] = useState<{ kind: "success" | "error" | "sending" | null; text: string }>({
+    kind: null,
+    text: "",
+  });
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Draft in sessionStorage (RF-10): survives opening the privacy policy in
+  // the same tab; removed after a successful send (form is blank again).
+  useEffect(() => {
+    const isBlank =
+      !values.cnpj && !values.contact_name && !values.email && !values.description;
+    try {
+      if (isBlank) sessionStorage.removeItem(DRAFT_KEY);
+      else sessionStorage.setItem(DRAFT_KEY, JSON.stringify(values));
+    } catch {
+      // Storage full/unavailable: keep going without the draft.
+    }
+  }, [values]);
+
+  const setField = <K extends keyof LeadValues>(name: K, value: LeadValues[K]) => {
+    setValues((current) => ({ ...current, [name]: value }));
+    setErrors((current) => {
+      if (!current[name]) return current;
+      const next = { ...current };
+      delete next[name];
+      return next;
+    });
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const found = validateLead(values);
+    setErrors(found);
+    const firstInvalid = (Object.keys(found) as Array<keyof LeadValues>)[0];
+    if (firstInvalid) {
+      setStatus({ kind: "error", text: "Verifique os campos destacados." });
+      formRef.current?.querySelector<HTMLElement>(`#lead-${firstInvalid}`)?.focus();
+      return;
+    }
+    setStatus({ kind: "sending", text: "Enviando…" });
+    const result = await postJson("/api/leads/", {
+      cnpj: values.cnpj,
+      legal_name: values.legal_name.trim(),
+      trade_name: values.trade_name.trim(),
+      contact_name: values.contact_name.trim(),
+      job_title: values.job_title.trim(),
+      email: values.email.trim().toLowerCase(),
+      phone: values.phone.replace(/\D+/g, ""),
+      city: values.city.trim(),
+      state: values.state,
+      segment: values.segment,
+      segment_other: values.segment_other.trim(),
+      services: values.services,
+      demand_type: values.demand_type,
+      desired_deadline: values.desired_deadline,
+      description: values.description.trim(),
+      referral_source: values.referral_source,
+      privacy_consent: values.privacy_consent,
+      website: "",
+    });
+    if (result.ok) {
+      setStatus({ kind: "success", text: result.data.message });
+      setValues(EMPTY);
+      try {
+        sessionStorage.removeItem(DRAFT_KEY);
+      } catch {
+        // ignore
+      }
+      return;
+    }
+    if (result.error.fields) {
+      setErrors(result.error.fields as LeadErrors);
+    }
+    setStatus({ kind: "error", text: result.error.message });
+  };
+
+  const descriptionCount = values.description.length;
+  const sending = status.kind === "sending";
+
+  const textField = (
+    name: keyof LeadValues,
+    label: string,
+    options: {
+      type?: string;
+      maxLength?: number;
+      autoComplete?: string;
+      placeholder?: string;
+      onBeforeChange?: (value: string) => string;
+    } = {},
+  ) => (
+    <div className="field">
+      <label htmlFor={`lead-${name}`}>
+        {label} <span className="req">{options.type === "email" || name === "cnpj" || name === "phone" ? "*" : name === "trade_name" || name === "job_title" || name === "referral_source" ? "" : "*"}</span>
+      </label>
+      <input
+        type={options.type ?? "text"}
+        id={`lead-${name}`}
+        name={name}
+        value={String(values[name] ?? "")}
+        onChange={(event: ChangeEvent<HTMLInputElement>) =>
+          setField(
+            name,
+            (options.onBeforeChange?.(event.target.value) ?? event.target.value) as never,
+          )
+        }
+        maxLength={options.maxLength}
+        autoComplete={options.autoComplete}
+        placeholder={options.placeholder}
+        aria-describedby={`lead-${name}-error`}
+        aria-invalid={errors[name] ? true : undefined}
+      />
+      <span className="field-error" id={`lead-${name}-error`} role="alert">
+        {errors[name] ?? ""}
+      </span>
+    </div>
+  );
+
+  const selectField = (
+    name: keyof LeadValues,
+    label: string,
+    choices: Array<[string, string]>,
+  ) => (
+    <div className="field">
+      <label htmlFor={`lead-${name}`}>
+        {label} <span className="req">*</span>
+      </label>
+      <select
+        id={`lead-${name}`}
+        name={name}
+        value={String(values[name] ?? "")}
+        onChange={(event) => setField(name, event.target.value as never)}
+        aria-describedby={`lead-${name}-error`}
+        aria-invalid={errors[name] ? true : undefined}
       >
-        Ir para o contato
-      </Link>
+        <option value="">Selecione…</option>
+        {choices.map(([code, label]) => (
+          <option key={code} value={code}>
+            {label}
+          </option>
+        ))}
+      </select>
+      <span className="field-error" id={`lead-${name}-error`} role="alert">
+        {errors[name] ?? ""}
+      </span>
+    </div>
+  );
+
+  return (
+    <section className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
+      <h1 className="text-3xl font-bold">Seja um cliente</h1>
+      <p className="mt-3 text-lg text-fg-soft">
+        Formulário para indústrias, fabricantes, equipes de engenharia e
+        manutenção e parceiros de fabricação. Respondemos em até 1 dia útil.
+      </p>
+      <div className="mt-6">
+        <a href="/api/whatsapp/?origem=seja-cliente" className="btn-outline">
+          Conversar pelo WhatsApp
+        </a>
+      </div>
+
+      <form ref={formRef} className="contact-form mt-10" onSubmit={handleSubmit} noValidate>
+        {/* Honeypot (RF-10): hidden from real users; empty on legitimate sends. */}
+        <div aria-hidden="true" className="hp-field">
+          <label htmlFor="lead-website">Website</label>
+          <input type="text" id="lead-website" name="website" tabIndex={-1} autoComplete="off" value="" onChange={() => undefined} readOnly />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          {textField("cnpj", "CNPJ", { maxLength: 18, autoComplete: "off", placeholder: "00.000.000/0000-00", onBeforeChange: maskCnpj })}
+          {textField("legal_name", "Razão social", { maxLength: LEGAL_NAME_MAX, autoComplete: "organization" })}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {textField("trade_name", "Nome fantasia", { maxLength: TRADE_NAME_MAX })}
+          {textField("contact_name", "Nome do responsável", { maxLength: CONTACT_NAME_MAX, autoComplete: "name" })}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {textField("job_title", "Cargo", { maxLength: JOB_TITLE_MAX })}
+          {textField("email", "E-mail corporativo", { type: "email", maxLength: 254, autoComplete: "email" })}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {textField("phone", "Telefone / WhatsApp", { type: "tel", maxLength: 16, autoComplete: "tel", placeholder: "(31) 9 1234-1234", onBeforeChange: maskPhone })}
+          {textField("city", "Cidade", { maxLength: CITY_MAX })}
+          {selectField("state", "UF", UFS.map((uf) => [uf, uf]))}
+        </div>
+        {selectField("segment", "Segmento de atuação", SEGMENTS)}
+        {values.segment === "other" && (
+          <div className="field">
+            <label htmlFor="lead-segment_other">
+              Qual segmento? <span className="req">*</span>
+            </label>
+            <input
+              type="text"
+              id="lead-segment_other"
+              name="segment_other"
+              value={values.segment_other}
+              onChange={(event) => setField("segment_other", event.target.value)}
+              maxLength={SEGMENT_OTHER_MAX}
+              aria-describedby="lead-segment_other-error"
+              aria-invalid={errors.segment_other ? true : undefined}
+            />
+            <span className="field-error" id="lead-segment_other-error" role="alert">
+              {errors.segment_other ?? ""}
+            </span>
+          </div>
+        )}
+
+        <fieldset className="field">
+          <legend>
+            Serviços de interesse <span className="req">*</span>
+          </legend>
+          <div className="grid gap-2">
+            {SERVICES.map(([code, label]) => (
+              <label key={code} className="inline-flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="services"
+                  value={code}
+                  checked={values.services.includes(code)}
+                  onChange={(event) =>
+                    setField(
+                      "services",
+                      event.target.checked
+                        ? [...values.services, code]
+                        : values.services.filter((code_) => code_ !== code),
+                    )
+                  }
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+          <span className="field-error" id="lead-services-error" role="alert">
+            {errors.services ?? ""}
+          </span>
+        </fieldset>
+
+        <fieldset className="field">
+          <legend>
+            Tipo de demanda <span className="req">*</span>
+          </legend>
+          <div className="flex gap-6">
+            {[
+              ["one_off", "Pontual"],
+              ["recurring", "Recorrente"],
+            ].map(([code, label]) => (
+              <label key={code} className="inline-flex items-center gap-2 text-sm">
+                <input
+                  type="radio"
+                  name="demand_type"
+                  value={code}
+                  checked={values.demand_type === code}
+                  onChange={() => setField("demand_type", code)}
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+          <span className="field-error" id="lead-demand_type-error" role="alert">
+            {errors.demand_type ?? ""}
+          </span>
+        </fieldset>
+
+        {selectField("desired_deadline", "Prazo desejado", DEADLINES)}
+
+        <div className="field">
+          <label htmlFor="lead-description">
+            Descrição da necessidade <span className="req">*</span>
+          </label>
+          <textarea
+            id="lead-description"
+            name="description"
+            value={values.description}
+            onChange={(event) => setField("description", event.target.value)}
+            maxLength={DESCRIPTION_MAX}
+            rows={6}
+            aria-describedby="lead-description-counter lead-description-error"
+            aria-invalid={errors.description ? true : undefined}
+          />
+          <span className="field-counter" id="lead-description-counter" aria-live="polite">
+            {descriptionCount} / {DESCRIPTION_MAX}
+          </span>
+          <span className="field-error" id="lead-description-error" role="alert">
+            {errors.description ?? ""}
+          </span>
+        </div>
+
+        <div className="field">
+          <label htmlFor="lead-referral_source">Como conheceu a Engendrar</label>
+          <select
+            id="lead-referral_source"
+            name="referral_source"
+            value={values.referral_source}
+            onChange={(event) => setField("referral_source", event.target.value)}
+            aria-describedby="lead-referral_source-error"
+          >
+            <option value="">Selecione…</option>
+            {REFERRALS.map(([code, label]) => (
+              <option key={code} value={code}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="field">
+          <label className="inline-flex items-start gap-2 text-sm" htmlFor="lead-privacy_consent">
+            <input
+              type="checkbox"
+              id="lead-privacy_consent"
+              name="privacy_consent"
+              checked={values.privacy_consent}
+              onChange={(event) => setField("privacy_consent", event.target.checked)}
+              aria-describedby="lead-privacy_consent-error"
+              aria-invalid={errors.privacy_consent ? true : undefined}
+            />
+            <span>
+              Li e concordo com a{" "}
+              <Link to="/politica-de-privacidade" className="underline">
+                Política de Privacidade
+              </Link>{" "}
+              e autorizo o contato da Engendrar sobre esta solicitação.
+            </span>
+          </label>
+          <span className="field-error" id="lead-privacy_consent-error" role="alert">
+            {errors.privacy_consent ?? ""}
+          </span>
+        </div>
+
+        <button type="submit" className="btn-primary" disabled={sending}>
+          {sending ? "Enviando…" : "Enviar solicitação"}
+        </button>
+        <p
+          className="form-status"
+          id="lead-status"
+          role="status"
+          aria-live="polite"
+          data-kind={status.kind ?? undefined}
+        >
+          {status.text}
+        </p>
+      </form>
     </section>
   );
 }

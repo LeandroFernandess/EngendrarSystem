@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Novo lead — Engendrar</title>
+    <style>
+      body { margin: 0; padding: 24px; background: #f5f5f4; font-family: -apple-system, "Segoe UI", Arial, sans-serif; color: #1c1917; }
+      .card { max-width: 620px; margin: 0 auto; background: #ffffff; border: 1px solid #e7e5e4; border-radius: 8px; padding: 24px; }
+      .title { font-size: 18px; font-weight: 700; margin: 0 0 16px; }
+      .table { width: 100%; border-collapse: collapse; }
+      .label { width: 38%; color: #57534e; font-size: 13px; padding: 6px 8px; border-bottom: 1px solid #f0efee; vertical-align: top; }
+      .value { font-size: 13px; padding: 6px 8px; border-bottom: 1px solid #f0efee; vertical-align: top; }
+      .section-title { font-size: 14px; font-weight: 700; margin: 20px 0 8px; }
+      .message { background: #f5f5f4; border-radius: 6px; padding: 12px; font-size: 13px; white-space: pre-wrap; }
+      .footer { max-width: 620px; margin: 12px auto 0; color: #78716c; font-size: 11px; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1 class="title">Novo lead — Engendrar</h1>
+      <table class="table">
+        <tr><td class="label">CNPJ</td><td class="value">{{ cnpj_display }}</td></tr>
+        <tr><td class="label">Razão social</td><td class="value">{{ lead.legal_name }}</td></tr>
+        <tr><td class="label">Nome fantasia</td><td class="value">{{ lead.trade_name|default:"—" }}</td></tr>
+        <tr><td class="label">Responsável</td><td class="value">{{ lead.contact_name }}{% if lead.job_title %} — {{ lead.job_title }}{% endif %}</td></tr>
+        <tr><td class="label">E-mail</td><td class="value">{{ lead.email }}</td></tr>
+        <tr><td class="label">Telefone</td><td class="value">{{ phone_display }}</td></tr>
+        <tr><td class="label">Cidade/UF</td><td class="value">{{ lead.city }}/{{ lead.state }}</td></tr>
+        <tr><td class="label">Segmento</td><td class="value">{{ lead.get_segment_display }}{% if lead.segment_other %} ({{ lead.segment_other }}){% endif %}</td></tr>
+        <tr><td class="label">Serviços de interesse</td><td class="value">{% for service in lead.services.all %}{{ service.name }}{% if not forloop.last %}; {% endif %}{% empty %}—{% endfor %}</td></tr>
+        <tr><td class="label">Tipo de demanda</td><td class="value">{{ lead.get_demand_type_display }}</td></tr>
+        <tr><td class="label">Prazo desejado</td><td class="value">{{ lead.get_desired_deadline_display }}</td></tr>
+        <tr><td class="label">Como conheceu</td><td class="value">{{ lead.get_referral_source_display|default:"—" }}</td></tr>
+        <tr><td class="label">Recebido em</td><td class="value">{{ sent_at }}</td></tr>
+      </table>
+      <h2 class="section-title">Descrição</h2>
+      <div class="message">{{ lead.description }}</div>
+    </div>
+    <p class="footer">Lead #{{ lead.pk }} · Admin: {{ admin_url }}</p>
+  </body>
+</html>

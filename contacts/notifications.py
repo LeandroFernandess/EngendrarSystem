@@ -7,40 +7,21 @@ response to the visitor stays 201.
 """
 
 import logging
-import re
 
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
-from django.db import transaction
 from django.template.loader import render_to_string
 from django.utils import timezone
-from django.utils.timezone import localtime
+
+from base.mail import (  # noqa: F401 (re-export)
+    _sent_at_display,  # noqa: F401 (re-export)
+    format_phone_for_display,
+    sanitize_subject,
+)
 
 logger = logging.getLogger("contacts.notifications")
 
-_SUBJECT_STRIP_RE = re.compile(r"[\x00-\x1f\x7f\r\n\t]+")
 SUBJECT_MAX_LENGTH = 120
-
-
-def sanitize_subject(subject: str) -> str:
-    """Strip control characters/line breaks (header injection) and truncate (RF-11)."""
-    cleaned = _SUBJECT_STRIP_RE.sub(" ", subject).strip()
-    return cleaned[:SUBJECT_MAX_LENGTH]
-
-
-def _sent_at_display(created_at) -> str:
-    """Timestamp in America/Sao_Paulo for the e-mail body (RF-11)."""
-    return localtime(created_at).strftime("%d/%m/%Y às %H:%M")
-
-
-def format_phone_for_display(digits: str) -> str:
-    """Display format of a 10/11-digit number, for the e-mail body (RF-08)."""
-    d = re.sub(r"\D", "", digits or "")[:11]
-    if len(d) == 11:
-        return f"({d[0:2]}) {d[2:3]} {d[3:7]}-{d[7:11]}"
-    if len(d) == 10:
-        return f"({d[0:2]}) {d[2:6]}-{d[6:10]}"
-    return d
 
 
 def build_contact_email(msg) -> EmailMultiAlternatives:
@@ -80,19 +61,3 @@ def send_notification(msg) -> bool:
     msg.notified_at = timezone.now()
     msg.save(update_fields=["notified_at", "updated_at"])
     return True
-
-
-def notify_async(msg) -> None:
-    """Queue the send after the current transaction commits (D-06, RF-11)."""
-    message_pk = msg.pk
-
-    def _send() -> None:
-        from contacts.models import ContactMessage
-
-        try:
-            message = ContactMessage.objects.get(pk=message_pk)
-        except ContactMessage.DoesNotExist:
-            return
-        send_notification(message)
-
-    transaction.on_commit(_send)

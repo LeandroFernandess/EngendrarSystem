@@ -128,7 +128,7 @@ class ResendCommandTests(TestCase):
         with (
             patch("contacts.notifications.send_notification", return_value=False),
             patch(
-                "contacts.management.commands.resend_pending_notifications.notifications.send_notification",
+                "contacts.management.commands.resend_pending_notifications.contact_notifications.send_notification",
                 return_value=False,
             ),
         ):

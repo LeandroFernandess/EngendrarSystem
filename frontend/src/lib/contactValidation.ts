@@ -34,7 +34,7 @@ export function maskPhone(value: string): string {
   return `(${ddd}) ${rest.slice(0, 1)} ${rest.slice(1, 5)}-${rest.slice(5)}`;
 }
 
-const EMAIL_RE =
+export const EMAIL_RE =
   /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/;
 
 // Same disposable-domain list as the server (portfolio rule, RF-08).
@@ -67,15 +67,7 @@ function hasControlChars(value: string): boolean {
   return /[\x00-\x1f\x7f]/.test(value);
 }
 
-function isDisposableEmail(email: string): boolean {
-  const at = email.lastIndexOf("@");
-  if (at < 0) return true;
-  const domain = email.slice(at + 1).toLowerCase();
-  if (!domain.includes(".")) return true;
-  if (DISPOSABLE_DOMAINS.has(domain)) return true;
-  const local = email.slice(0, at).toLowerCase();
-  return domain === `${local}.com`;
-}
+
 
 export type ContactErrors = Partial<Record<keyof ContactValues, string>>;
 
@@ -100,11 +92,9 @@ export function validateContact(values: ContactValues): ContactErrors {
     errors.phone = "Telefone inválido. Use o formato (31) 9 1234-1234.";
   }
 
-  const email = values.email.trim().toLowerCase();
-  if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
-    errors.email = "E-mail inválido.";
-  } else if (isDisposableEmail(email)) {
-    errors.email = "Por favor, use um provedor de e-mail válido.";
+  {
+    const [valid, message] = validateContactEmail(values.email);
+    if (!valid) errors.email = message;
   }
 
   const message = values.message.trim();
@@ -113,4 +103,27 @@ export function validateContact(values: ContactValues): ContactErrors {
   }
 
   return errors;
+}
+
+/**
+ * Shared e-mail check: format, 254-char cap and disposable rejection —
+ * returns `[ok, message]` like the server's `validate_contact_email`.
+ */
+export function validateContactEmail(value: string): [boolean, string] {
+  const email = (value || "").trim().toLowerCase();
+  if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
+    return [false, "E-mail inválido."];
+  }
+  const at = email.lastIndexOf("@");
+  if (at > 0) {
+    const domain = email.slice(at + 1);
+    if (DISPOSABLE_DOMAINS.has(domain)) {
+      return [false, "Por favor, use um provedor de e-mail válido."];
+    }
+    const local = email.slice(0, at);
+    if (domain === `${local}.com`) {
+      return [false, "Por favor, use um provedor de e-mail válido."];
+    }
+  }
+  return [true, ""];
 }

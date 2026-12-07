@@ -11,8 +11,10 @@ so the cron log records it.
 
 from django.core.management.base import BaseCommand
 
-from contacts import notifications
+from contacts import notifications as contact_notifications
 from contacts.models import ContactMessage
+from leads import notifications as lead_notifications
+from leads.models import Lead
 
 
 class Command(BaseCommand):
@@ -26,13 +28,21 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        pending = ContactMessage.objects.filter(notified_at__isnull=True)
+        pending_contacts = ContactMessage.objects.filter(notified_at__isnull=True)
+        pending_leads = Lead.objects.filter(notified_at__isnull=True)
         if options["dry_run"]:
-            self.stdout.write(f"Pendentes: {pending.count()}")
+            self.stdout.write(
+                f"Pendentes: {pending_leads.count()} lead(s), {pending_contacts.count()} contato(s)"
+            )
             return
         sent = failed = 0
-        for message in pending:
-            if notifications.send_notification(message):
+        for message in pending_contacts:
+            if contact_notifications.send_notification(message):
+                sent += 1
+            else:
+                failed += 1
+        for lead in pending_leads:
+            if lead_notifications.send_notification(lead):
                 sent += 1
             else:
                 failed += 1

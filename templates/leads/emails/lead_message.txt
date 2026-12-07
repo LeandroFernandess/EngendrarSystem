@@ -1,0 +1,26 @@
+Novo lead — Engendrar Soluções Mecânicas
+
+Recebido em {{ sent_at }} (horário de São Paulo).
+
+CNPJ: {{ cnpj_display }}
+Razão social: {{ lead.legal_name }}
+Nome fantasia: {{ lead.trade_name|default:"—" }}
+Responsável: {{ lead.contact_name }}{% if lead.job_title %} — {{ lead.job_title }}{% endif %}
+E-mail: {{ lead.email }}
+Telefone: {{ phone_display }}
+Cidade/UF: {{ lead.city }}/{{ lead.state }}
+Segmento: {{ lead.get_segment_display }}{% if lead.segment_other %} ({{ lead.segment_other }}){% endif %}
+Serviços de interesse:
+{% for service in lead.services.all %}- {{ service.name }}
+{% endfor %}{% if not lead.services.all %}- (nenhum)
+{% endif %}
+Tipo de demanda: {{ lead.get_demand_type_display }}
+Prazo desejado: {{ lead.get_desired_deadline_display }}
+Como conheceu: {{ lead.get_referral_source_display|default:"—" }}
+
+Descrição:
+{{ lead.description }}
+
+---
+Lead #{{ lead.pk }} · Admin: {{ admin_url }}
+Este e-mail foi enviado automaticamente pelo site.

@@ -2,6 +2,7 @@
 
 import json
 
+from django.conf import settings
 from django.core import mail
 from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
@@ -158,10 +159,7 @@ class ContactNotificationTests(ContactApiBase):
         self.assertEqual(len(mail.outbox), 1)
         email = mail.outbox[0]
         self.assertEqual(email.subject, f"Novo contato — {VALID['company']}")
-        self.assertEqual(
-            email.from_email,
-            "Engendrar Soluções Mecânicas <engendrarsolucoesmecanicas@gmail.com>",
-        )
+        self.assertEqual(email.from_email, settings.DEFAULT_FROM_EMAIL)
         self.assertEqual(email.reply_to, [VALID["email"]])
         self.assertIn(VALID["company"], email.body)
         html_body = email.alternatives[0][0]

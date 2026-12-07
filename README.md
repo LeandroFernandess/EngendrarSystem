@@ -152,6 +152,23 @@ O banco de desenvolvimento também é publicado em `127.0.0.1:5432`
   `docs/env-vars.md`). Página `/contato` com máscara, contador `n / 500`
   (`aria-live`), erros por `aria-describedby` e botão flutuante global de
   WhatsApp (`WhatsAppButton`, RF-01).
+- **Seja um cliente (Sprint 6)** (RF-10/RF-11/RF-12/RF-13):
+  `POST /api/leads/` (honeypot, CSRF, limite `5/h,20/d`, consentimento
+  gravado com versão da política e hash do IP), CNPJ alfanumérico
+  (IN RFB 2.229/2024) validado dos dois lados (`base/validators.py` +
+  `lib/cnpj.ts`, fixtures `12.ABC.345/01DE-35` e `70.166.313/0001-08`),
+  Admin de leads (lista, filtros, busca, dados enviados somente leitura,
+  `internal_notes`, `status_changed_at`, ações "Reenviar notificação",
+  "Marcar como Em contato" e "Anonimizar dados pessoais"; exclusão só
+  superusuário), comando `anonymize_expired_records` (730 d leads /
+  365 d contatos), `GET /api/privacy-policy/` (Markdown de `docs/` como
+  fonte única, renderizado no servidor) e página `/seja-cliente` com
+  máscara de CNPJ, validação espelhada, foco no primeiro erro e rascunho
+  em `sessionStorage`.
+
+> **DP-08 (bloqueio de go-live):** a página de privacidade serve o rascunho
+> v1.0 com campos `[PREENCHER]`; publicar só após revisão jurídica e
+> atualizar `PRIVACY_POLICY_VERSION`.
 
 ## Testes
 
