@@ -1,25 +1,46 @@
 """Public shell views (RF-01): SPA shell with per-route SEO, 404 and health."""
 
+from django.conf import settings
 from django.db import connection
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 
-from .seo import seo_for_route
+from .seo import json_ld, seo_for_route
 
 SHELL_TEMPLATE = "pages/spa.html"
 
 
 def spa_shell(request, route: str, slug: str | None = None):
     """Render the SPA shell for a known public route (D-02, D-13)."""
-    return render(request, SHELL_TEMPLATE, {"seo": seo_for_route(route, slug)})
+    return render(
+        request,
+        SHELL_TEMPLATE,
+        {"seo": seo_for_route(route, slug), "json_ld": json_ld()},
+    )
 
 
 def spa_not_found(request, exception=None):
     """404 handler: SPA shell with HTTP 404 and noindex (RF-01, RNF-09)."""
-    response = render(request, SHELL_TEMPLATE, {"seo": seo_for_route("/404")})
+    response = render(
+        request,
+        SHELL_TEMPLATE,
+        {"seo": seo_for_route("/404"), "json_ld": json_ld()},
+    )
     response.status_code = 404
     return response
+
+
+def robots_txt(request):
+    """robots.txt: blocks ADMIN_URL and /api/, points to the sitemap (RNF-09)."""
+    lines = [
+        "User-agent: *",
+        f"Disallow: /{settings.ADMIN_URL}",
+        "Disallow: /api/",
+        "",
+        f"Sitemap: {settings.SITE_URL}/sitemap.xml",
+    ]
+    return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
 
 
 @never_cache

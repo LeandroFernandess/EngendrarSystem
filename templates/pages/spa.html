@@ -13,6 +13,13 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta name="theme-color" content="#f3efe9">
+  <link rel="icon" type="image/png" href="/static/favicon.png">
+  {% if seo.preload_hero %}
+  {# RF-02/ADR-010: hero variants preloaded with `media`, discoverable in the initial HTML (RNF-03). #}
+  <link rel="preload" as="image" href="/static/hero-mobile.webp" media="(max-width: 640px)" fetchpriority="high">
+  <link rel="preload" as="image" href="/static/hero-desktop.webp" media="(min-width: 641px)" fetchpriority="high">
+  {% endif %}
+  <script type="application/ld+json"{% csp_nonce_attr %}>{{ json_ld }}</script>
   {% vite_assets %}
 </head>
 <body>

@@ -3,10 +3,13 @@
 The Django-rendered shell is the SEO source of truth (title, description,
 canonical, Open Graph) so no metadata depends on client-side JS.
 Project-specific titles/resumos from the database are added in Sprint 3
-(D-13). JSON-LD LocalBusiness arrives in Sprint 2.
+(D-13). JSON-LD LocalBusiness is embedded in the shell (Sprint 2).
 """
 
+import json
+
 from django.conf import settings
+from django.utils.safestring import mark_safe
 
 _BRAND = "Engendrar Soluções Mecânicas"
 
@@ -79,4 +82,34 @@ def seo_for_route(route: str, slug: str | None = None) -> dict[str, str | bool]:
         "description": metadata["description"],
         "canonical": f"{settings.SITE_URL}{path}",
         "noindex": bool(metadata.get("noindex", False)),
+        # Home only: preloads the hero image variants (RF-02, RNF-03).
+        "preload_hero": route == "/",
     }
+
+
+def json_ld() -> str:
+    """JSON-LD LocalBusiness with nonce in the shell (RNF-09, D-10).
+
+    Static, code-controlled data (no user input) -> safe to embed directly.
+    The full matrix address is pending (DP-17); locality/region are published.
+    """
+    data = {
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        "name": "Engendrar Soluções Mecânicas",
+        "legalName": "Engendrar Soluções Mecânicas Ltda",
+        "taxID": "70.166.313/0001-08",
+        "url": settings.SITE_URL,
+        "email": settings.NOTIFICATION_RECIPIENTS[0] if settings.NOTIFICATION_RECIPIENTS else "",
+        "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Cataguases",
+            "addressRegion": "MG",
+            "addressCountry": "BR",
+        },
+        "areaServed": [
+            {"@type": "City", "name": "Contagem"},
+            {"@type": "State", "name": "Minas Gerais"},
+        ],
+    }
+    return mark_safe(json.dumps(data, ensure_ascii=False))
