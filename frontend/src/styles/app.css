@@ -130,4 +130,115 @@
   .skip-link:focus {
     top: 12px;
   }
+
+  /* --- Contato (RF-08, RF-09) -------------------------------------------------- */
+
+  .contact-form {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .contact-form .field {
+    display: grid;
+    gap: 0.375rem;
+  }
+
+  .contact-form label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .contact-form .req {
+    color: var(--color-fg-soft);
+  }
+
+  .contact-form input,
+  .contact-form textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-fg);
+    font: inherit;
+  }
+
+  .contact-form textarea {
+    resize: vertical;
+  }
+
+  .contact-form input:focus-visible,
+  .contact-form textarea:focus-visible {
+    outline: 2px solid var(--color-fg);
+    outline-offset: 2px;
+  }
+
+  .contact-form input[aria-invalid="true"],
+  .contact-form textarea[aria-invalid="true"] {
+    border-color: var(--color-fg);
+  }
+
+  .field-error {
+    color: var(--color-fg-soft);
+    font-size: 0.8125rem;
+    min-height: 1em;
+  }
+
+  .field-counter {
+    color: var(--color-fg-soft);
+    font-size: 0.8125rem;
+    text-align: right;
+  }
+
+  .form-status {
+    font-size: 0.9375rem;
+    min-height: 1.5em;
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    padding: 0 1.5rem;
+    border: 2px solid var(--color-fg);
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+  }
+
+  .btn-outline:focus-visible,
+  .btn-primary:focus-visible {
+    outline: 2px solid var(--color-fg);
+    outline-offset: 2px;
+  }
+
+  /* Honeypot: fora do fluxo visual e fora da tabulação. */
+  .hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  /* WhatsApp flutuante global (RF-01/RF-09). */
+  .whatsapp-float {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    z-index: 90;
+    display: flex;
+    width: 48px;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--color-ink-900);
+    color: var(--color-hero-text);
+    box-shadow: var(--shadow-md);
+  }
+
+  .whatsapp-float:focus-visible {
+    outline: 2px solid var(--color-fg);
+    outline-offset: 2px;
+  }
 }

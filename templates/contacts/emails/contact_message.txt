@@ -1,0 +1,14 @@
+Novo contato — Engendrar Soluções Mecânicas
+
+Recebido em {{ sent_at }} (horário de São Paulo).
+
+Empresa / Pessoa física: {{ message.company }}
+E-mail: {{ message.email }}
+Telefone: {{ phone_display }}
+
+Mensagem:
+{{ message.message }}
+
+---
+Mensagem #{{ message.pk }} · Respondida no Admin: {{ admin_url }}
+Este e-mail foi enviado automaticamente pelo site engendrarsolucoesmecanicas.com.

@@ -1,0 +1,44 @@
+# Variáveis de ambiente — e-mail e WhatsApp (RNF-15, seção 12.3)
+
+Referência para o deploy; o `.env.example` é o template local. Valores reais
+nunca são versionados (RNF-13).
+
+## E-mail (D-08, RF-11)
+
+| Variável | Valor | Observações |
+|---|---|---|
+| `EMAIL_BACKEND` | `django.core.mail.backends.smtp.EmailBackend` | `console` apenas em desenvolvimento local; `locmem` nos testes (automático) |
+| `EMAIL_HOST` | `smtp.gmail.com` | Fase 1: Gmail SMTP |
+| `EMAIL_PORT` | `587` | STARTTLS |
+| `EMAIL_HOST_USER` | `engendrarsolucoesmecanicas@gmail.com` | Conta de envio |
+| `EMAIL_HOST_PASSWORD` | *(senha de app do Google)* | **Secret.** Exige verificação em duas etapas na conta; gerar em `https://myaccount.google.com/apppasswords` (16 caracteres). Nunca commitar |
+| `EMAIL_USE_TLS` | `True` | STARTTLS obrigatório |
+| `EMAIL_TIMEOUT` | `10` | Segundos; falha do SMTP não perde a mensagem (RF-11) |
+| `DEFAULT_FROM_EMAIL` | `Engendrar Soluções Mecânicas <engendrarsolucoesmecanicas@gmail.com>` | Gmail exige que o remetente seja a conta autenticada |
+| `NOTIFICATION_RECIPIENTS` | `engendrarsolucoesmecanicas@gmail.com` | Separado por vírgulas se houver mais caixas |
+
+## WhatsApp (RF-09, DP-13)
+
+| Variável | Valor | Observações |
+|---|---|---|
+| `WHATSAPP_NUMBER` | `553175592326` | Somente no servidor (o número nunca vai para o HTML; `GET /api/whatsapp/` redireciona). 10–15 dígitos |
+
+## Anti-spam / LGPD (RNF-07, RNF-08)
+
+| Variável | Valor | Observações |
+|---|---|---|
+| `IP_HASH_SALT` | *(string aleatória ≥ 32)* | **Secret.** IP armazenado apenas como SHA-256(IP + sal) |
+| `RATE_LIMIT_CONTACT` | `5/h` | Contato (RF-08); excedente → 429 + `Retry-After` |
+| `RATE_LIMIT_LEADS` | `5/h,20/d` | Leads (Sprint 6, RF-10) |
+| `CONTACT_RETENTION_DAYS` | `365` | Retenção de contatos (RNF-08; anonimização em S6) |
+
+## Reenvio de notificações (RF-11, seção 12.6)
+
+Cron do host a cada 15 min:
+
+```cron
+*/15 * * * * cd /srv/engendrar && .venv/bin/python manage.py resend_pending_notifications >> /var/log/engendrar/resend.log 2>&1
+```
+
+O comando sai com código 1 quando algo continua pendente (registrado no log
+sem dados pessoais).

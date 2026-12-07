@@ -6,6 +6,7 @@ from django.contrib.sitemaps.views import sitemap
 from django.urls import path, re_path
 from django.views.static import serve as media_serve
 
+from contacts import views as contacts_views
 from leads import views as leads_views
 from pages import sitemaps
 from pages import views as pages_views
@@ -19,8 +20,13 @@ urlpatterns = [
     path(settings.ADMIN_URL, admin.site.urls),
     # Health probe with database check (RNF-14)
     path("health/", pages_views.health, name="health"),
+    # CSRF bootstrap for the SPA forms (section 7.5)
+    path("api/csrf/", contacts_views.csrf_token, name="api-csrf"),
     # Read APIs (section 7.5)
     path("api/services/", leads_views.services_list, name="api-services"),
+    # Write APIs (section 7.5; RF-08 contact and RF-09 WhatsApp)
+    path("api/contact/", contacts_views.contact_create, name="api-contact"),
+    path("api/whatsapp/", contacts_views.whatsapp_redirect, name="api-whatsapp"),
     path("api/projects/", projects_views.project_list, name="api-projects"),
     path(
         "api/projects/<slug:slug>/",

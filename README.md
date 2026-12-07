@@ -130,8 +130,9 @@ O banco de desenvolvimento também é publicado em `127.0.0.1:5432`
   ```
 
 - **Grupos** (RF-12): migração de dados cria "Conteúdo" (CRUD de
-  Project/ProjectImage, view de Service) e "Comercial" (permissões de
-  Lead/ContactMessage chegam na S5/S6). Excluir leads é só superusuário.
+  Project/ProjectImage, view de Service) e "Comercial" (view/change de
+  ContactMessage; permissões de Lead chegam na S6). Excluir leads é só
+  superusuário.
 - **APIs de leitura** (RF-03/RF-04): `GET /api/projects/` (somente
   publicados, ordem por `display_order`, `Cache-Control: public,
   max-age=300`) e `GET /api/projects/{slug}/` (404 JSON para slug
@@ -139,6 +140,18 @@ O banco de desenvolvimento também é publicado em `127.0.0.1:5432`
   (Pillow, ≤ 5 MB, ≤ 4000×4000 px, variante WebP ≤ 1600 px gerada no
   salvamento) e GLB (magic bytes `glTF`, limite `MAX_GLB_UPLOAD_MB`).
   Mídia em `media/projects/{id}/` com nome uuid4.
+- **Contato (Sprint 5)** (RF-08/RF-09/RF-11): `GET /api/csrf/` (204 +
+  cookie), `POST /api/contact/` (JSON + `X-CSRFToken`, honeypot `website`,
+  persistência em `ContactMessage` antes do envio do e-mail, `429` +
+  `Retry-After` com `DatabaseCache`, corpo ≤ 16 KiB com 413/415/400) e
+  `GET /api/whatsapp/?origem={geral|contato|seja-cliente}` (302 para
+  `wa.me`, número só no servidor, `Cache-Control: no-store`, 405/500).
+  Notificações por SMTP do Gmail (D-08) com assunto sanitizado, `Reply-To`
+  e `transaction.on_commit`; `notified_at` + ação "Reenviar notificação" no
+  Admin + comando `resend_pending_notifications` (cron 15 min;
+  `docs/env-vars.md`). Página `/contato` com máscara, contador `n / 500`
+  (`aria-live`), erros por `aria-describedby` e botão flutuante global de
+  WhatsApp (`WhatsAppButton`, RF-01).
 
 ## Testes
 
@@ -203,6 +216,15 @@ Cada regra de negócio tem ao menos um teste automatizado (RNF-11).
 - `createViewerLoop`: render só na viewport, pausa/retomada, descarte
   completo do canvas/contexto (RF-03/RF-04).
 - `loadModel`: texto de progresso, centralização/escala, erro propagado (RF-03).
+- `lib/api` (Sprint 5): CSRF via `GET /api/csrf/` (token em cache), envio com
+  `X-CSRFToken`, mapeamento de 400/403/413/415/429/500 em mensagens pt-BR e
+  `fields` por campo (RF-08).
+- `contactValidation`/`Contact` (Sprint 5): máscara `(31) 9 1234-1234`,
+  validação espelhada do servidor, contador `n / 500`, foco no primeiro
+  campo inválido, botão desabilitado durante o envio, status `role=status`,
+  reset após sucesso (RF-08).
+- `WhatsAppButton` (Sprint 5): link flutuante global com `origem=geral` e
+  número ausente do HTML (RF-01, RF-09).
 - Varredura de cores literais fora de `tokens.css` (RNF-02).
 - **E2E Playwright** (RNF-01 + DoD): sem overflow horizontal em
   320/360/768/1280/1920 px em todas as rotas públicas; skip link focado
