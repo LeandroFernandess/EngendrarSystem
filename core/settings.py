@@ -124,6 +124,7 @@ INSTALLED_APPS = [
     # Project apps
     "base",
     "pages",
+    "projects",
     "leads",
 ]
 

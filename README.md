@@ -4,11 +4,13 @@ Site institucional e de captação de clientes da Engendrar Soluções Mecânica
 Django 6.1 + PostgreSQL 18 (back-end e Admin) + SPA React (front-end, a partir da
 Sprint 1). Especificação completa em [`PRD.md`](PRD.md).
 
-**Estado atual: Sprint 2 (home completa e SEO técnico) concluída.** O back-end sobe em
+**Estado atual: Sprint 3 (projetos: back-end e Admin) concluída.** O back-end sobe em
 Docker Compose com PostgreSQL 18, o shell da SPA é renderizado pelo Django com
 SEO por rota, a home tem as 7 seções com serviços vindos de `/api/services/`
-(com fallback estático), sitemap/robots/JSON-LD publicados e linha de base de
-performance registrada em `docs/PERFORMANCE_VALIDATION_REPORT.md`.
+(com fallback estático), sitemap/robots/JSON-LD publicados, os 6 projetos do
+portfólio estão persistidos/importáveis via Admin com API de leitura
+(`/api/projects/`) e linha de base de performance registrada em
+`docs/PERFORMANCE_VALIDATION_REPORT.md`.
 
 ## Requisitos
 
@@ -23,6 +25,7 @@ performance registrada em `docs/PERFORMANCE_VALIDATION_REPORT.md`.
 core/        # projeto Django: settings (django-environ), urls, wsgi/asgi
 base/        # infraestrutura compartilhada: TimeStampedModel, wait_for_db, migrate_locked
 pages/       # shell da SPA (spa.html), SEO por rota, sitemap, robots, /health/, template tag do Vite
+projects/    # Project/ProjectImage, validadores (imagem/GLB), Admin, /api/projects/, importação do portfólio
 leads/       # Service (seed por migração), /api/services/ (formulário de leads na S6)
 frontend/    # SPA React (Vite 8, React 19, TypeScript, Tailwind 4, Vitest, Playwright)
 scripts/     # scripts de operação (medição Lighthouse, deploy/backup na S8)
@@ -102,6 +105,39 @@ docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d app
 O banco de desenvolvimento também é publicado em `127.0.0.1:5432`
 (para uso pelo venv do host); em produção nenhuma porta do banco é publicada.
 
+## Projetos e Admin
+
+- **Importação do portfólio** (RF-06):
+
+  ```bash
+  # pela via do container, apontando a pasta do portfólio:
+  docker compose run --rm \
+    -v "/Users/leandro/Documents/Projetos/PortfólioEngendrar:/portfolio:ro" \
+    app python manage.py import_portfolio_projects --source /portfolio
+  ```
+
+  Idempotente (chave: slug; imagens por `display_order`), com `--dry-run`
+  para listar sem gravar. Projetos importados começam
+  `is_published=False`; re-importar **não** reverte publicação nem textos
+  alternativos editados no Admin.
+
+- **Superusuário** (Admin em `/engendrar-admin/`, RNF-06):
+
+  ```bash
+  docker compose exec app python manage.py createsuperuser
+  ```
+
+- **Grupos** (RF-12): migração de dados cria "Conteúdo" (CRUD de
+  Project/ProjectImage, view de Service) e "Comercial" (permissões de
+  Lead/ContactMessage chegam na S5/S6). Excluir leads é só superusuário.
+- **APIs de leitura** (RF-03/RF-04): `GET /api/projects/` (somente
+  publicados, ordem por `display_order`, `Cache-Control: public,
+  max-age=300`) e `GET /api/projects/{slug}/` (404 JSON para slug
+  inexistente/despublicado). Uploads validados por conteúdo: imagens
+  (Pillow, ≤ 5 MB, ≤ 4000×4000 px, variante WebP ≤ 1600 px gerada no
+  salvamento) e GLB (magic bytes `glTF`, limite `MAX_GLB_UPLOAD_MB`).
+  Mídia em `media/projects/{id}/` com nome uuid4.
+
 ## Testes
 
 Cada regra de negócio tem ao menos um teste automatizado (RNF-11).
@@ -124,6 +160,13 @@ Cada regra de negócio tem ao menos um teste automatizado (RNF-11).
 - **Serviços** (RF-02): `GET /api/services/` com os 6 serviços da tabela 1.2
   (seed idempotente por migração), somente ativos, por `display_order`;
   POST → 405.
+- **Projetos** (RF-03/RF-04/RF-05/RF-06): API de leitura (publicados,
+  ordem, 404 com `{"error": ...}`), validadores de imagem (conteúdo via
+  Pillow, limites de tamanho/dimensões, variante WebP) e de GLB (magic
+  bytes, limite configurável), mídia uuid em `projects/{id}/`,
+  `import_portfolio_projects` (idempotente, `--dry-run`, source ausente
+  → erro), shell de `/projetos/{slug}` com 404 real (inexistente ou
+  despublicado), permissões Admin (anônimo → login; sem permissão → 403).
 - **SEO técnico** (RNF-09): `sitemap.xml` com as 6 rotas públicas;
   `robots.txt` bloqueando `ADMIN_URL` e `/api/`; JSON-LD `LocalBusiness`
   (nome, razão social, CNPJ, matriz em Cataguases/MG, `areaServed`,

@@ -1,13 +1,15 @@
 """Root URL configuration for EngendrarSystem."""
 
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from django.urls import path
 
-from core import settings
 from leads import views as leads_views
 from pages import sitemaps
 from pages import views as pages_views
+from projects import views as projects_views
 
 # Unknown routes render the SPA shell with HTTP 404 (RF-01, section 7.5).
 handler404 = "pages.views.spa_not_found"
@@ -19,18 +21,20 @@ urlpatterns = [
     path("health/", pages_views.health, name="health"),
     # Read APIs (section 7.5)
     path("api/services/", leads_views.services_list, name="api-services"),
+    path("api/projects/", projects_views.project_list, name="api-projects"),
+    path(
+        "api/projects/<slug:slug>/",
+        projects_views.project_detail,
+        name="api-project-detail",
+    ),
     # SEO technical infrastructure (RNF-09)
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps.SITEMAPS}, name="sitemap"),
     path("robots.txt", pages_views.robots_txt, name="robots"),
-    # SPA shell routes (RF-01). /projetos/{slug} existence/published check
-    # against the Project model lands in Sprint 3 (RF-04).
+    # SPA shell routes (RF-01); /projetos/{slug} validates the published
+    # project against the database (RF-04).
     path("", pages_views.spa_shell, kwargs={"route": "/"}),
     path("projetos", pages_views.spa_shell, kwargs={"route": "/projetos"}),
-    path(
-        "projetos/<slug:slug>",
-        pages_views.spa_shell,
-        kwargs={"route": "/projetos/{slug}"},
-    ),
+    path("projetos/<slug:slug>", pages_views.spa_project_detail, name="spa-project-detail"),
     path("central-tecnica", pages_views.spa_shell, kwargs={"route": "/central-tecnica"}),
     path("contato", pages_views.spa_shell, kwargs={"route": "/contato"}),
     path("seja-cliente", pages_views.spa_shell, kwargs={"route": "/seja-cliente"}),
@@ -40,3 +44,7 @@ urlpatterns = [
         kwargs={"route": "/politica-de-privacidade"},
     ),
 ]
+
+# Media serving in development only; production serves /media through the
+# dedicated nginx service (D-09).
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
