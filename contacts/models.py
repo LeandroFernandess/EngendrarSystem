@@ -29,6 +29,12 @@ class ContactMessage(TimeStampedModel):
         blank=True,
         help_text="Momento do envio bem-sucedido do e-mail para a equipe.",
     )
+    anonymized_at = models.DateTimeField(
+        "Anonimizado em",
+        null=True,
+        blank=True,
+        help_text="Retenção expirada e dados pessoais anonimizados (RNF-08).",
+    )
     source_ip_hash = models.CharField(
         "IP (hash)", max_length=64, help_text="SHA-256 do IP com sal (RNF-08)."
     )

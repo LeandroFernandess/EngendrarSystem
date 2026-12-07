@@ -242,3 +242,59 @@
     outline-offset: 2px;
   }
 }
+
+  /* Política de privacidade (RF-13): tipografia do conteúdo Markdown. */
+  .policy-content {
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
+
+  .policy-content h2 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin: 2rem 0 0.5rem;
+  }
+
+  .policy-content h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 1.5rem 0 0.5rem;
+  }
+
+  .policy-content p {
+    margin: 0.75rem 0;
+  }
+
+  .policy-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.875rem;
+  }
+
+  .policy-content td,
+  .policy-content th {
+    border: 1px solid var(--color-border);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+  }
+
+  .policy-content ul {
+    margin: 0.75rem 0 0.75rem 1.25rem;
+    list-style: disc;
+  }
+
+  .policy-content li {
+    margin: 0.25rem 0;
+  }
+
+  .policy-content strong {
+    font-weight: 700;
+  }
+
+  .policy-content code {
+    font-size: 0.85em;
+    background: var(--color-surface-soft);
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--radius-sm);
+  }

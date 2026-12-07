@@ -86,3 +86,46 @@ def validate_contact_email(value: str) -> tuple[bool, str]:
     if is_disposable_email(email):
         return False, "Por favor, use um provedor de e-mail válido."
     return True, ""
+
+
+# --- CNPJ alfanumérico (IN RFB nº 2.229/2024, vigente desde jul/2026) --------------------
+
+CNPJ_LENGTH = 14
+_CNPJ_PATTERNS = re.compile(r"[. /\-]")
+_CNPJ_BODY_RE = re.compile(r"[0-9A-Z]{12}")
+DV1_WEIGHTS = (5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
+DV2_WEIGHTS = (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
+
+
+def normalize_cnpj(value: str) -> str:
+    """Uppercase and strip ``.`` ``/`` ``-`` and spaces (RF-10)."""
+    return _CNPJ_PATTERNS.sub("", (value or "").upper())
+
+
+def _cnpj_check_digit(body: str, weights: tuple[int, ...]) -> str:
+    value = sum((ord(ch) - 48) * w for ch, w in zip(body, weights, strict=True))
+    remainder = value % 11
+    return "0" if remainder < 2 else str(11 - remainder)
+
+
+def validate_cnpj_alphanumeric(value: str) -> tuple[bool, str]:
+    """CNPJ alfanumérico: 14 chars, body [0-9A-Z], DVs numeric (RF-10).
+
+    Rejects all-same-character strings. Verification digits use module 11
+    with character value = ASCII - 48 and the official weight tables.
+    """
+    cnpj = normalize_cnpj(value)
+    if len(cnpj) != CNPJ_LENGTH:
+        return False, "CNPJ inválido."
+    if len(set(cnpj)) == 1:
+        return False, "CNPJ inválido."
+    body, dv = cnpj[:12], cnpj[12:]
+    if not _CNPJ_BODY_RE.fullmatch(body):
+        return False, "CNPJ inválido."
+    if not dv.isdigit():
+        return False, "CNPJ inválido."
+    d1 = _cnpj_check_digit(body, DV1_WEIGHTS)
+    d2 = _cnpj_check_digit(body + d1, DV2_WEIGHTS)
+    if dv != d1 + d2:
+        return False, "CNPJ inválido."
+    return True, ""

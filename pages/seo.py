@@ -100,7 +100,9 @@ def json_ld() -> str:
         "legalName": "Engendrar Soluções Mecânicas Ltda",
         "taxID": "70.166.313/0001-08",
         "url": settings.SITE_URL,
-        "email": settings.NOTIFICATION_RECIPIENTS[0] if settings.NOTIFICATION_RECIPIENTS else "",
+        # Public contact e-mail of the business (PRD tables 1.1/9.3): fixed
+        # company data, never an environment-dependent test value.
+        "email": "engendrarsolucoesmecanicas@gmail.com",
         "address": {
             "@type": "PostalAddress",
             "addressLocality": "Cataguases",

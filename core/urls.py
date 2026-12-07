@@ -8,6 +8,7 @@ from django.views.static import serve as media_serve
 
 from contacts import views as contacts_views
 from leads import views as leads_views
+from leads.views import lead_create, privacy_policy
 from pages import sitemaps
 from pages import views as pages_views
 from projects import views as projects_views
@@ -27,6 +28,9 @@ urlpatterns = [
     # Write APIs (section 7.5; RF-08 contact and RF-09 WhatsApp)
     path("api/contact/", contacts_views.contact_create, name="api-contact"),
     path("api/whatsapp/", contacts_views.whatsapp_redirect, name="api-whatsapp"),
+    # Lead creation (RF-10) and the privacy policy content (RF-13)
+    path("api/leads/", lead_create, name="api-leads"),
+    path("api/privacy-policy/", privacy_policy, name="api-privacy-policy"),
     path("api/projects/", projects_views.project_list, name="api-projects"),
     path(
         "api/projects/<slug:slug>/",
