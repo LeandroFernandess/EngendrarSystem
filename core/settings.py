@@ -49,6 +49,9 @@ env = environ.Env(
     MEDIA_ROOT=(str, str(BASE_DIR / "media")),
     STATIC_ROOT=(str, str(BASE_DIR / "staticfiles")),
     MAX_GLB_UPLOAD_MB=(int, 30),
+    # Front-end build / dev server (D-02)
+    VITE_DEV_MODE=(bool, False),
+    VITE_DEV_SERVER_URL=(str, "http://localhost:5173"),
     # Security / delivery (full hardening lands in Sprint 7)
     SECURE_SSL_REDIRECT=(bool, False),
     SECURE_HSTS_SECONDS=(int, 0),
@@ -124,6 +127,9 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # WhiteNoise serves static files directly (compressed, immutable for
+    # hashed assets) — required with DEBUG=False (RNF-03).
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -183,10 +189,26 @@ STATIC_ROOT = env.str("STATIC_ROOT")
 MEDIA_URL = "media/"
 MEDIA_ROOT = env.str("MEDIA_ROOT")
 
+# Vite build output (RF-01): hashed assets collected into STATIC_ROOT and
+# referenced via the `vite_assets` template tag reading the Vite manifest.
+FRONTEND_DIST_DIR = BASE_DIR / "frontend" / "dist"
+STATICFILES_DIRS = [FRONTEND_DIST_DIR] if FRONTEND_DIST_DIR.exists() else []
+
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    # Compressed + manifest: immutable cache for Vite-hashed assets (RNF-03).
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+
+# Front-end dev server flags (D-02): when True and DEBUG, the shell loads
+# scripts from the Vite dev server (HMR) instead of the built manifest.
+VITE_DEV_MODE = env.bool("VITE_DEV_MODE")
+VITE_DEV_SERVER_URL = env.str("VITE_DEV_SERVER_URL")
+
+# Vite hashes asset filenames in base62 (e.g. index-YsCoZejy.js); WhiteNoise's
+# default immutable test only matches hex hashes, so provide a regex that
+# recognizes Vite-style hashed names and serves them immutable (RNF-03).
+WHITENOISE_IMMUTABLE_FILE_TEST = r"-[A-Za-z0-9_-]{8,}\."
 
 # --- Cache (DatabaseCache shared by the app replicas, D-07 / RNF-07) --------------------
 

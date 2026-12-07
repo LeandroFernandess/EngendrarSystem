@@ -1,0 +1,65 @@
+@import "./tokens.css";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* RF-02/RNF-04: com movimento reduzido, nada é animado. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+  }
+
+  /* Contorno de foco único para todos os controles (seção 8.3, RNF-04):
+     2 px sólido com offset 2 px, contraste >= 7,25:1 no pior caso. */
+  :focus-visible {
+    outline: 2px solid var(--color-fg);
+    outline-offset: 2px;
+  }
+
+  /* <main> recebe foco programático ao trocar de rota (RF-01);
+     o contorno visível fica no link "Pular para o conteúdo". */
+  #conteudo:focus {
+    outline: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  /* Link "Pular para o conteúdo" (RF-01): visível ao receber foco. */
+  .skip-link {
+    position: fixed;
+    top: -100px;
+    left: 16px;
+    z-index: 100;
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    background: var(--color-ink-900);
+    color: var(--color-hero-text);
+    font-size: 0.9375rem;
+    transition: top 0.2s var(--ease-standard);
+  }
+
+  .skip-link:focus {
+    top: 12px;
+  }
+}

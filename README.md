@@ -4,22 +4,25 @@ Site institucional e de captação de clientes da Engendrar Soluções Mecânica
 Django 6.1 + PostgreSQL 18 (back-end e Admin) + SPA React (front-end, a partir da
 Sprint 1). Especificação completa em [`PRD.md`](PRD.md).
 
-**Estado atual: Sprint 0 (setup do projeto) concluída.** O back-end sobe em
-Docker Compose com PostgreSQL 18, health check com verificação de banco, migrações
-sob advisory lock e suíte de testes verde.
+**Estado atual: Sprint 1 (fundação do front-end) concluída.** O back-end sobe em
+Docker Compose com PostgreSQL 18, o shell da SPA é renderizado pelo Django com
+SEO por rota, e o front-end React (Vite 8 + Tailwind 4) roda em dev server com
+HMR ou build com cache imutável via WhiteNoise.
 
 ## Requisitos
 
 - Python 3.15 (desenvolvimento local no host)
+- Node.js 26 (front-end)
 - Docker + Docker Compose v2+ (`docker compose`)
 - Git
 
 ## Estrutura
 
 ```text
-core/      # projeto Django: settings (django-environ), urls, wsgi/asgi
-base/      # infraestrutura compartilhada: TimeStampedModel, wait_for_db, migrate_locked
-pages/     # views públicas: /health/ (shell da SPA chega na Sprint 1)
+core/        # projeto Django: settings (django-environ), urls, wsgi/asgi
+base/        # infraestrutura compartilhada: TimeStampedModel, wait_for_db, migrate_locked
+pages/       # shell da SPA (spa.html), SEO por rota, /health/, template tag do Vite
+frontend/    # SPA React (Vite 8, React 19, TypeScript, Tailwind 4, Vitest, Playwright)
 ```
 
 ## Setup local
@@ -53,23 +56,54 @@ pages/     # views públicas: /health/ (shell da SPA chega na Sprint 1)
    .venv/bin/pip install -r requirements-dev.txt
    ```
 
+## Fluxo de front-end (D-02)
+
+O Django renderiza o shell (`templates/pages/spa.html`) com SEO por rota e
+carrega o bundle React. Há dois modos, controlados por `VITE_DEV_MODE`:
+
+**Desenvolvimento com HMR** (`.env` com `VITE_DEV_MODE=True`):
+
+```bash
+docker compose up -d            # Django em :8000
+cd frontend && npm install      # primeira vez
+npm run dev                     # Vite em :5173 com HMR
+# abra http://localhost:8000     (o shell carrega os scripts do dev server)
+```
+
+O dev server do Vite faz proxy de `/api`, `/static`, `/media` e `ADMIN_URL`
+para o Django — abra sempre o site em `:8000`, nunca em `:5173`.
+
+**Build production-like** (usado no E2E e como base do deploy):
+
+```bash
+cd frontend && npm run build    # gera dist/ + .vite/manifest.json
+docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d app
+# VITE_DEV_MODE=False: o shell emite os assets com hash servidos por WhiteNoise
+# (cache `public, immutable` para nomes com hash — RNF-03)
+```
+
 ## Comandos úteis
 
 | Comando | Descrição |
 |---|---|
 | `docker compose up --build` | Sobe app (runserver) + db (postgres:18-alpine) |
 | `docker compose exec app python manage.py <cmd>` | Comandos de gestão no container |
-| `.venv/bin/python manage.py test` | Suíte de testes (requer `db` no ar; RNF-11) |
+| `.venv/bin/python manage.py test` | Suíte Django (requer `db` no ar; RNF-11) |
 | `.venv/bin/coverage run manage.py test && .venv/bin/coverage report --fail-under=90` | Cobertura (meta ≥ 90%) |
-| `.venv/bin/ruff check . && .venv/bin/ruff format --check .` | Lint e formatação (RNF-16) |
+| `.venv/bin/ruff check . && .venv/bin/ruff format --check .` | Lint e formatação Python (RNF-16) |
 | `python manage.py makemigrations --check --dry-run` | Nenhuma migração pendente (RNF-10) |
+| `npm --prefix frontend run lint && npm --prefix frontend run typecheck` | ESLint e tsc (RNF-16) |
+| `npm --prefix frontend run test` | Vitest (unidade, RNF-11) |
+| `npm --prefix frontend run test:e2e` | Playwright contra o Django em :8000 (RNF-01) |
 
 O banco de desenvolvimento também é publicado em `127.0.0.1:5432`
 (para uso pelo venv do host); em produção nenhuma porta do banco é publicada.
 
 ## Testes
 
-Cada regra de negócio tem ao menos um teste automatizado (RNF-11). Na Sprint 0:
+Cada regra de negócio tem ao menos um teste automatizado (RNF-11).
+
+**Back-end (Django):**
 
 - **Settings** (RNF-12, RNF-13, RNF-06): localização pt-BR/America/Sao_Paulo/USE_TZ,
   falha rápida de produção sem `SECRET_KEY`/`DATABASE_URL`/`ALLOWED_HOSTS`,
@@ -79,16 +113,37 @@ Cada regra de negócio tem ao menos um teste automatizado (RNF-11). Na Sprint 0:
 - **Comandos** (RNF-14): `wait_for_db` (espera/timeout) e `migrate_locked`
   (advisory lock).
 - **Health** (RNF-14): `GET /health/` → 200 com banco; 503 sem banco.
+- **Shell da SPA** (RF-01, RNF-09): SEO (title, description, canonical,
+  Open Graph) por rota no HTML servido pelo Django; rota `/projetos/{slug}`
+  com shell; rota desconhecida → HTTP 404 com o shell e `noindex`.
+- **Template tag do Vite** (RF-01, D-02): modo dev (HMR) e modo manifest
+  (assets com hash + modulepreload).
+
+**Front-end (Vitest + Playwright):**
+
+- `Header`: cinco itens na ordem, `aria-current="page"`, CTA para
+  `/seja-cliente`, botão de menu com `aria-controls` (RF-01).
+- `MobileNav`: `aria-expanded`, foco no primeiro link, prisão de foco com
+  Tab/Shift+Tab, Esc fecha devolvendo o foco, fecha ao navegar (RF-01, RNF-04).
+- `Layout`: skip link primeiro focável, `<main>` focável, redirecionamento
+  das 8 âncoras legadas do portfólio (RF-01).
+- `NotFound`: mensagem e link para `/` (RF-01).
+- Varredura de cores literais fora de `tokens.css` (RNF-02).
+- **E2E Playwright** (RNF-01 + DoD): sem overflow horizontal em
+  320/360/768/1280/1920 px em todas as rotas públicas; skip link focado
+  primeiro e levando a `<main>`; menu móvel com foco preso e Esc; Tab pelo
+  cabeçalho desktop (5 itens + CTA).
 
 ## CI
 
 `.github/workflows/ci.yml` roda a cada push/PR:
 
-1. `ruff check` + `ruff format --check`
+1. `ruff check` + `ruff format --check` (Python)
 2. `makemigrations --check` (sem migrações pendentes)
 3. Suíte Django com serviço PostgreSQL 18 + cobertura ≥ 90% (DEBUG=False, RNF-13)
-4. Gitleaks (varredura de segredos)
-5. `pip-audit` (vulnerabilidades)
+4. Front-end: ESLint, `tsc --noEmit`, Vitest, `vite build`
+5. Gitleaks (varredura de segredos)
+6. `pip-audit` (vulnerabilidades)
 
 ## Documentação do PRD
 

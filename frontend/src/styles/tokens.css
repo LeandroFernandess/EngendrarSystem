@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@theme {
+  /* Cores — origem: PortfólioEngendrar/assets/css/theme.css (PRD seção 8.2)
+     Única fonte de cor do front-end (RNF-02): nenhuma outra cor literal em src/. */
+  --color-bg: #f3efe9;            /* --bg */
+  --color-surface: #ffffff;       /* --bg-elev */
+  --color-surface-soft: #ece5da;  /* --bg-soft */
+  --color-ink-900: #11161b;       /* --bg-dark (fundos escuros, hero) */
+  --color-ink-800: #1a2026;       /* --bg-dark-soft */
+  --color-fg: #111111;            /* --fg (texto principal) */
+  --color-fg-soft: #46423c;       /* --fg-soft (texto secundário, rodapé) */
+  --color-muted: #726b61;         /* --muted (somente texto grande ou não essencial) */
+  --color-border: #d8d1c6;        /* --border */
+  --color-accent: #cdb38a;        /* --accent (fundo de botão primário) */
+  --color-accent-strong: #b99c73; /* --accent-strong (hover/foco do primário) */
+  --color-on-accent: #171717;     /* --on-accent (texto sobre accent) */
+  --color-danger: #b6453a;        /* --danger */
+  --color-success: #2e7a47;       /* --success */
+  --color-hero-text: #f4f4f2;     /* --hero-text */
+  --color-hero-text-muted: #d3cdc2; /* --hero-text-muted */
+
+  /* Tipografia — origem: base.css (DP-09: pilha do sistema, 0 KiB de fonte) */
+  --font-sans: "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Martian Mono", "Courier New", monospace;
+
+  /* Raios e sombras — origem: base.css / theme.css */
+  --radius-md: 12px;              /* --radius */
+  --radius-sm: 8px;               /* --radius-sm */
+  --shadow-lg: 0 20px 48px rgba(17, 22, 27, 0.12); /* --shadow */
+  --shadow-sm: 0 10px 24px rgba(17, 22, 27, 0.08); /* --shadow-sm */
+
+  /* Layout */
+  --container-site: 1220px;       /* --maxw */
+  --spacing-header: 100px;        /* --header-h */
+  --breakpoint-3xl: 1920px;
+
+  /* Movimento — origem: --transition: 0.25s ease */
+  --ease-standard: ease;
+}
