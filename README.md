@@ -165,6 +165,18 @@ O banco de desenvolvimento também é publicado em `127.0.0.1:5432`
   fonte única, renderizado no servidor) e página `/seja-cliente` com
   máscara de CNPJ, validação espelhada, foco no primeiro erro e rascunho
   em `sessionStorage`.
+- **Endurecimento (Sprint 7)** (RNF-03/04/05/06/09/12/15): CSP nativa do
+  Django (D-10) em Report-Only com política alvo definida
+  (`CSP_POLICY`; `wasm-unsafe-eval` e `blob:` do Draco) e **zero
+  violações** validadas por E2E (`securitypolicyviolation`) na home, no
+  viewer 3D e nos formulários; HSTS/cookies Secure/SSL redirect via env
+  com `check --deploy` **zerado**; `Permissions-Policy` restritiva
+  (`base/middleware.py`); `pip-audit` e `npm audit --omit=dev` limpos;
+  axe-core com 0 violações serious/critical em 6 rotas × 2 viewports
+  (`docs/ACCESSIBILITY_REPORT.md`); Lighthouse re-medido por rota
+  (`docs/PERFORMANCE_VALIDATION_REPORT.md`); pior caso de formulários
+  (break-ui) sem quebras; revisão de Admin/pt-BR/LGPD em
+  `docs/SECURITY_REVIEW.md`.
 
 > **DP-08 (bloqueio de go-live):** a página de privacidade serve o rascunho
 > v1.0 com campos `[PREENCHER]`; publicar só após revisão jurídica e

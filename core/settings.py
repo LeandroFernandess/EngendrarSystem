@@ -52,9 +52,17 @@ env = environ.Env(
     # Front-end build / dev server (D-02)
     VITE_DEV_MODE=(bool, False),
     VITE_DEV_SERVER_URL=(str, "http://localhost:5173"),
-    # Security / delivery (full hardening lands in Sprint 7)
+    # Security / delivery (Sprint 7 hardening, RNF-05; D-10 for the CSP)
     SECURE_SSL_REDIRECT=(bool, False),
     SECURE_HSTS_SECONDS=(int, 0),
+    SECURE_HSTS_INCLUDE_SUBDOMAINS=(bool, False),
+    SECURE_HSTS_PRELOAD=(bool, False),
+    SESSION_COOKIE_SECURE=(bool, False),
+    CSRF_COOKIE_SECURE=(bool, False),
+    USE_PROXY_SSL_HEADER=(bool, False),
+    # CSP: "report_only" first, "enforce" after the homologation validation
+    # (D-10); "off" only for local debugging.
+    CSP_MODE=(str, "report_only"),
 )
 # Local .env file; values already present in os.environ keep precedence (docker compose).
 environ.Env.read_env(BASE_DIR / ".env")
@@ -139,7 +147,11 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    # Native Django 6 CSP (D-10): report-only first, blocking on promotion.
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Permissions-Policy restritiva (RNF-05) — project middleware.
+    "base.middleware.PermissionsPolicyMiddleware",
 ]
 
 ROOT_URLCONF = "core.urls"
@@ -252,12 +264,54 @@ LEAD_RETENTION_DAYS = env.int("LEAD_RETENTION_DAYS")
 CONTACT_RETENTION_DAYS = env.int("CONTACT_RETENTION_DAYS")
 MAX_GLB_UPLOAD_MB = env.int("MAX_GLB_UPLOAD_MB")
 
-# --- Security -------------------------------------------------------------------------------
+# --- Security (Sprint 7 hardening, RNF-05) ---------------------------------------------------
 
 SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT")
 SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS")
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool("SECURE_HSTS_INCLUDE_SUBDOMAINS")
+SECURE_HSTS_PRELOAD = env.bool("SECURE_HSTS_PRELOAD")
+# Cookies Secure only in the TLS environment (D-08 note: keep off while the
+# site runs over plain HTTP locally, otherwise the SPA breaks).
+SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE")
+CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE")
+# The public entry is the Traefik reverse proxy (D-09), which strips inbound
+# X-Forwarded-* headers; enable only in the TLS environment.
+if env.bool("USE_PROXY_SSL_HEADER"):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 # /health/ must never be redirected (RNF-14: unauthenticated uptime probe).
 SECURE_REDIRECT_EXEMPT = [r"^health/$"]
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"  # RNF-05
+SECURE_CONTENT_TYPE_NOSNIFF = True
+
+# COOP (RNF-05): same-origin is the Django default; kept explicit.
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
+
+# CSP alvo (D-10): 'wasm-unsafe-eval' e 'blob:' vêm do decoder Draco; sem
+# CDNs (RNF-05). Primeiro em Report-Only, bloqueante após a validação.
+# Base policy shared by both modes (D-10). `upgrade-insecure-requests`
+# is blocking-only: browsers log a console error when it appears in a
+# Report-Only policy (it is meaningless there anyway).
+CSP_POLICY = {
+    "default-src": ["'self'"],
+    "script-src": ["'self'", "'wasm-unsafe-eval'"],
+    "style-src": ["'self'"],
+    "img-src": ["'self'", "data:", "blob:"],
+    "connect-src": ["'self'", "blob:"],
+    "worker-src": ["'self'", "blob:"],
+    "font-src": ["'self'"],
+    "object-src": ["'none'"],
+    "base-uri": ["'self'"],
+    "form-action": ["'self'"],
+    "frame-ancestors": ["'none'"],
+}
+CSP_POLICY_ENFORCED = {**CSP_POLICY, "upgrade-insecure-requests": True}
+# D-10: report_only first (default), enforce after the homologation
+# validation. Exactly one of the two is active; the other stays empty.
+CSP_MODE = env.str("CSP_MODE")
+if CSP_MODE == "report_only":
+    SECURE_CSP_REPORT_ONLY = CSP_POLICY
+elif CSP_MODE == "enforce":
+    SECURE_CSP = CSP_POLICY_ENFORCED
 
 CSRF_COOKIE_HTTPONLY = False  # SPA reads csrftoken to send X-CSRFToken (section 7.5)
 SESSION_COOKIE_AGE = 8 * 60 * 60  # 8 h (RNF-06)

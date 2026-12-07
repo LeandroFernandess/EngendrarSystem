@@ -265,8 +265,14 @@
     margin: 0.75rem 0;
   }
 
+  .policy-content {
+    overflow-wrap: anywhere;
+  }
+
   .policy-content table {
+    display: block;
     width: 100%;
+    overflow-x: auto;
     border-collapse: collapse;
     margin: 1rem 0;
     font-size: 0.875rem;

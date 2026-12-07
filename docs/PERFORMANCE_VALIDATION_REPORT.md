@@ -1,8 +1,9 @@
-# Relatório de validação de performance — linhas de base (Sprint 2 e Sprint 4)
+# Relatório de validação de performance — linhas de base (Sprint 2, 4 e 7)
 
-**Data:** 2026-12-07 · **Rotas:** `/` (Sprint 2) e `/projetos` (Sprint 4) ·
-**Classificação: laboratório local** — não é produção e não é dado de campo.
-Reavaliar a cada rota nova relevante (formulários na S5/S6) e na homologação (S8).
+**Data:** 2026-12-07 · **Rotas:** `/`, `/projetos`, `/contato`,
+`/seja-cliente` (série consolidada da Sprint 7) · **Classificação: laboratório
+local** — não é produção e não é dado de campo. Reavaliar na homologação
+(S8) e no go-live (S9).
 
 ## Condições da medição
 
@@ -155,6 +156,45 @@ dos GLBs até idle) e série re-medida por inteiro.
 Correção do `aria-label` da marca (texto visível como substring) mudou o
 header de todas as rotas; a home foi re-medida por inteiro: Performance
 100/100, LCP 1,211 s / 0,371 s, CLS 0, TBT 0, SEO/A11y/BP 100.
+
+# Séries consolidadas — Sprint 7 (todas as rotas, 5 × 2 perfis)
+
+Mesmo ambiente e comando das seções anteriores; CSP Report-Only ativa.
+Orçamento de bundle verificado no `vite build` (comprimido): JS inicial
+95,45 KiB ≤ 170 KiB, CSS 5,15 KiB ≤ 50 KiB, fontes 0, hero 66,3 KiB
+≤ 150 KiB; chunk `viewer` (146,78 KiB gzip) e GLBs fora do carregamento
+inicial por design.
+
+| Rota | Perfil | Performance | LCP (s) | CLS | TBT (ms) | SEO | A11y | Boas práticas |
+|---|---|---|---|---|---|---|---|---|
+| `/` | mobile | 100 | 1,210 | 0,000 | 0 | 100 | 100 | 100 |
+| `/` | desktop | 100 | 0,373 | 0,000 | 0 | 100 | 100 | 100 |
+| `/projetos` | mobile | 100 | 1,582 | 0,000 | 0 | 100 | 100 | 100 |
+| `/projetos` | desktop | 100 | 0,569 | 0,000 | 0 | 100 | 100 | 100 |
+| `/seja-cliente` | mobile | 100 | 0,905 | 0,000 | 0 | 100 | 100 | 100 |
+| `/seja-cliente` | desktop | 100 | 0,246 | 0,000 | 0 | 100 | 100 | 100 |
+| `/contato` | mobile | 100 | 0,906 | 0,000 | 0 | 100 | 100 | 100 |
+| `/contato` | desktop | 100 | 0,245 | 0,000 | 0 | 100 | 100 | 100 |
+
+**Todas as metas de RNF-03 atendidas** (Performance ≥ 91; LCP ≤ 2,5 s
+mobile / ≤ 1,0 s desktop; CLS ≤ 0,05; TBT ≤ 150 ms) e **SEO = 100 e
+Acessibilidade = 100** nas 4 rotas (RNF-09, RNF-04).
+
+Execuções excluídas: nenhuma (as 40 execuções são válidas e comparáveis;
+um outlier isolado de 96/2,785 s na 1ª execução mobile de `/projetos` não
+afeta a mediana).
+
+## Achado da iteração (fix aplicado)
+
+A primeira série da Sprint 7 mediu `/projetos` desktop 92 (LCP 1,791 s):
+o `requestIdleCallback` do hold liberava os GLBs quase imediatamente (a
+main thread fica ociosa ~0,3 s após o render) e o canvas do primeiro
+preview passava a ser o elemento LCP (FCP 245 ms constante com a capa
+pré-carregada; o LCP acompanhava os GLBs). Correção: hold determinístico
+de 2,5 s (`setTimeout`) em vez de idle — os GLBs passam a partir após o
+LCP da capa em qualquer execução. Série final: `/projetos` 100/100 com
+LCP 0,569 s desktop (melhor que a base da Sprint 4). O histórico está no
+ADR `docs/adr/0002-lcp-projetos-3d-preview.md`.
 
 ## Dados de campo (RUM/CrUX)
 

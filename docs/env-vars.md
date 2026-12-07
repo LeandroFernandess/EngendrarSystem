@@ -23,6 +23,16 @@ nunca são versionados (RNF-13).
 |---|---|---|
 | `WHATSAPP_NUMBER` | `553175592326` | Somente no servidor (o número nunca vai para o HTML; `GET /api/whatsapp/` redireciona). 10–15 dígitos |
 
+## Segurança / entrega (RNF-05, Sprint 7)
+
+| Variável | Valor produção | Observações |
+|---|---|---|
+| `SECURE_SSL_REDIRECT` | `True` | Com `USE_PROXY_SSL_HEADER=True` (Traefik termina TLS) |
+| `SECURE_HSTS_SECONDS` | `31536000` | Com `SECURE_HSTS_INCLUDE_SUBDOMAINS=True` e `SECURE_HSTS_PRELOAD=True` |
+| `SESSION_COOKIE_SECURE` / `CSRF_COOKIE_SECURE` | `True` | Só no ambiente TLS; `False` em HTTP local quebra a SPA |
+| `USE_PROXY_SSL_HEADER` | `True` | Confia em `X-Forwarded-Proto` do proxy que limpa os cabeçalhos |
+| `CSP_MODE` | `report_only` → `enforce` | D-10: política alvo em `core/settings.py` (`CSP_POLICY`); promover a `enforce` na S8 após revalidação |
+
 ## Anti-spam / LGPD (RNF-07, RNF-08)
 
 | Variável | Valor | Observações |

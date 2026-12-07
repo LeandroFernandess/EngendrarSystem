@@ -42,9 +42,21 @@ desktop; as correções abaixo a tornaram desnecessária e ela foi retirada.
    (primeiro card é o LCP candidato; cards abaixo da dobra continuam lazy).
 3. **Reserva de altura no estado de carregamento** da grade — a troca
    loading → grade não desloca o rodapé (CLS 0).
-4. **Hold dos GLBs até idle** (`requestIdleCallback`, fallback 2,5 s) no
+4. **Hold dos GLBs por timeout determinístico de 2,5 s** no
    `ProjectPreviewLoader` — os modelos não disputam banda com o LCP. A
    concorrência ≤ 2 e o rootMargin 160 px de RF-03 continuam valendo.
+
+**Ajuste da Sprint 7 (causa raiz do mecanismo):** a versão original do
+hold usava `requestIdleCallback` com fallback de 2,5 s — mas o main thread
+fica ocioso ~0,3 s após o render, então os GLBs partiam quase
+imediatamente e o canvas do primeiro preview voltava a vencer a corrida do
+LCP (série da S7: `/projetos` desktop 92, LCP mediana 1,791 s em 3 de 5
+execuções, FCP 245 ms constante). O hold passou a ser `setTimeout(2500)`
+fixo, determinístico: os GLBs partem depois do LCP da capa em qualquer
+execução. Série final da S7: `/projetos` **100/100** (LCP 0,569 s
+desktop / 1,582 s mobile — melhor que a base). A lição: um fallback de
+tempo não reforça um idle callback; idle dispara cedo quando há CPU
+sobra — exatamente quando a corrida do LCP acontece.
 5. **Acessibilidade 100 em `/projetos`**: título do card corrigido para
    `h2` (hierarquia h1 → h2) e texto visível da marca ajustado para ser
    substring do `aria-label` (label-content-name-mismatch).
