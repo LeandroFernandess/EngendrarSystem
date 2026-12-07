@@ -59,14 +59,13 @@ export default function Projects() {
   useEffect(() => {
     const loader = new ProjectPreviewLoader(createViewer as ViewerFactory);
     previewsRef.current = loader;
-    const idle =
-      "requestIdleCallback" in window
-        ? window.requestIdleCallback(() => loader.release(), { timeout: 2500 })
-        : null;
-    const fallback = window.setTimeout(() => loader.release(), 2500);
+    // Fixed 2,5 s hold (ADR-0002): `requestIdleCallback` fired almost
+    // immediately (the main thread is idle right after render), letting the
+    // GLBs compete with the LCP cover — the canvas became the LCP element.
+    // A deterministic timeout keeps the GLBs out of the LCP race.
+    const releaseTimer = window.setTimeout(() => loader.release(), 2500);
     return () => {
-      if (idle !== null) window.cancelIdleCallback(idle);
-      window.clearTimeout(fallback);
+      window.clearTimeout(releaseTimer);
       loader.dispose();
       previewsRef.current = null;
     };
