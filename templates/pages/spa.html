@@ -19,6 +19,10 @@
   <link rel="preload" as="image" href="/static/hero-mobile.webp" media="(max-width: 640px)" fetchpriority="high">
   <link rel="preload" as="image" href="/static/hero-desktop.webp" media="(min-width: 641px)" fetchpriority="high">
   {% endif %}
+  {% if cover_preload %}
+  {# RF-03/RNF-03: first published card cover preloaded on /projetos — the LCP element is discovered in the initial HTML, before the React data fetch. #}
+  <link rel="preload" as="image" href="{{ cover_preload.url }}" fetchpriority="high">
+  {% endif %}
   <script type="application/ld+json"{% csp_nonce_attr %}>{{ json_ld }}</script>
   {% vite_assets %}
 </head>

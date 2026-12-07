@@ -4,12 +4,13 @@ Site institucional e de captação de clientes da Engendrar Soluções Mecânica
 Django 6.1 + PostgreSQL 18 (back-end e Admin) + SPA React (front-end, a partir da
 Sprint 1). Especificação completa em [`PRD.md`](PRD.md).
 
-**Estado atual: Sprint 3 (projetos: back-end e Admin) concluída.** O back-end sobe em
+**Estado atual: Sprint 4 (front-end 3D de projetos) concluída.** O back-end sobe em
 Docker Compose com PostgreSQL 18, o shell da SPA é renderizado pelo Django com
 SEO por rota, a home tem as 7 seções com serviços vindos de `/api/services/`
 (com fallback estático), sitemap/robots/JSON-LD publicados, os 6 projetos do
-portfólio estão persistidos/importáveis via Admin com API de leitura
-(`/api/projects/`) e linha de base de performance registrada em
+portfólio estão persistidos/importáveis via Admin, e `/projetos` lista os
+cards com preview 3D lazy (Three.js + Draco self-hosted, concorrência 2) e
+modal técnico com abas Imagens/Modelo 3D. Linha de base de performance em
 `docs/PERFORMANCE_VALIDATION_REPORT.md`.
 
 ## Requisitos
@@ -28,6 +29,7 @@ pages/       # shell da SPA (spa.html), SEO por rota, sitemap, robots, /health/,
 projects/    # Project/ProjectImage, validadores (imagem/GLB), Admin, /api/projects/, importação do portfólio
 leads/       # Service (seed por migração), /api/services/ (formulário de leads na S6)
 frontend/    # SPA React (Vite 8, React 19, TypeScript, Tailwind 4, Vitest, Playwright)
+             # features/viewer (porte 3D do portfólio) + features/projects (cards/modal)
 scripts/     # scripts de operação (medição Lighthouse, deploy/backup na S8)
 ```
 
@@ -167,6 +169,16 @@ Cada regra de negócio tem ao menos um teste automatizado (RNF-11).
   `import_portfolio_projects` (idempotente, `--dry-run`, source ausente
   → erro), shell de `/projetos/{slug}` com 404 real (inexistente ou
   despublicado), permissões Admin (anônimo → login; sem permissão → 403).
+- **Front-end 3D** (RF-03/RF-04, porte do portfólio): `features/viewer/`
+  (scene, controls, lifecycle, model-loader, fallback) portado para
+  TypeScript com `import()` dinâmico — Three.js e o decoder Draco
+  (self-hosted em `/static/draco/`, sem CDN) saem do carregamento inicial;
+  `ProjectPreviewLoader` (IntersectionObserver, `rootMargin` 160 px,
+  concorrência 2), DPR limitado (1,25 touch / 1,75 fino), pausa fora da
+  viewport e com aba oculta, fallback silencioso por card e descarte
+  completo (`dispose`/`forceContextLoss`/remoção de listeners) ao fechar o
+  modal ou trocar de aba; `prefers-reduced-motion` ouvido dinamicamente.
+  `/projetos/:slug` abre o modal com abas Imagens/Modelo 3D e foco preso.
 - **SEO técnico** (RNF-09): `sitemap.xml` com as 6 rotas públicas;
   `robots.txt` bloqueando `ADMIN_URL` e `/api/`; JSON-LD `LocalBusiness`
   (nome, razão social, CNPJ, matriz em Cataguases/MG, `areaServed`,
@@ -186,11 +198,20 @@ Cada regra de negócio tem ao menos um teste automatizado (RNF-11).
   do hero com dimensões explícitas, serviços via API e fallback estático
   (RF-02).
 - `loadServices`: sucesso da API, fallback em falha/5xx/corpo inválido (RF-02).
+- `ProjectPreviewLoader`: concorrência 2, fila, status por card, pausa/retomada
+  e descarte (RF-03).
+- `createViewerLoop`: render só na viewport, pausa/retomada, descarte
+  completo do canvas/contexto (RF-03/RF-04).
+- `loadModel`: texto de progresso, centralização/escala, erro propagado (RF-03).
 - Varredura de cores literais fora de `tokens.css` (RNF-02).
 - **E2E Playwright** (RNF-01 + DoD): sem overflow horizontal em
   320/360/768/1280/1920 px em todas as rotas públicas; skip link focado
   primeiro e levando a `<main>`; menu móvel com foco preso e Esc; Tab pelo
   cabeçalho desktop (5 itens + CTA).
+- **E2E 3D (Sprint 4):** home sem requisições `.glb`/draco/viewer;
+  `/projetos` com ≤ 2 GLB simultâneos; modal abre por card e por URL direta,
+  troca de aba e fecha descartando o canvas; slug inexistente → 404 (RF-03,
+  RF-04, RNF-03).
 
 ## CI
 

@@ -6,9 +6,27 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 
+from projects.models import image_dimensions
+
 from .seo import json_ld, seo_for_route
 
 SHELL_TEMPLATE = "pages/spa.html"
+
+
+def _first_published_cover():
+    """Cover of the first published project, for the LCP preload on
+    /projetos (RNF-03, D-13): the shell already knows the image, so the
+    browser discovers it before the React data fetch."""
+    try:
+        from projects.models import Project
+
+        first = Project.objects.filter(is_published=True).order_by("display_order", "title").first()
+        if first and first.cover_image:
+            width, height = image_dimensions(first.cover_image)
+            return {"url": first.cover_image.url, "width": width, "height": height}
+    except Exception:
+        return None
+    return None
 
 
 def spa_shell(request, route: str, slug: str | None = None):
@@ -16,7 +34,11 @@ def spa_shell(request, route: str, slug: str | None = None):
     return render(
         request,
         SHELL_TEMPLATE,
-        {"seo": seo_for_route(route, slug), "json_ld": json_ld()},
+        {
+            "seo": seo_for_route(route, slug),
+            "json_ld": json_ld(),
+            "cover_preload": _first_published_cover() if route == "/projetos" else None,
+        },
     )
 
 
@@ -25,7 +47,7 @@ def spa_not_found(request, exception=None):
     response = render(
         request,
         SHELL_TEMPLATE,
-        {"seo": seo_for_route("/404"), "json_ld": json_ld()},
+        {"seo": seo_for_route("/404"), "json_ld": json_ld(), "cover_preload": None},
     )
     response.status_code = 404
     return response

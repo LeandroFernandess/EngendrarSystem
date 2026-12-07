@@ -23,7 +23,9 @@ export default function Header() {
           aria-label="Engendrar Soluções Mecânicas — início"
           className="flex flex-col leading-tight"
         >
-          <span className="text-lg font-bold tracking-tight">Engendrar</span>
+          {/* Espaço no primeiro span: o texto visível precisa ser substring
+              do aria-label (guideline label-content-name-mismatch). */}
+          <span className="text-lg font-bold tracking-tight">Engendrar&nbsp;</span>
           <span className="text-xs font-medium text-fg-soft">Soluções Mecânicas</span>
         </Link>
 

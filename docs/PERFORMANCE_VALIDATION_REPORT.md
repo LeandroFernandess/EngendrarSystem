@@ -1,8 +1,8 @@
-# Relatório de validação de performance — linha de base da home (Sprint 2)
+# Relatório de validação de performance — linhas de base (Sprint 2 e Sprint 4)
 
-**Data:** 2026-12-07 · **Rota:** `/` (home) · **Classificação: laboratório local** —
-não é produção e não é dado de campo. Reavaliar a cada rota nova relevante
-(`/projetos` na S3/S4, formulários na S5/S6) e na homologação (S8).
+**Data:** 2026-12-07 · **Rotas:** `/` (Sprint 2) e `/projetos` (Sprint 4) ·
+**Classificação: laboratório local** — não é produção e não é dado de campo.
+Reavaliar a cada rota nova relevante (formulários na S5/S6) e na homologação (S8).
 
 ## Condições da medição
 
@@ -84,3 +84,86 @@ evidência insuficiente, não aprovação.
 Nenhuma na série final: as 10 execuções (5 × 2 perfis) foram válidas e
 comparáveis. A série anterior (pré-favicon) foi descartada após alteração
 na árvore, conforme protocolo de re-medição.
+
+---
+
+# Rota `/projetos` — Sprint 4 (com previews 3D)
+
+**Mesmo ambiente/versões da home.** Conteúdo: 6 cards publicados (capas WebP
+de 18–41 KiB), grade React com preview 3D lazy (Three.js 0.187, chunk
+`viewer` 146,78 KiB gzip, **fora do carregamento inicial**), decoder Draco
+self-hosted, GLBs por viewport em hold até idle (fallback 2,5 s),
+concorrência 2. Diagnóstico e correções da iteração em
+`docs/adr/0002-lcp-projetos-3d-preview.md`.
+
+Comando:
+
+```bash
+CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  scripts/measure_lighthouse_home.sh /tmp/lighthouse-projetos http://localhost:8000/projetos
+```
+
+## Série inicial (pré-otimizações) — descartada
+
+A primeira série mediu Performance mobile 80 (LCP 4,36 s) e CLS 0,12: as
+capas dos cards estavam `loading="lazy"` (atraso de descoberta do elemento
+LCP), a troca "Carregando projetos…" → grade deslocava o rodapé e os GLBs
+disputavam banda com o LCP. Correções aplicadas (preload da capa no shell,
+capa eager com `fetchpriority="high"`, reserva de altura no loading, hold
+dos GLBs até idle) e série re-medida por inteiro.
+
+## Resultados finais — mobile (5 execuções válidas)
+
+| Execução | Performance | LCP (s) | CLS | TBT (ms) | SEO | A11y | Boas práticas |
+|---|---|---|---|---|---|---|---|
+| 1 | 95 | 2,712 | 0,009 | 65,5 | 100 | 100 | 100 |
+| 2 | 99 | 1,504 | 0,000 | 16,0 | 100 | 100 | 100 |
+| 3 | 99 | 1,506 | 0,000 | 31,5 | 100 | 100 | 100 |
+| 4 | 99 | 1,504 | 0,000 | 13,5 | 100 | 100 | 100 |
+| 5 | 99 | 1,431 | 0,000 | 27,0 | 100 | 100 | 100 |
+| **Mediana** | **99** | **1,504** | **0,00** | **27** | **100** | **100** | **100** |
+
+## Resultados finais — desktop (5 execuções válidas)
+
+| Execução | Performance | LCP (s) | CLS | TBT (ms) | SEO | A11y | Boas práticas |
+|---|---|---|---|---|---|---|---|
+| 1 | 99 | 0,835 | 0,000 | 0 | 100 | 100 | 100 |
+| 2 | 99 | 0,835 | 0,000 | 0 | 100 | 100 | 100 |
+| 3 | 99 | 0,791 | 0,033 | 5,0 | 100 | 100 | 100 |
+| 4 | 99 | 0,843 | 0,000 | 0 | 100 | 100 | 100 |
+| 5 | 99 | 0,790 | 0,000 | 0 | 100 | 100 | 100 |
+| **Mediana** | **99** | **0,835** | **0,00** | **0** | **100** | **100** | **100** |
+
+## Análise da rota `/projetos`
+
+- **Performance ≥ 91 (mediana): atendida** — mobile 99, desktop 99.
+- **LCP mobile ≤ 2,5 s: atendido** (1,50 s). **LCP desktop ≤ 1,0 s:
+  atendido** (0,835 s). **CLS ≤ 0,05: atendido** (0 em 9 de 10 execuções;
+  máximo 0,033). **SEO e Boas práticas = 100; Acessibilidade = 100.**
+- **Elemento LCP (Derived):** a capa do primeiro card, pré-carregada no
+  HTML do shell. O risco do canvas 3D (que substitui a capa por RF-03) virar
+  o elemento LCP foi neutralizado pelo hold dos GLBs até idle + preload da
+  capa; fica monitorado nas reavaliações (S7/S8/S9).
+- **Transferência por scroll (comportamento RF-03):** 21 MB mobile / 50 MB
+  desktop quando todos os cards entram na viewport — fora do orçamento
+  inicial (GLBs são lazy por design); concorrência ≤ 2 garantida por E2E.
+  Mitigação futura: simplificação de malha (R-03).
+- TBT ≤ 66 ms em todas as execuções válidas (meta 150 ms).
+
+## Re-medição da home após mudanças no header (A11y)
+
+Correção do `aria-label` da marca (texto visível como substring) mudou o
+header de todas as rotas; a home foi re-medida por inteiro: Performance
+100/100, LCP 1,211 s / 0,371 s, CLS 0, TBT 0, SEO/A11y/BP 100.
+
+## Dados de campo (RUM/CrUX)
+
+Ausentes nas rotas — o site ainda não está em produção (Fase 1 local). p75
+de campo após o go-live (S9); ausência de dados é evidência insuficiente,
+não aprovação.
+
+## Execuções excluídas (rota `/projetos`)
+
+Nenhuma na série final. As séries intermediárias (pré-otimizações e pré-A11y)
+foram descartadas após mudanças na árvore, conforme protocolo de re-medição;
+os números ficam como histórico da iteração.
