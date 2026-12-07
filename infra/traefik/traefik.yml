@@ -1,0 +1,36 @@
+# Traefik v3 static configuration (PRD 12.1) — template deployed by
+# scripts/deploy.sh as the Swarm config `engendrar_traefik_config`.
+# {{ACME_BLOCK}} is replaced by the ACME section in Fase 2 (when
+# ACME_EMAIL is set) and removed in Fase 1 (default self-signed cert).
+# The access log (JSON) is a legal requirement: IP, date and time kept
+# for exactly 180 days (RNF-08, Marco Civil art. 15) in `traefik_logs`.
+entryPoints:
+  web:
+    address: ":80"
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
+  websecure:
+    address: ":443"
+
+providers:
+  docker:
+    endpoint: "unix:///var/run/docker.sock"
+    exposedByDefault: false
+    network: traefik_public
+
+accessLog:
+  filePath: /logs/access.log
+  format: json
+  bufferingSize: 0
+
+# Fase 2 ({{ACME_BLOCK}} replacement):
+# certificatesResolvers:
+#   letsencrypt:
+#     acme:
+#       email: <ACME_EMAIL>
+#       storage: /letsencrypt/acme.json
+#       tlsChallenge: {}

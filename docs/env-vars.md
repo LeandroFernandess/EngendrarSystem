@@ -1,7 +1,21 @@
-# Variáveis de ambiente — e-mail e WhatsApp (RNF-15, seção 12.3)
+# Variáveis de ambiente — deploy, e-mail e WhatsApp (RNF-15, seção 12.3)
 
 Referência para o deploy; o `.env.example` é o template local. Valores reais
-nunca são versionados (RNF-13).
+nunca são versionados (RNF-13). O `.env` vive em
+`/home/deploy/engendrar/.env` (dono `deploy`, `chmod 600`) e é montado
+read-only no serviço `app` (12.4); o `deploy.sh` também o carrega para a
+substituição `${VAR}` do `docker-stack.yml`.
+
+## Deploy / Traefik (Sprint 8)
+
+| Variável | Valor | Observações |
+|---|---|---|
+| `DOMAIN` | `engendrar.localhost` (Fase 1) / domínio real (Fase 2) | Roteadores Traefik, `ALLOWED_HOSTS`/`CSRF_TRUSTED_ORIGINS` runtime |
+| `ACME_EMAIL` | *(vazio na Fase 1)* | Setado ⇒ Let's Encrypt TLS-ALPN para DOMAIN e www |
+| `IMAGE_TAG` | `ghcr.io/<owner>/engendrar-system:<sha>` | Passado ao `deploy.sh` |
+| `TLS_ENABLED` | `true` | Fase 2; false apenas para testar sem TLS |
+| `BACKUP_DIR` / `BACKUP_KEEP_LOCAL` / `BACKUP_OFFSITE_REMOTE` | `/var/backups/engendrar` / `7` / *(remote rclone crypt)* | 12.6 |
+| `BACKUP_ALERT_EMAIL` | *(e-mail de alerta)* | Falha de backup/verificação |
 
 ## E-mail (D-08, RF-11)
 

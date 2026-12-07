@@ -177,10 +177,34 @@ O banco de desenvolvimento também é publicado em `127.0.0.1:5432`
   (`docs/PERFORMANCE_VALIDATION_REPORT.md`); pior caso de formulários
   (break-ui) sem quebras; revisão de Admin/pt-BR/LGPD em
   `docs/SECURITY_REVIEW.md`.
+- **Infraestrutura (Sprint 8)** (RNF-14/12.1-12.7): `Dockerfile`
+  multi-stage (Node 26 builda o Vite → `python:3.15-slim` + Gunicorn
+  gthread 2×2 como usuário não root, healthcheck stdlib em `/health/`);
+  `docker-stack.yml` (Traefik v3.8 TLS-ALPN + redirect HTTP→HTTPS +
+  www→apex + rate limit + limite de corpo 16 KiB em `/api`, app ×2 com
+  `start-first`/rollback, nginx de mídia com extensões permitidas e MIME
+  `model/gltf-binary`, db sem porta publicada, rede interna sem saída);
+  access log JSON do Traefik com retenção de 180 dias
+  (`scripts/rotate_access_logs.sh`); `scripts/deploy.sh` (snapshot
+  pré-deploy, configs versionadas, espera `/health/`),
+  `backup.sh`/`restore.sh` (verificação, retenção 7 local, off-site
+  rclone), `crontab.example` (resend 15 min, anonimização diário).
+  **Validado em Swarm local:** deploy, rolling update start-first
+  (3/2 → 2/2 sem downtime), rollback (~10 s), backup+restauração
+  completa (~45 s), `/media` via nginx (GLB 200, `model/gltf-binary`,
+  cache imutável), `.env` fora da imagem (RNF-13). Detalhes em
+  `docs/deploy.md`, `docs/backup.md`, `docs/runbook.md`.
 
 > **DP-08 (bloqueio de go-live):** a página de privacidade serve o rascunho
 > v1.0 com campos `[PREENCHER]`; publicar só após revisão jurídica e
 > atualizar `PRIVACY_POLICY_VERSION`.
+
+## Deploy
+
+Fase 1 (Swarm local, validado) e Fase 2 (VPS Hostinger/homologação, após
+DP-02/DP-03): instruções completas em `docs/deploy.md`; backup e
+restauração em `docs/backup.md`; operação e histórico em
+`docs/runbook.md`; variáveis em `docs/env-vars.md`.
 
 ## Testes
 
