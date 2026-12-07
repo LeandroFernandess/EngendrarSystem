@@ -1,0 +1,91 @@
+# CI — Sprint 0 (RNF-11, RNF-13, RNF-16).
+# Expanded in later sprints: npm build/audit, Playwright E2E, Docker image build.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: ruff check
+        run: ruff check .
+      - name: ruff format --check
+        run: ruff format --check .
+
+  django:
+    name: Django (migrations, tests, coverage)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: engendrar
+          POSTGRES_USER: engendrar
+          POSTGRES_PASSWORD: engendrar
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U engendrar"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # CI runs with DEBUG=False to enforce the production settings gate (RNF-13).
+      DEBUG: "False"
+      SECRET_KEY: ci-dummy-secret-key
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      ADMIN_URL: engendrar-admin/
+      DATABASE_URL: postgres://engendrar:engendrar@localhost:5432/engendrar
+      IP_HASH_SALT: ci-dummy-salt
+      NOTIFICATION_RECIPIENTS: ci@example.com
+      PRIVACY_POLICY_VERSION: ci-v0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: No pending migrations (RNF-10)
+        run: python manage.py makemigrations --check --dry-run
+      - name: Test suite (RNF-11)
+        run: coverage run manage.py test
+      - name: Coverage >= 90% (RNF-11)
+        run: coverage report --fail-under=90
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: pip-audit
+        run: pip-audit --strict --skip-editable -r requirements.txt

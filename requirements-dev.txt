@@ -1,0 +1,5 @@
+# Development dependencies — lint, coverage, security audit (RNF-11, RNF-16)
+-r requirements.txt
+coverage==7.18.0
+pip-audit==2.10.1
+ruff==0.17.6

@@ -1,0 +1,21 @@
+# Project tooling configuration (RNF-16: ruff check / ruff format --check)
+[tool.ruff]
+line-length = 100
+target-version = "py315"
+extend-exclude = ["frontend", ".venv", "staticfiles", "media"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "DJ"]
+# DJ013: Django admin Honey? keep: enable; leaving defaults minimal
+ignore = []
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.coverage.run]
+source = ["base", "pages", "core"]
+omit = ["*/migrations/*", "*/wsgi.py", "*/asgi.py", "*/tests/*", "manage.py"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 90
