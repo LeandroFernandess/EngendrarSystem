@@ -1,0 +1,124 @@
+/**
+ * Queues and manages lazy 3D previews for project cards.
+ * Ported from PortfólioEngendrar/features/projects/preview-loader.js (RF-03):
+ * loads card viewers only when they enter the viewport (rootMargin 160 px),
+ * with bounded concurrency (default 2).
+ */
+import type { ViewerFactory, ViewerHandle } from "../viewer/types";
+
+type Status = "queued" | "loading" | "loaded" | "failed";
+
+interface CardElement extends HTMLElement {
+  dataset: DOMStringMap & { viewerStatus?: Status; cardModel?: string };
+  _viewer?: ViewerHandle;
+}
+
+export class ProjectPreviewLoader {
+  private readonly createViewer: ViewerFactory;
+  private root: ParentNode;
+  readonly concurrency: number;
+  private observer: IntersectionObserver | null = null;
+  private activeLoads = 0;
+  private pendingLoads: CardElement[] = [];
+  private paused = false;
+  private held = true;
+
+  constructor(createViewer: ViewerFactory, options: { root?: ParentNode; concurrency?: number } = {}) {
+    this.createViewer = createViewer;
+    this.root = options.root ?? document;
+    this.concurrency = options.concurrency ?? 2;
+  }
+
+  /** Observes project cards that contain a 3D model. */
+  observe(root: ParentNode = this.root): void {
+    this.root = root;
+    const mediaNodes = Array.from(root.querySelectorAll("[data-card-model]")) as CardElement[];
+    if (mediaNodes.length === 0) return;
+
+    this.observer?.disconnect();
+    this.observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const mediaEl = entry.target as CardElement;
+          this.enqueue(mediaEl);
+          this.observer?.unobserve(mediaEl);
+        });
+      },
+      { rootMargin: "160px 0px", threshold: 0.05 },
+    );
+
+    mediaNodes.forEach((node) => this.observer?.observe(node));
+  }
+
+  /** Adds a card to the loading queue. */
+  enqueue(mediaEl: CardElement): void {
+    if (!mediaEl || mediaEl.dataset.viewerStatus) return;
+    mediaEl.dataset.viewerStatus = "queued";
+    this.pendingLoads.push(mediaEl);
+    this.flush();
+  }
+
+  /**
+   * Holds back GLB downloads until `release()` (RF-03/RNF-03): large models
+   * must not compete with the LCP image for bandwidth right after render.
+   * The page releases on idle (fallback timeout).
+   */
+  hold(): void {
+    this.held = true;
+  }
+
+  release(): void {
+    this.held = false;
+    this.flush();
+  }
+
+  /** Starts queued loads up to the concurrency limit. */
+  flush(): void {
+    if (this.held) return;
+    while (this.activeLoads < this.concurrency && this.pendingLoads.length > 0) {
+      const mediaEl = this.pendingLoads.shift();
+      if (!mediaEl || mediaEl.dataset.viewerStatus === "loaded") continue;
+      this.activeLoads += 1;
+      mediaEl.dataset.viewerStatus = "loading";
+
+      this.createViewer(mediaEl, mediaEl.dataset.cardModel ?? "", { interactive: false, fitScale: 2.15 })
+        .then((viewer) => {
+          mediaEl._viewer = viewer;
+          mediaEl.dataset.viewerStatus = "loaded";
+          if (this.paused) viewer.pause();
+        })
+        .catch(() => {
+          mediaEl.dataset.viewerStatus = "failed";
+        })
+        .finally(() => {
+          this.activeLoads -= 1;
+          this.flush();
+        });
+    }
+  }
+
+  /** Pauses or resumes every loaded card viewer. */
+  setPaused(paused: boolean): void {
+    this.paused = paused;
+    const nodes = Array.from(this.root.querySelectorAll("[data-card-model]")) as CardElement[];
+    nodes.forEach((node) => {
+      const viewer = node._viewer;
+      if (!viewer) return;
+      if (paused) viewer.pause();
+      else viewer.resume();
+    });
+  }
+
+  /** Disconnects the observer and disposes loaded card viewers. */
+  dispose(): void {
+    this.observer?.disconnect();
+    this.observer = null;
+    this.pendingLoads.length = 0;
+    const nodes = Array.from(this.root.querySelectorAll("[data-card-model]")) as CardElement[];
+    nodes.forEach((node) => {
+      node._viewer?.dispose();
+      delete node._viewer;
+    });
+  }
+}

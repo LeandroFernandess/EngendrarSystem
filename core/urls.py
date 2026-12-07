@@ -1,10 +1,10 @@
 """Root URL configuration for EngendrarSystem."""
 
 from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
-from django.urls import path
+from django.urls import path, re_path
+from django.views.static import serve as media_serve
 
 from leads import views as leads_views
 from pages import sitemaps
@@ -45,6 +45,13 @@ urlpatterns = [
     ),
 ]
 
-# Media serving in development only; production serves /media through the
-# dedicated nginx service (D-09).
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Media serving for local development and the compose stack: production
+# routes /media to the dedicated nginx service (D-09) before the app, so
+# this fallback only serves requests that reach Django directly.
+urlpatterns += [
+    re_path(
+        r"^media/(?P<path>.*)$",
+        media_serve,
+        {"document_root": settings.MEDIA_ROOT},
+    ),
+]
