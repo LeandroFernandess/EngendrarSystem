@@ -32,6 +32,9 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER:-engendrar}:${POSTGRES_PASSWORD:-engendrar-local}@db:5432/${POSTGRES_DB:-engendrar}
     command: python manage.py runserver 0.0.0.0:8000
     volumes:
+      # Live code (dev): host sources and the Vite build output are visible
+      # to the container; `collectstatic` runs at container start.
+      - .:/app
       - media_data:/app/media
     ports:
       - "8000:8000"

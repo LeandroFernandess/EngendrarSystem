@@ -65,6 +65,30 @@ jobs:
       - name: Coverage >= 90% (RNF-11)
         run: coverage report --fail-under=90
 
+  frontend:
+    name: Front-end (lint, types, unit tests, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: eslint
+        run: npm run lint
+      - name: tsc --noEmit
+        run: npm run typecheck
+      - name: Vitest
+        run: npm run test
+      - name: vite build
+        run: npm run build
+
   secrets:
     name: Secret scan (gitleaks)
     runs-on: ubuntu-latest

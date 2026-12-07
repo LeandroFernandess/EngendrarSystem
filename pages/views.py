@@ -1,8 +1,25 @@
-"""Public shell views: health probe (Sprint 0); SPA shell lands in Sprint 1."""
+"""Public shell views (RF-01): SPA shell with per-route SEO, 404 and health."""
 
 from django.db import connection
 from django.http import JsonResponse
+from django.shortcuts import render
 from django.views.decorators.cache import never_cache
+
+from .seo import seo_for_route
+
+SHELL_TEMPLATE = "pages/spa.html"
+
+
+def spa_shell(request, route: str, slug: str | None = None):
+    """Render the SPA shell for a known public route (D-02, D-13)."""
+    return render(request, SHELL_TEMPLATE, {"seo": seo_for_route(route, slug)})
+
+
+def spa_not_found(request, exception=None):
+    """404 handler: SPA shell with HTTP 404 and noindex (RF-01, RNF-09)."""
+    response = render(request, SHELL_TEMPLATE, {"seo": seo_for_route("/404")})
+    response.status_code = 404
+    return response
 
 
 @never_cache
