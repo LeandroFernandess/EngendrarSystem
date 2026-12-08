@@ -22,7 +22,9 @@ VALID = {
     "services": ["mechanical_design", "modeling_detailing"],
     "demand_type": "recurring",
     "desired_deadline": "days_30",
-    "description": "Precisamos de apoio em projetos mecânicos para a linha de montagem com recorrência mensal.",
+    "description": (
+        "Precisamos de apoio em projetos mecânicos para a linha de montagem com recorrência mensal."
+    ),
     "referral_source": "google",
     "privacy_consent": True,
 }

@@ -62,8 +62,6 @@ test.describe("modal 3D (RF-04)", () => {
     await page.goto("/projetos");
     await page.waitForLoadState("networkidle");
 
-    const canvasesBefore = await page.locator("canvas").count();
-
     await page.getByRole("link", { name: /Abrir detalhes do projeto/ }).first().click();
     await expect(page).toHaveURL(/\/projetos\/[a-z0-9-]+/);
     const dialog = page.getByRole("dialog");
@@ -77,15 +75,14 @@ test.describe("modal 3D (RF-04)", () => {
 
     await dialog.getByRole("tab", { name: "Modelo 3D" }).click();
     await expect(dialog.locator("canvas").first()).toBeVisible({ timeout: 30_000 });
-    const canvasesOpen = await page.locator("canvas").count();
-    expect(canvasesOpen).toBeGreaterThan(canvasesBefore);
+    const modalCanvas = await dialog.locator("canvas").first().elementHandle();
 
-    // Fecha com Esc: o modal sai do DOM (o canvas do modal vai embora com
-    // ele); cards podem terminar de carregar em paralelo.
+    // Fecha com Esc: o canvas do modal sai do DOM junto. A contagem global
+    // não serve, porque os cards podem terminar de carregar em paralelo.
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL(/\/projetos$/);
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    expect(await page.locator("canvas").count()).toBeLessThanOrEqual(canvasesOpen);
+    expect(await modalCanvas!.evaluate((canvas) => canvas.isConnected)).toBe(false);
   });
 
   test("URL direta /projetos/:slug abre o modal (RF-04)", async ({ page }) => {

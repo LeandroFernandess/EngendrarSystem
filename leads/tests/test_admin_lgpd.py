@@ -148,9 +148,7 @@ class AnonymizeCommandTests(TestCase):
         call_command("anonymize_expired_records", "--dry-run")
         # Nothing was anonymized by the dry run.
         self.assertEqual(Lead.objects.filter(anonymized_at__isnull=True).count(), 1)
-        self.assertEqual(
-            ContactMessage.objects.filter(anonymized_at__isnull=True).count(), 1
-        )
+        self.assertEqual(ContactMessage.objects.filter(anonymized_at__isnull=True).count(), 1)
 
     def test_command_reports_and_anonymizes(self):
         self._expired_lead()
