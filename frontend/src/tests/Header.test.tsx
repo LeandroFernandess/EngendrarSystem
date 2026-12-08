@@ -13,9 +13,11 @@ function renderHeader(route: string) {
 }
 
 describe("Header (RF-01)", () => {
-  it("renders exactly the five nav items in the defined order", () => {
+  it("renders the four nav items in the defined order (no Contato)", () => {
     renderHeader("/");
     const labels = NAV_ITEMS.map((item) => item.label);
+    expect(labels).toEqual(["Sobre", "Projetos", "Central técnica", "Seja um cliente"]);
+    expect(screen.queryByRole("link", { name: "Contato" })).not.toBeInTheDocument();
     // With the menu closed only the desktop nav links exist.
     let previousIndex = -1;
     for (const label of labels) {
@@ -42,7 +44,7 @@ describe("Header (RF-01)", () => {
   });
 
   it("home item is not active on a nested route", () => {
-    renderHeader("/contato");
+    renderHeader("/central-tecnica");
     expect(screen.getByRole("link", { name: "Sobre" })).not.toHaveAttribute("aria-current");
   });
 

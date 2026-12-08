@@ -62,8 +62,9 @@ test("J1: visita industrial mobile completa até o envio do lead", async ({ page
   await page.getByLabel("E-mail corporativo").fill("compras@metalurgicaj1.com.br");
   await page.getByLabel("Telefone / WhatsApp").fill("31912341234");
   await expect(page.getByLabel("Telefone / WhatsApp")).toHaveValue("(31) 9 1234-1234");
-  await page.getByRole("textbox", { name: "Cidade *" }).fill("Contagem");
+  // UF first: it loads the IBGE city list and resets the city field.
   await page.getByLabel("UF").selectOption("MG");
+  await page.getByRole("combobox", { name: "Cidade *" }).fill("Contagem");
   await page.getByLabel("Segmento de atuação").selectOption("metalworking");
   await page.getByRole("checkbox", { name: /Desenvolvimento de projetos mecânicos/ }).check();
   await page.getByRole("radio", { name: "Recorrente" }).check();

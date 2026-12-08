@@ -1,9 +1,39 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router";
 import BecomeClient from "../pages/BecomeClient";
 import { resetCsrfToken } from "../lib/api";
+import { resetLocalitiesCache } from "../lib/localities";
+
+const MG_CITIES = ["Belo Horizonte", "Contagem", "São João del Rei"];
+const SUCCESS = "Recebemos sua solicitação. Entraremos em contato em até 1 dia útil.";
+
+/**
+ * Network double routed by URL, like the real server: IBGE proxy, CSRF
+ * bootstrap and the lead POST. `leadResponse` lets a test hold the POST.
+ */
+function stubNetwork(leadResponse?: () => Promise<Response>) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const fetchMock = vi.fn((url: string, _init?: RequestInit) => {
+    if (url === "/api/localidades/ufs/") return Promise.resolve(new Response("[]", { status: 503 }));
+    if (url.startsWith("/api/localidades/ufs/MG/municipios/")) {
+      return Promise.resolve(new Response(JSON.stringify(MG_CITIES), { status: 200 }));
+    }
+    if (url === "/api/leads/") {
+      return leadResponse
+        ? leadResponse()
+        : Promise.resolve(new Response(JSON.stringify({ ok: true, message: SUCCESS }), { status: 201 }));
+    }
+    return Promise.resolve(new Response(null, { status: 204 }));
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+function leadCalls(fetchMock: ReturnType<typeof stubNetwork>) {
+  return fetchMock.mock.calls.filter(([url]) => url === "/api/leads/");
+}
 
 const VALID = {
   cnpj: "11.222.333/0001-81",
@@ -19,6 +49,7 @@ const VALID = {
 beforeEach(() => {
   Object.defineProperty(document, "cookie", { writable: true, value: "csrftoken=tok" });
   sessionStorage.clear();
+  resetLocalitiesCache();
 });
 
 afterEach(() => {
@@ -45,8 +76,9 @@ async function fillValidForm(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/Nome do responsável/), VALID.contact_name);
   await user.type(screen.getByLabelText(/E-mail corporativo/), VALID.email);
   await user.type(screen.getByLabelText(/Telefone \/ WhatsApp/), VALID.phone);
-  await user.type(screen.getByLabelText(/^Cidade/), VALID.city);
-  await selectOption(user, /UF/, "MG");
+  // UF first: choosing it loads the IBGE cities and resets the city field.
+  await selectOption(user, /^UF/, "MG");
+  await user.type(screen.getByRole("combobox", { name: /Cidade/ }), VALID.city);
   await selectOption(user, /Segmento de atuação/, "metalworking");
   await user.click(screen.getByRole("checkbox", { name: /Desenvolvimento de projetos mecânicos/ }));
   await user.click(screen.getByRole("radio", { name: "Recorrente" }));
@@ -65,32 +97,24 @@ describe("BecomeClient (RF-10)", () => {
 
   it("blocks invalid sends and focuses the first invalid field", async () => {
     const user = userEvent.setup();
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
+    const fetchMock = stubNetwork();
     renderPage();
     await user.click(screen.getByRole("button", { name: "Enviar solicitação" }));
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(leadCalls(fetchMock)).toHaveLength(0);
     expect(screen.getByLabelText(/CNPJ/)).toHaveFocus();
   });
 
   it("sends the payload with the normalized CNPJ and clears the draft after success", async () => {
     const user = userEvent.setup();
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(new Response(null, { status: 204 }))
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({ ok: true, message: "Recebemos sua solicitação. Entraremos em contato em até 1 dia útil." }),
-          { status: 201 },
-        ),
-      );
-    vi.stubGlobal("fetch", fetchMock);
+    const fetchMock = stubNetwork();
     renderPage();
     await fillValidForm(user);
     await user.click(screen.getByRole("button", { name: "Enviar solicitação" }));
 
     expect(screen.getByRole("status").textContent).toContain("Recebemos sua solicitação");
-    const payload = JSON.parse((fetchMock.mock.calls[1]?.[1] as RequestInit).body as string);
+    const payload = JSON.parse(leadCalls(fetchMock)[0]?.[1]?.body as string);
+    expect(payload.state).toBe("MG");
+    expect(payload.city).toBe("Contagem");
     expect(payload.cnpj).toBe("11.222.333/0001-81");
     expect(payload.phone).toBe("31912341234");
     expect(payload.website).toBe("");
@@ -123,5 +147,69 @@ describe("BecomeClient (RF-10)", () => {
       "href",
       "/api/whatsapp/?origem=seja-cliente",
     );
+  });
+
+  it("shows a direct notice explaining what the data is for", () => {
+    stubNetwork();
+    renderPage();
+    expect(
+      screen.getByText(/servem para facilitar o nosso contato e identificar a sua necessidade/),
+    ).toBeInTheDocument();
+  });
+
+  it("lists the cities of the chosen UF and filters them ignoring accents", async () => {
+    const user = userEvent.setup();
+    stubNetwork();
+    renderPage();
+    const city = screen.getByRole("combobox", { name: /Cidade/ });
+    await selectOption(user, /^UF/, "MG");
+    await user.click(city);
+    await user.type(city, "sao jo");
+    const listbox = await screen.findByRole("listbox", { name: "Sugestões de cidade" });
+    const options = within(listbox).getAllByRole("option");
+    expect(options.map((option) => option.textContent)).toEqual(["São João del Rei"]);
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(city).toHaveValue("São João del Rei");
+    expect(city).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("clears the city when the UF changes", async () => {
+    const user = userEvent.setup();
+    stubNetwork();
+    renderPage();
+    await selectOption(user, /^UF/, "MG");
+    const city = screen.getByRole("combobox", { name: /Cidade/ });
+    await user.type(city, "Contagem");
+    await selectOption(user, /^UF/, "SP");
+    expect(city).toHaveValue("");
+  });
+
+  it("lets the visitor unselect the demand type", async () => {
+    const user = userEvent.setup();
+    stubNetwork();
+    renderPage();
+    const recurring = screen.getByRole("radio", { name: "Recorrente" });
+    await user.click(recurring);
+    expect(recurring).toBeChecked();
+    await user.click(recurring);
+    expect(recurring).not.toBeChecked();
+    expect(screen.getByRole("radio", { name: "Pontual" })).not.toBeChecked();
+  });
+
+  it("shows 'Enviando…' only once while sending", async () => {
+    const user = userEvent.setup();
+    let release: (response: Response) => void = () => undefined;
+    stubNetwork(() => new Promise((resolve) => (release = resolve)));
+    renderPage();
+    await fillValidForm(user);
+    await user.click(screen.getByRole("button", { name: "Enviar solicitação" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Enviando…" })).toBeDisabled());
+    // Visible once (button); the status region keeps it for screen readers only.
+    const visible = screen
+      .getAllByText("Enviando…")
+      .filter((node) => !node.classList.contains("sr-only"));
+    expect(visible).toHaveLength(1);
+    release(new Response(JSON.stringify({ ok: true, message: SUCCESS }), { status: 201 }));
+    expect(await screen.findByText(SUCCESS)).toBeInTheDocument();
   });
 });

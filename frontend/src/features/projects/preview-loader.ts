@@ -82,7 +82,7 @@ export class ProjectPreviewLoader {
       this.activeLoads += 1;
       mediaEl.dataset.viewerStatus = "loading";
 
-      this.createViewer(mediaEl, mediaEl.dataset.cardModel ?? "", { interactive: false, fitScale: 2.15 })
+      this.createViewer(mediaEl, mediaEl.dataset.cardModel ?? "", { interactive: false, fitScale: 2.9 })
         .then((viewer) => {
           mediaEl._viewer = viewer;
           mediaEl.dataset.viewerStatus = "loaded";

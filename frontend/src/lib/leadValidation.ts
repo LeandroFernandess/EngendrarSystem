@@ -95,13 +95,15 @@ export function validateLead(values: LeadValues): LeadErrors {
     errors.phone = "Telefone celular inválido (o 3º dígito deve ser 9).";
   }
 
+  // UF before city: the form shows UF first (the city list depends on it),
+  // so the first invalid field focused on submit matches the visual order.
+  if (!values.state) {
+    errors.state = "Selecione a UF.";
+  }
+
   const city = values.city.trim();
   if (city.length < 2 || city.length > CITY_MAX || !CITY_RE.test(city)) {
     errors.city = "Informe uma cidade válida.";
-  }
-
-  if (!values.state) {
-    errors.state = "Selecione a UF.";
   }
 
   if (!values.segment) {

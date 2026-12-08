@@ -4,6 +4,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from django.urls import path, re_path
+from django.views.generic import RedirectView
 from django.views.static import serve as media_serve
 
 from contacts import views as contacts_views
@@ -25,6 +26,12 @@ urlpatterns = [
     path("api/csrf/", contacts_views.csrf_token, name="api-csrf"),
     # Read APIs (section 7.5)
     path("api/services/", leads_views.services_list, name="api-services"),
+    path("api/localidades/ufs/", leads_views.states_list, name="api-states"),
+    path(
+        "api/localidades/ufs/<str:state>/municipios/",
+        leads_views.municipalities_list,
+        name="api-municipalities",
+    ),
     # Write APIs (section 7.5; RF-08 contact and RF-09 WhatsApp)
     path("api/contact/", contacts_views.contact_create, name="api-contact"),
     path("api/whatsapp/", contacts_views.whatsapp_redirect, name="api-whatsapp"),
@@ -46,7 +53,8 @@ urlpatterns = [
     path("projetos", pages_views.spa_shell, kwargs={"route": "/projetos"}),
     path("projetos/<slug:slug>", pages_views.spa_project_detail, name="spa-project-detail"),
     path("central-tecnica", pages_views.spa_shell, kwargs={"route": "/central-tecnica"}),
-    path("contato", pages_views.spa_shell, kwargs={"route": "/contato"}),
+    # /contato saiu da navegação (2026-12-08): links antigos vão para o lead.
+    path("contato", RedirectView.as_view(url="/seja-cliente", permanent=True)),
     path("seja-cliente", pages_views.spa_shell, kwargs={"route": "/seja-cliente"}),
     path(
         "politica-de-privacidade",

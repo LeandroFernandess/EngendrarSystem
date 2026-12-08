@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import ProjectCard from "../components/ProjectCard";
+import PageHeader from "../components/PageHeader";
 import ProjectModal from "../components/ProjectModal";
 import { ProjectPreviewLoader } from "../features/projects/preview-loader";
 import type { ViewerFactory } from "../features/viewer/types";
@@ -22,17 +23,21 @@ async function createViewer(
 }
 
 const EMPTY_STATE = (
-  <>
-    <p className="mt-3 max-w-xl text-lg text-fg-soft">
+  <div className="rounded-[var(--radius-md)] border border-dashed border-border bg-surface px-6 py-14 text-center">
+    <p className="mx-auto max-w-xl text-lg text-fg-soft">
       Novos projetos em breve. Enquanto isso, conte sua necessidade.
     </p>
-    <Link
-      to="/seja-cliente"
-      className="mt-6 inline-flex min-h-12 items-center rounded-[var(--radius-sm)] bg-accent px-6 font-semibold text-on-accent transition-colors hover:bg-accent-strong"
-    >
+    <Link to="/seja-cliente" className="btn-primary mt-6">
       Quero ser cliente
     </Link>
-  </>
+  </div>
+);
+
+const INTRO = (
+  <PageHeader title="Projetos">
+    Projetos reais desenvolvidos pela Engendrar. Abra um projeto para ver a
+    solução técnica, as imagens e o modelo 3D.
+  </PageHeader>
 );
 
 /**
@@ -132,26 +137,42 @@ export default function Projects() {
 
   if (projects === null) {
     return (
-      <section className="mx-auto max-w-[var(--container-site)] px-4 py-16 sm:px-6">
-        <h1 className="text-3xl font-bold">Projetos</h1>
-        {/* Altura reservada: a troca loading→grade não desloca o rodapé (CLS). */}
-        <p className="mt-3 text-lg text-fg-soft" role="status">
-          Carregando projetos…
-        </p>
-        <div className="mt-8 min-h-[480px]" aria-hidden="true" />
-      </section>
+      <>
+        {INTRO}
+        <section className="shell py-14">
+          <p className="sr-only" role="status">
+            Carregando projetos…
+          </p>
+          {/* Altura reservada: a troca loading→grade não desloca o rodapé (CLS). */}
+          <div className="grid min-h-[480px] gap-6 md:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+            {[0, 1, 2].map((key) => (
+              <div
+                key={key}
+                className="animate-pulse rounded-[var(--radius-md)] border border-border bg-surface"
+              >
+                <div className="aspect-[4/3] bg-surface-soft" />
+                <div className="space-y-3 p-6">
+                  <div className="h-5 w-2/3 rounded bg-surface-soft" />
+                  <div className="h-4 w-full rounded bg-surface-soft" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </>
     );
   }
 
   return (
-    <section className="mx-auto max-w-[var(--container-site)] px-4 py-16 sm:px-6">
-      <h1 className="text-3xl font-bold">Projetos</h1>
+    <>
+    {INTRO}
+    <section className="shell py-14">
       {projects.length === 0 ? (
         EMPTY_STATE
       ) : (
         <div
           ref={gridRef}
-          className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3"
+          className="grid gap-6 md:grid-cols-2 xl:grid-cols-3"
           onClickCapture={(event) => {
             openerRef.current = event.target as HTMLElement;
           }}
@@ -169,5 +190,6 @@ export default function Projects() {
         />
       )}
     </section>
+    </>
   );
 }

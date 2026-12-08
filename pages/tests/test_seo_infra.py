@@ -19,7 +19,6 @@ class SitemapTests(TestCase):
             "/",
             "/projetos",
             "/central-tecnica",
-            "/contato",
             "/seja-cliente",
             "/politica-de-privacidade",
         ):
@@ -56,17 +55,20 @@ class JsonLdTests(TestCase):
 
 
 class HeroPreloadTests(TestCase):
-    def test_home_html_preloads_hero_variants_by_media(self):
+    def test_home_does_not_preload_a_hero_image(self):
+        # 2026-12-08: the hero is an inline 2.5D SVG assembly; preloading the
+        # old hero photo would only compete for bandwidth (RNF-03).
         content = self.client.get("/").content.decode()
-        self.assertIn('rel="preload" as="image" href="/static/hero-mobile.webp"', content)
-        self.assertIn('media="(max-width: 640px)"', content)
-        self.assertIn(
-            'href="/static/hero-mobile.webp" media="(max-width: 640px)" fetchpriority="high"',
-            content,
-        )
-        self.assertIn('href="/static/hero-desktop.webp" media="(min-width: 641px)"', content)
-
-    def test_other_routes_do_not_preload_the_hero(self):
-        content = self.client.get("/contato").content.decode()
         self.assertNotIn("hero-mobile.webp", content)
         self.assertNotIn("hero-desktop.webp", content)
+
+
+class ContactRouteTests(TestCase):
+    def test_contato_redirects_permanently_to_seja_cliente(self):
+        response = self.client.get("/contato")
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response["Location"], "/seja-cliente")
+
+    def test_sitemap_no_longer_lists_contato(self):
+        content = self.client.get("/sitemap.xml").content.decode()
+        self.assertNotIn("/contato<", content)

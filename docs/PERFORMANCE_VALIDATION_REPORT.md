@@ -207,3 +207,60 @@ não aprovação.
 Nenhuma na série final. As séries intermediárias (pré-otimizações e pré-A11y)
 foram descartadas após mudanças na árvore, conforme protocolo de re-medição;
 os números ficam como histórico da iteração.
+
+# Redesign do front-end — 2026-12-08 (laboratório local)
+
+**Árvore medida:** HEAD `d2d4264` + alterações não commitadas do redesign
+(marca oficial, tipografia slab do sistema, seções da home reestruturadas,
+faixa de 3 projetos na seção de serviços, animações em resposta a ações).
+Mesmo comando/ambiente das seções anteriores (Lighthouse 13.7.0, Chrome
+156, Docker `VITE_DEV_MODE=False`). Cada série verificou o modo do container
+antes e depois (um container recriado em modo dev por outro processo
+invalidou uma série em 2026-12-07; ela foi descartada).
+Bundle (gzip): JS inicial 98,9 KiB ≤ 170; CSS 8,6 KiB ≤ 50; fontes 0 KiB.
+
+| Rota | Perfil | Performance | LCP (s) | CLS | TBT (ms) | A11y | SEO | BP | Elemento LCP |
+|---|---|---|---|---|---|---|---|---|---|
+| `/` | mobile | 100 | 1,211 | 0 | 0 | 100 | 100 | 100 | imagem do hero |
+| `/` | desktop | 100 | 0,387 | 0 | 0 | 100 | 100 | 100 | imagem do hero |
+| `/projetos` | mobile | 95 | **2,861** | 0 | 0 | 100 | 100 | 100 | capa do 1º card |
+| `/projetos` | desktop | 100 | 0,572 | 0 | 0 | 100 | 100 | 100 | capa do 1º card |
+
+Medianas de 5 execuções válidas por linha; nenhuma excluída.
+
+**Achados:**
+- Na primeira versão do redesign o hero mobile ficou alto e empurrou a
+  imagem (pré-carregada com `fetchpriority="high"`) para baixo da dobra; o
+  LCP passou a medir o subtítulo do header (enganoso: o `<h1>` animado a
+  partir de `opacity: 0` não é candidato). Hero compactado no mobile: a
+  imagem voltou a ser o elemento LCP (topo a 558 px em 390×844).
+- **`/projetos` mobile não atinge LCP ≤ 2,5 s — problema anterior ao
+  redesign.** Controle pareado em 2026-12-07 com o HEAD limpo (sem nenhuma
+  alteração de front-end) mediu Performance 96 e LCP 2,712 s no mesmo
+  ambiente; a série da Sprint 7 (1,582 s) não se reproduz hoje com o mesmo
+  código (deriva de ambiente; uma stack Swarm local passou a rodar na mesma
+  máquina após a baseline). Cadeia crítica: HTML → JS (servido **sem
+  compressão** pelo `runserver` local, ~315 KB; produção usa WhiteNoise
+  comprimido) → `GET /api/projects/` → render da capa. Hipóteses a testar em
+  experimento pareado: `preload` de `/api/projects/` no shell de
+  `/projetos`; medir com estáticos comprimidos (homologação, S8 Fase 2).
+- Gate RNF-03 para `/projetos` mobile: **não atendido** no laboratório local;
+  manter bloqueado até a medição em homologação ou exceção aprovada.
+
+# Revisão do front-end — 2026-12-08 (laboratório local)
+
+Hero com montagem isométrica em SVG inline (sem foto e sem preload),
+textos ligados à rolagem, WhatsApp em dock sticky, formulário com UF/cidade
+do IBGE via proxy. Mesmo ambiente e protocolo (Lighthouse 13.7.0, Chrome
+156, Docker `VITE_DEV_MODE=False`, modo verificado antes/depois de cada
+série). Bundle (gzip): JS inicial 104,0 KiB ≤ 170; CSS 10,2 KiB ≤ 50.
+
+| Rota | Perfil | Performance | LCP (s) | CLS | TBT (ms) | A11y | SEO | BP | Elemento LCP |
+|---|---|---|---|---|---|---|---|---|---|
+| `/` | mobile | 100 | 1,057 | 0,002 | 0 | 100 | 100 | 100 | texto da pílula da montagem |
+| `/` | desktop | 100 | 0,285 | 0 | 0 | 100 | 100 | 100 | texto da pílula da montagem |
+| `/seja-cliente` | mobile | 100 | 1,056 | 0 | 0 | 100 | 100 | 100 | lede do cabeçalho |
+
+Medianas de 5 execuções válidas; nenhuma excluída. `/projetos` não foi
+re-medido nesta rodada (o carregamento inicial não mudou; o modal só carrega
+o GLB ao abrir). Permanece a pendência de `/projetos` mobile (seção anterior).

@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import BrandMark from "../components/BrandMark";
 
 /**
  * 404 page (RF-01): served with HTTP 404 by Django (spa_not_found) and
@@ -6,17 +7,17 @@ import { Link } from "react-router";
  */
 export default function NotFound() {
   return (
-    <section className="mx-auto max-w-[var(--container-site)] px-4 py-16 sm:px-6">
-      <h1 className="text-3xl font-bold">Página não encontrada</h1>
-      <p className="mt-3 max-w-xl text-lg text-fg-soft">
-        O endereço acessado não existe ou foi movido.
-      </p>
-      <Link
-        to="/"
-        className="mt-6 inline-flex min-h-12 items-center rounded-[var(--radius-sm)] bg-accent px-6 font-semibold text-on-accent transition-colors hover:bg-accent-strong"
-      >
-        Voltar para a página inicial
-      </Link>
+    <section className="shell grid min-h-[60vh] place-items-center py-20 text-center">
+      <div className="flex flex-col items-center">
+        <BrandMark size={88} className="text-border" />
+        <h1 className="mt-8 font-display text-4xl font-bold">Página não encontrada</h1>
+        <p className="mt-3 max-w-md text-lg text-fg-soft">
+          O endereço acessado não existe ou foi movido.
+        </p>
+        <Link to="/" className="btn-primary mt-8">
+          Voltar para a página inicial
+        </Link>
+      </div>
     </section>
   );
 }

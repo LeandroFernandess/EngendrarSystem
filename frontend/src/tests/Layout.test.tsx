@@ -10,7 +10,8 @@ function renderAt(initialEntry: string) {
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<p>home</p>} />
-          <Route path="/contato" element={<p>contato</p>} />
+          <Route path="/seja-cliente" element={<p>seja-cliente</p>} />
+          <Route path="/central-tecnica" element={<p>central</p>} />
           <Route path="/projetos" element={<p>projetos</p>} />
         </Route>
       </Routes>
@@ -35,14 +36,14 @@ describe("Layout (RF-01)", () => {
     renderAt("/");
     const main = screen.getByRole("main");
     expect(document.activeElement).not.toBe(main);
-    await user.click(screen.getByRole("link", { name: "Contato" }));
-    expect(await screen.findByText("contato")).toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "Central técnica" }));
+    expect(await screen.findByText("central")).toBeInTheDocument();
     expect(document.activeElement).toBe(main);
   });
 
   it.each([
-    ["/#contact", "contato"],
-    ["/#contato", "contato"],
+    ["/#contact", "seja-cliente"],
+    ["/#contato", "seja-cliente"],
     ["/#projects", "projetos"],
     ["/#projetos", "projetos"],
     ["/#about", "home"],

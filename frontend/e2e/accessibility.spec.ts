@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
  * consolida o roteiro manual de teclado, zoom e reflow.
  */
 
-const ROUTES = ["/", "/projetos", "/contato", "/seja-cliente", "/central-tecnica", "/politica-de-privacidade"];
+const ROUTES = ["/", "/projetos", "/seja-cliente", "/central-tecnica", "/politica-de-privacidade"];
 
 for (const route of ROUTES) {
   test(`axe: zero violações serious/critical em ${route}`, async ({ page }) => {
