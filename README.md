@@ -96,7 +96,7 @@ docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d app
 |---|---|
 | `docker compose up --build` | Sobe app (runserver) + db (postgres:18-alpine) |
 | `docker compose exec app python manage.py <cmd>` | Comandos de gestão no container |
-| `.venv/bin/python manage.py test` | Suíte Django (requer `db` no ar; RNF-11) |
+| `.venv/bin/python manage.py test` | Suíte Django (requer `db` no ar e, em um clone limpo, `manage.py collectstatic --noinput`; RNF-11) |
 | `.venv/bin/coverage run manage.py test && .venv/bin/coverage report --fail-under=90` | Cobertura (meta ≥ 90%) |
 | `.venv/bin/ruff check . && .venv/bin/ruff format --check .` | Lint e formatação Python (RNF-16) |
 | `python manage.py makemigrations --check --dry-run` | Nenhuma migração pendente (RNF-10) |
