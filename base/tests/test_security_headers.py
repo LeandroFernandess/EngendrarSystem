@@ -66,9 +66,7 @@ class SecurityHeaderTests(TestCase):
 
     def test_csp_modes_via_subprocess(self):
         # report_only: only the Report-Only header appears.
-        out = run_with_env(
-            {"CSP_MODE": "report_only"}, ["test", "base.tests.test_settings", "--noinput"]
-        )
+        run_with_env({"CSP_MODE": "report_only"}, ["test", "base.tests.test_settings", "--noinput"])
         enforce = run_with_env({"CSP_MODE": "enforce"}, ["check", "security.E026"])
 
         # The settings module parses both modes without raising (E026 absent).
