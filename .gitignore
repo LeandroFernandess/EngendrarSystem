@@ -30,3 +30,7 @@ frontend/playwright-report/
 
 # Local docker artifacts
 pg_data/
+
+# Local working notes, kept out of the repository
+NOTES.MD
+PROMPT_PRD.md
