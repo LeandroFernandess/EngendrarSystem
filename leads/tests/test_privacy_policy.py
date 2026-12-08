@@ -1,5 +1,6 @@
 """GET /api/privacy-policy/ — the RF-13 content endpoint."""
 
+from django.conf import settings
 from django.test import TestCase
 
 
@@ -10,7 +11,7 @@ class PrivacyPolicyApiTests(TestCase):
         self.assertEqual(response["Content-Type"], "application/json")
         self.assertEqual(response["Cache-Control"], "public, max-age=300")
         data = response.json()
-        self.assertEqual(data["version"], "2026-12-v1")
+        self.assertEqual(data["version"], settings.PRIVACY_POLICY_VERSION)
         # The public content (after the internal draft header) contains the
         # controller table and the rights section.
         self.assertIn("<h2>1. Quem é o controlador dos dados</h2>", data["html"])

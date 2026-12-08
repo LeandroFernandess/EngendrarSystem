@@ -2,6 +2,7 @@
 
 import json
 
+from django.conf import settings
 from django.core import mail
 from django.core.cache import cache
 from django.test import Client, TestCase
@@ -64,7 +65,7 @@ class LeadApiTests(LeadApiBase):
         lead = Lead.objects.get()
         self.assertEqual(lead.cnpj, "11222333000181")
         self.assertEqual(lead.status, Status.NEW)
-        self.assertEqual(lead.privacy_policy_version, "2026-12-v1")
+        self.assertEqual(lead.privacy_policy_version, settings.PRIVACY_POLICY_VERSION)
         self.assertIsNotNone(lead.privacy_consent_at)
         self.assertEqual(len(lead.source_ip_hash), 64)
         self.assertEqual(
