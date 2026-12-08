@@ -150,7 +150,7 @@ MIDDLEWARE = [
     # Native Django 6 CSP (D-10): report-only first, blocking on promotion.
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    # Permissions-Policy restritiva (RNF-05) — project middleware.
+    # Restrictive Permissions-Policy (RNF-05) — project middleware.
     "base.middleware.PermissionsPolicyMiddleware",
 ]
 
@@ -286,8 +286,8 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 # COOP (RNF-05): same-origin is the Django default; kept explicit.
 SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
 
-# CSP alvo (D-10): 'wasm-unsafe-eval' e 'blob:' vêm do decoder Draco; sem
-# CDNs (RNF-05). Primeiro em Report-Only, bloqueante após a validação.
+# Target CSP (D-10): 'wasm-unsafe-eval' and 'blob:' come from the Draco decoder; no
+# CDNs (RNF-05). Report-Only first, blocking after validation.
 # Base policy shared by both modes (D-10). `upgrade-insecure-requests`
 # is blocking-only: browsers log a console error when it appears in a
 # Report-Only policy (it is meaningless there anyway).

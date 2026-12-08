@@ -53,7 +53,7 @@ urlpatterns = [
     path("projetos", pages_views.spa_shell, kwargs={"route": "/projetos"}),
     path("projetos/<slug:slug>", pages_views.spa_project_detail, name="spa-project-detail"),
     path("central-tecnica", pages_views.spa_shell, kwargs={"route": "/central-tecnica"}),
-    # /contato saiu da navegação (2026-12-08): links antigos vão para o lead.
+    # /contato left the navigation (2026-12-08): old links go to the lead form.
     path("contato", RedirectView.as_view(url="/seja-cliente", permanent=True)),
     path("seja-cliente", pages_views.spa_shell, kwargs={"route": "/seja-cliente"}),
     path(

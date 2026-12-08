@@ -16,7 +16,7 @@ export default function App() {
         {/* /projetos/:slug renders the same listing with the modal open (RF-04). */}
         <Route path="/projetos/:slug" element={<Projects />} />
         <Route path="/central-tecnica" element={<TechnicalCenter />} />
-        {/* Contato saiu da navegação: links antigos vão para o lead. */}
+        {/* Contato left the navigation: old links go to the lead form. */}
         <Route path="/contato" element={<Navigate to="/seja-cliente" replace />} />
         <Route path="/seja-cliente" element={<BecomeClient />} />
         <Route path="/politica-de-privacidade" element={<Privacy />} />

@@ -65,7 +65,7 @@ test.describe("navegação por teclado (DoD da sprint)", () => {
   test("cabeçalho desktop: Tab alcança os quatro itens e o CTA", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
-    // 1: skip link, 2: brand, 3-6: nav items (sem Contato desde 2026-12-08), 7: CTA
+    // 1: skip link, 2: brand, 3-6: nav items (no Contato since 2026-12-08), 7: CTA
     const expected = [
       "Pular para o conteúdo",
       "Engendrar Soluções Mecânicas — início",

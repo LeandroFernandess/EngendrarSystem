@@ -11,8 +11,8 @@ import { PARTS } from "./assemblyGeometry";
  * (designed-to-scale): the visitor drives it with the step buttons, replays
  * it and toggles an exploded view with BOM-style balloons.
  *
- * Inline SVG generated from a 3D model (scratchpad iso_gen.py → assembly
- * Geometry.ts): no image request, no library. Motion: one autoplay on load
+ * Inline SVG generated from a 3D model (see
+ * assemblyGeometry.ts): no image request, no library. Motion: one autoplay on load
  * (the page's orchestrated moment), then only in response to the visitor;
  * CSS transitions on transform/opacity, interruptible. With reduced motion
  * the assembly is shown complete and changes are instant.

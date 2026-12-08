@@ -143,7 +143,7 @@ export default function Projects() {
           <p className="sr-only" role="status">
             Carregando projetos…
           </p>
-          {/* Altura reservada: a troca loading→grade não desloca o rodapé (CLS). */}
+          {/* Reserved height: the loading→grid swap does not shift the footer (CLS). */}
           <div className="grid min-h-[480px] gap-6 md:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
             {[0, 1, 2].map((key) => (
               <div

@@ -18,7 +18,7 @@ export default function BrandLockup({ size = "md" }: { size?: "md" | "lg" }) {
         aria-hidden="true"
       />
       <span className="flex flex-col leading-none">
-        {/* Espaço no fim: o nome acessível concatena "Engendrar Soluções…". */}
+        {/* Trailing space: the accessible name concatenates "Engendrar Soluções…". */}
         <span
           className={`font-display text-[1.05rem] font-bold uppercase tracking-[0.02em] ${large ? "min-[400px]:text-[1.75rem]" : "min-[400px]:text-[1.3rem]"}`}
         >

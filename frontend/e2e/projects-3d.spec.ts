@@ -17,9 +17,9 @@ test.describe("orçamento de rede (RF-03, RNF-03)", () => {
   });
 
   test("/projetos carrega no máximo 2 GLB simultâneos", async ({ page }) => {
-    // 6 GLBs (dois de ~18 MB) em lotes sequenciais de concorrência 2 + decode
-    // em headless: o timeout default de 30 s é curto demais (~31 s medidos
-    // com scroll completo em máquina local).
+    // 6 GLBs (two of ~18 MB) in sequential batches of concurrency 2 + decode
+    // in headless: the default 30 s timeout is too short (~31 s measured with
+    // a full scroll on a local machine).
     test.setTimeout(90_000);
     let inflight = 0;
     let maxInflight = 0;
@@ -37,9 +37,9 @@ test.describe("orçamento de rede (RF-03, RNF-03)", () => {
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/projetos");
-    // Rola até o fim para todos os 6 cards entrarem na viewport. Os GLBs
-    // partem do hold inicial (idle/2,5s), então aguardamos as 6 requisições
-    // explicitamente antes do networkidle.
+    // Scroll to the end so all 6 cards enter the viewport. The GLBs start after
+    // the initial hold (idle/2.5s), so wait for the 6 requests explicitly
+    // before networkidle.
     await page.evaluate(() =>
       window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
     );
@@ -55,8 +55,8 @@ test.describe("orçamento de rede (RF-03, RNF-03)", () => {
 
 test.describe("modal 3D (RF-04)", () => {
   test("abre via card, troca de aba e fecha descartando o canvas", async ({ page }) => {
-    // O GLB do card aberto compete com os previews em fila (hold liberado no
-    // idle) — canvas visível pode levar além do timeout default de 30 s.
+    // The open card's GLB competes with the queued previews (hold released on
+    // idle): the visible canvas may take longer than the default 30 s timeout.
     test.setTimeout(90_000);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/projetos");
@@ -67,7 +67,7 @@ test.describe("modal 3D (RF-04)", () => {
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
 
-    // Aba "Modelo 3D": nenhum GLB foi requisitado pelo modal na aba Imagens.
+    // "Modelo 3D" tab: the modal requested no GLB while on the Imagens tab.
     const glbRequests: string[] = [];
     page.on("request", (request) => {
       if (GLB_PATTERN.test(request.url())) glbRequests.push(request.url());

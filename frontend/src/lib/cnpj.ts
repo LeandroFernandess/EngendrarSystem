@@ -1,5 +1,5 @@
 /**
- * CNPJ alfanumérico (IN RFB nº 2.229/2024, RF-10) — mirrors
+ * Alphanumeric CNPJ (IN RFB nº 2.229/2024, RF-10) — mirrors
  * `base.validators.validate_cnpj_alphanumeric` exactly.
  */
 
