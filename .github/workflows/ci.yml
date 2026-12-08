@@ -60,6 +60,9 @@ jobs:
         run: pip install -r requirements-dev.txt
       - name: No pending migrations (RNF-10)
         run: python manage.py makemigrations --check --dry-run
+      # DEBUG=False uses the manifest storage: Admin pages need the manifest.
+      - name: Collect static files
+        run: python manage.py collectstatic --noinput
       - name: Test suite (RNF-11)
         run: coverage run manage.py test
       - name: Coverage >= 90% (RNF-11)
