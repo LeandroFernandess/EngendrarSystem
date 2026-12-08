@@ -77,8 +77,8 @@ test.describe("modal 3D (RF-04)", () => {
     await expect(dialog.locator("canvas").first()).toBeVisible({ timeout: 30_000 });
     const modalCanvas = await dialog.locator("canvas").first().elementHandle();
 
-    // Fecha com Esc: o canvas do modal sai do DOM junto. A contagem global
-    // não serve, porque os cards podem terminar de carregar em paralelo.
+    // Esc closes the modal and its canvas leaves the DOM with it. A page-wide
+    // canvas count would not work: cards may finish loading in the meantime.
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL(/\/projetos$/);
     await expect(page.getByRole("dialog")).toHaveCount(0);

@@ -210,7 +210,7 @@ os números ficam como histórico da iteração.
 
 # Redesign do front-end — 2026-12-08 (laboratório local)
 
-**Árvore medida:** HEAD `d2d4264` + alterações não commitadas do redesign
+**Árvore medida:** HEAD `565fd58` + alterações não commitadas do redesign
 (marca oficial, tipografia slab do sistema, seções da home reestruturadas,
 faixa de 3 projetos na seção de serviços, animações em resposta a ações).
 Mesmo comando/ambiente das seções anteriores (Lighthouse 13.7.0, Chrome

@@ -32,7 +32,7 @@ Confirmado nas medianas de RNF-03 desta sprint (relatório de performance):
 | Teclado: skip link primeiro | Tab em `/contato` (Playwright) | Foco no "Pular para o conteúdo"; segundo Tab vai ao cabeçalho |
 | Teclado: formulário navegável | Tab × 8 após o skip link | Ordem: marca → nav → CTA → campos do formulário; sem armadilhas de foco |
 | Zoom 200% | CDP `Emulation.setPageScaleFactor=2`, 4 rotas | Overflow horizontal 0 em `/`, `/projetos`, `/contato`, `/seja-cliente` |
-| Reflow 320 px | Viewport 320×640, 6 rotas (`scripts/manual-a11y.cjs`) | Overflow horizontal 0 em todas (após correção da política: ver achados) |
+| Reflow 320 px | Viewport 320×640, 6 rotas | Overflow horizontal 0 em todas (após correção da política: ver achados) |
 | Contraste | Lighthouse (audit `color-contrast`) | 0 falhas (a11y 100) |
 | `prefers-reduced-motion` | E2E Sprint 1 + componentes (`viewer` desliga animação ao trocar) | Respeitado |
 | `alt` em imagens | axe + testes das páginas | Todas com `alt` (capas com texto do Admin) |
