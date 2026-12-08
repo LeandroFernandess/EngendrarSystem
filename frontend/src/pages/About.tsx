@@ -66,10 +66,10 @@ export default function About() {
         </div>
       </section>
 
-      {/* 2. Serviços (API com fallback estático) */}
+      {/* 2. Services (API with static fallback) */}
       <ServicesSection />
 
-      {/* 3. Público atendido */}
+      {/* 3. Target audience */}
       <section id="publico" className="shell section">
         <div className="grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20">
           <div className="lg:sticky lg:top-[calc(var(--spacing-header)+3rem)] lg:self-start">
@@ -94,7 +94,7 @@ export default function About() {
         </div>
       </section>
 
-      {/* 4. Parcerias */}
+      {/* 4. Partnerships */}
       <section id="parcerias" className="border-y border-border bg-surface-soft">
         <div className="shell section grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-20">
           <div>
@@ -121,7 +121,7 @@ export default function About() {
         </div>
       </section>
 
-      {/* 5. Diferenciais */}
+      {/* 5. Differentials */}
       <section id="diferenciais" className="shell section">
         <h2 className="scroll-text section-title">Diferenciais</h2>
         <ul className="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
@@ -134,7 +134,7 @@ export default function About() {
         </ul>
       </section>
 
-      {/* 6. Compromisso */}
+      {/* 6. Commitment */}
       <section id="compromisso" className="on-dark bg-ink-800 text-hero-text">
         <div className="shell section grid gap-8 lg:grid-cols-[1fr_3fr] lg:gap-16">
           <h2 className="scroll-text font-display text-2xl font-bold text-hero-text-muted">Compromisso</h2>
@@ -146,7 +146,7 @@ export default function About() {
         </div>
       </section>
 
-      {/* 7. Chamada final */}
+      {/* 7. Final call to action */}
       <section className="shell section">
         <div className="rounded-[var(--radius-md)] bg-accent px-6 py-12 text-on-accent sm:px-12 lg:flex lg:items-end lg:justify-between lg:gap-12 lg:py-16">
           <h2 className="scroll-text max-w-[18ch] font-display text-3xl font-bold leading-tight lg:text-[2.75rem]">
@@ -156,7 +156,7 @@ export default function About() {
             <Link to="/seja-cliente" className="btn-dark">
               Quero ser cliente
             </Link>
-            {/* Contato saiu da navegação: a conversa direta segue pelo WhatsApp. */}
+            {/* Contato left the navigation: direct conversation goes through WhatsApp. */}
             <a href="/api/whatsapp/?origem=geral" className="btn-outline">
               Falar com a Engendrar
             </a>

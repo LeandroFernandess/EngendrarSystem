@@ -12,7 +12,7 @@ from django.contrib.sitemaps import Sitemap
 _split = urlsplit(settings.SITE_URL)
 _PROTOCOL = _split.scheme or "http"
 # The domain comes from get_current_site(request) (RequestSite without the
-# Sites framework): in Fase 1 it is localhost:8000; in production, DOMAIN.
+# Sites framework): in Phase 1 it is localhost:8000; in production, DOMAIN.
 
 # Public, indexable routes (RF-07: Central técnica is indexable).
 _ROUTES = (

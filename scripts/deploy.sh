@@ -8,8 +8,8 @@
 # Reads the deployment .env (permission 600) into the shell for stack
 # substitution; the app container also mounts the same file read-only and
 # django-environ loads it (12.4). Takes a pre-deploy database snapshot
-# (12.7) before touching the stack. Fase 1: no ACME (default self-signed
-# certificate). Fase 2: ACME_EMAIL set in the .env.
+# (12.7) before touching the stack. Phase 1: no ACME (default self-signed
+# certificate). Phase 2: ACME_EMAIL set in the .env.
 set -eu
 
 : "${IMAGE_TAG:?IMAGE_TAG is required (e.g. engendrar-system:<git-sha>)}"
@@ -50,8 +50,8 @@ docker network inspect traefik_public >/dev/null 2>&1 \
 docker config inspect engendrar_media_config >/dev/null 2>&1 \
     || docker config create engendrar_media_config infra/nginx/media.conf
 
-# Traefik static configuration (12.1): ACME only in Fase 2 (ACME_EMAIL set);
-# Fase 1 serves the default self-signed certificate.
+# Traefik static configuration (12.1): ACME only in Phase 2 (ACME_EMAIL set);
+# Phase 1 serves the default self-signed certificate.
 TMPOUT=$(mktemp -d)
 sed -e 's|^# {{ACME_BLOCK}}|# {{ACME_BLOCK}}|' infra/traefik/traefik.yml > "$TMPOUT/traefik.yml"
 if [ -n "${ACME_EMAIL:-}" ]; then
@@ -106,7 +106,7 @@ docker stack services "$STACK_NAME"
 echo "==> waiting for https://$DOMAIN/health/ ..."
 ATTEMPTS=0
 while [ "$ATTEMPTS" -lt 60 ]; do
-    # Self-signed default cert in Fase 1: -k required; --resolve pins the
+    # Self-signed default cert in Phase 1: -k required; --resolve pins the
     # domain to this manager without touching /etc/hosts.
     if curl -fsSk --resolve "$DOMAIN:443:127.0.0.1" \
         "https://$DOMAIN/health/" >/dev/null 2>&1; then

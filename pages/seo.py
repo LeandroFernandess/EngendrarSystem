@@ -2,7 +2,7 @@
 
 The Django-rendered shell is the SEO source of truth (title, description,
 canonical, Open Graph) so no metadata depends on client-side JS.
-Project-specific titles/resumos from the database are added in Sprint 3
+Project-specific titles/summaries from the database are added in Sprint 3
 (D-13). JSON-LD LocalBusiness is embedded in the shell (Sprint 2).
 """
 

@@ -6,7 +6,7 @@
 # Steps: (1) scale app to 0; (2) pg_restore --clean --if-exists into the
 # database; (3) extract media into the volume; (4) scale app back to 2;
 # (5) verify /health/, record counts and a media file.
-# Meta: RTO <= 2 h. Records the run in docs/runbook.md when RUNBOOK=1.
+# Target: RTO <= 2 h. Records the run in docs/runbook.md when RUNBOOK=1.
 set -eu
 
 DB_BACKUP=${1:?usage: restore.sh <db .dump> [media .tar.gz]}

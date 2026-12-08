@@ -41,7 +41,7 @@ export default function FeaturedProjects() {
           <li key={project.slug}>
             <Link to={`/projetos/${project.slug}`} className="group block rounded-[var(--radius-md)]">
               <div className="aspect-[4/3] overflow-hidden rounded-[var(--radius-md)] bg-surface-soft">
-                {/* Decorativa: o título ao lado já nomeia o link. */}
+                {/* Decorative: the title next to it already names the link. */}
                 <img
                   src={project.cover.url}
                   alt=""

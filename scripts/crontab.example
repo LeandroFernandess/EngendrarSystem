@@ -1,17 +1,17 @@
-# Cron do host (PRD 12.6, RF-11, RNF-08/RNF-14) — Fase 2 (VPS) e Fase 1 local.
-# Instalar com: crontab -e (usuário deploy); caminhos ajustados a /srv/engendrar.
+# Host cron (PRD 12.6, RF-11, RNF-08/RNF-14) — Phase 2 (VPS) and local Phase 1.
+# Install with: crontab -e (deploy user); paths set for /srv/engendrar.
 
-# Reenvio de notificações pendentes (RF-11) — a cada 15 min
+# Resend pending notifications (RF-11) — every 15 min
 */15 * * * * cd /srv/engendrar && ./scripts/run-in-stack.sh manage.py resend_pending_notifications >> /var/log/engendrar/resend.log 2>&1
 
-# Anonimização por retenção (RNF-08) — diário, madrugada
+# Retention anonymization (RNF-08) — daily, early morning
 30 3 * * * cd /srv/engendrar && ./scripts/run-in-stack.sh manage.py anonymize_expired_records >> /var/log/engendrar/anonymize.log 2>&1
 
-# Backup do banco (12.6) — diário 03:00
+# Database backup (12.6) — daily 03:00
 0 3 * * * /srv/engendrar/scripts/backup.sh db >> /var/log/engendrar/backup.log 2>&1
 
-# Backup da mídia (12.6) — diário 03:15
+# Media backup (12.6) — daily 03:15
 15 3 * * * /srv/engendrar/scripts/backup.sh media >> /var/log/engendrar/backup.log 2>&1
 
-# Rotação do access log do Traefik (RNF-08, 180 dias) — semanal, domingo 04:00
+# Traefik access log rotation (RNF-08, 180 days) — weekly, Sunday 04:00
 0 4 * * 0 /srv/engendrar/scripts/rotate_access_logs.sh >> /var/log/engendrar/logs.log 2>&1

@@ -88,7 +88,7 @@ def validate_contact_email(value: str) -> tuple[bool, str]:
     return True, ""
 
 
-# --- CNPJ alfanumérico (IN RFB nº 2.229/2024, vigente desde jul/2026) --------------------
+# --- Alphanumeric CNPJ (IN RFB nº 2.229/2024, in force since Jul/2026) -------------------
 
 CNPJ_LENGTH = 14
 _CNPJ_PATTERNS = re.compile(r"[. /\-]")
@@ -109,7 +109,7 @@ def _cnpj_check_digit(body: str, weights: tuple[int, ...]) -> str:
 
 
 def validate_cnpj_alphanumeric(value: str) -> tuple[bool, str]:
-    """CNPJ alfanumérico: 14 chars, body [0-9A-Z], DVs numeric (RF-10).
+    """Alphanumeric CNPJ: 14 chars, body [0-9A-Z], DVs numeric (RF-10).
 
     Rejects all-same-character strings. Verification digits use module 11
     with character value = ASCII - 48 and the official weight tables.

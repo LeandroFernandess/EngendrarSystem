@@ -1,51 +1,51 @@
 @import "tailwindcss";
 
 @theme {
-  /* Cores — origem: PortfólioEngendrar/assets/css/theme.css (PRD seção 8.2)
-     Única fonte de cor do front-end (RNF-02): nenhuma outra cor literal em src/. */
+  /* Colors, from PortfólioEngendrar/assets/css/theme.css (PRD section 8.2).
+     Only color source of the front-end (RNF-02): no other literal color in src/. */
   --color-bg: #f3efe9;            /* --bg */
   --color-surface: #ffffff;       /* --bg-elev */
   --color-surface-soft: #ece5da;  /* --bg-soft */
-  --color-ink-900: #11161b;       /* --bg-dark (fundos escuros, hero) */
+  --color-ink-900: #11161b;       /* --bg-dark (dark backgrounds, hero) */
   --color-ink-800: #1a2026;       /* --bg-dark-soft */
-  --color-fg: #111111;            /* --fg (texto principal) */
-  --color-fg-soft: #46423c;       /* --fg-soft (texto secundário, rodapé) */
-  --color-muted: #726b61;         /* --muted (somente texto grande ou não essencial) */
+  --color-fg: #111111;            /* --fg (body text) */
+  --color-fg-soft: #46423c;       /* --fg-soft (secondary text, footer) */
+  --color-muted: #726b61;         /* --muted (large or non-essential text only) */
   --color-border: #d8d1c6;        /* --border */
-  --color-accent: #cdb38a;        /* --accent (fundo de botão primário) */
-  --color-accent-strong: #b99c73; /* --accent-strong (hover/foco do primário) */
-  --color-on-accent: #171717;     /* --on-accent (texto sobre accent) */
+  --color-accent: #cdb38a;        /* --accent (primary button background) */
+  --color-accent-strong: #b99c73; /* --accent-strong (primary hover/focus) */
+  --color-on-accent: #171717;     /* --on-accent (text over accent) */
   --color-danger: #b6453a;        /* --danger */
   --color-success: #2e7a47;       /* --success */
   --color-hero-text: #f4f4f2;     /* --hero-text */
   --color-hero-text-muted: #d3cdc2; /* --hero-text-muted */
-  /* Marca WhatsApp (2026-12-08): verde oficial do app, só nos botões de
-     WhatsApp. Texto sobre ele usa --color-fg (contraste ~10:1); o glifo
-     branco do botão flutuante segue o padrão visual do app. */
+  /* WhatsApp brand (2026-12-08): official app green, WhatsApp buttons only.
+     Text over it uses --color-fg (contrast ~10:1); the white glyph of the
+     floating button follows the app's visual standard. */
   --color-whatsapp: #25d366;
   --color-whatsapp-strong: #1da851;
 
-  /* Tipografia — origem: base.css (DP-09: pilha do sistema, 0 KiB de fonte) */
+  /* Typography, from base.css (DP-09: system stack, 0 KiB of fonts) */
   --font-sans: "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Martian Mono", "Courier New", monospace;
-  /* Display slab da pilha do sistema (DP-09a, 0 KiB): ecoa o wordmark
-     da logo oficial (serifa slab). Só títulos e a marca; corpo em sans. */
+  /* Display slab from the system stack (DP-09a, 0 KiB): echoes the official
+     logo wordmark (slab serif). Titles and brand only; body text in sans. */
   --font-display: "SuperClarendon", "Rockwell", "Rockwell Nova", "Roboto Slab", Georgia, serif;
 
-  /* Raios e sombras — origem: base.css / theme.css */
+  /* Radii and shadows, from base.css / theme.css */
   --radius-md: 12px;              /* --radius */
   --radius-sm: 8px;               /* --radius-sm */
   --shadow-lg: 0 20px 48px rgba(17, 22, 27, 0.12); /* --shadow */
   --shadow-sm: 0 10px 24px rgba(17, 22, 27, 0.08); /* --shadow-sm */
-  --shadow-md: 0 14px 32px rgba(17, 22, 27, 0.18); /* botão flutuante */
+  --shadow-md: 0 14px 32px rgba(17, 22, 27, 0.18); /* floating button */
 
   /* Layout */
   --container-site: 1220px;       /* --maxw */
   --spacing-header: 100px;        /* --header-h */
   --breakpoint-3xl: 1920px;
 
-  /* Movimento — origem: --transition: 0.25s ease */
-  --ease-standard: ease;          /* hover e troca de cor */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);     /* entradas, press, saídas */
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* movimento na tela */
+  /* Motion, from --transition: 0.25s ease */
+  --ease-standard: ease;          /* hover and color change */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);     /* entrances, press, exits */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* on-screen movement */
 }

@@ -2,9 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 /**
- * RNF-04 (Sprint 7): zero violações `serious`/`critical` do axe-core em
- * todas as rotas públicas. O relatório em docs/ACCESSIBILITY_REPORT.md
- * consolida o roteiro manual de teclado, zoom e reflow.
+ * RNF-04 (Sprint 7): zero `serious`/`critical` axe-core violations on every
+ * public route. The report in docs/ACCESSIBILITY_REPORT.md consolidates the
+ * manual keyboard, zoom and reflow script.
  */
 
 const ROUTES = ["/", "/projetos", "/seja-cliente", "/central-tecnica", "/politica-de-privacidade"];

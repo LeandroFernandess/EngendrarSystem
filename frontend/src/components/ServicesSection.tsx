@@ -32,7 +32,7 @@ export default function ServicesSection() {
             segurança operacional e foco em viabilidade de fabricação.
           </p>
         </div>
-        {/* Lista tipográfica com régua (sem cards idênticos — PRD 8.1). */}
+        {/* Typographic list with rules (no identical cards, PRD 8.1). */}
         <ul className="mt-14 grid border-t border-fg/80 md:grid-cols-2 md:gap-x-12">
           {services.map((service) => (
             <li key={service.code} className="scroll-text border-b border-border py-6">

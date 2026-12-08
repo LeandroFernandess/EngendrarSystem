@@ -5,7 +5,7 @@
     scroll-behavior: smooth;
   }
 
-  /* RF-02/RNF-04: com movimento reduzido, nada é animado. */
+  /* RF-02/RNF-04: with reduced motion, nothing is animated. */
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -24,15 +24,15 @@
     @apply bg-bg font-sans text-fg antialiased;
   }
 
-  /* Contorno de foco único para todos os controles (seção 8.3, RNF-04):
-     2 px sólido com offset 2 px, contraste >= 7,25:1 no pior caso. */
+  /* Single focus outline for every control (section 8.3, RNF-04):
+     2 px solid with 2 px offset, contrast >= 7.25:1 in the worst case. */
   :focus-visible {
     outline: 2px solid var(--color-fg);
     outline-offset: 2px;
   }
 
-  /* <main> recebe foco programático ao trocar de rota (RF-01);
-     o contorno visível fica no link "Pular para o conteúdo". */
+  /* <main> receives programmatic focus on route change (RF-01);
+     the visible outline stays on the "Pular para o conteúdo" link. */
   #conteudo:focus {
     outline: none;
   }
@@ -45,9 +45,9 @@
 }
 
 @layer components {
-  /* RF-02: único momento orquestrado de animação — entrada do conteúdo do
-     hero. Com prefers-reduced-motion: reduce, a regra global do base desliga
-     toda animação; a imagem do hero nunca é animada (candidata ao LCP). */
+  /* RF-02: the single orchestrated animation moment, the entrance of the hero
+     content. With prefers-reduced-motion: reduce, the global base rule turns off
+     every animation; the hero image is never animated (LCP candidate). */
   @keyframes hero-in {
     from {
       opacity: 0;
@@ -79,9 +79,9 @@
     animation-delay: 0.32s;
   }
 
-  /* --- Sistema visual ----------------------------------------------------------
-     Só tokens (RNF-02). A ousadia fica no hero e nos modelos 3D (PRD 8.1);
-     o resto é tipografia slab + régua. Nenhuma cor literal. */
+  /* --- Visual system -----------------------------------------------------------
+     Tokens only (RNF-02). The boldness lives in the hero and 3D models (PRD 8.1);
+     the rest is slab typography + rules. No literal colors. */
 
   .shell {
     width: 100%;
@@ -106,7 +106,7 @@
     }
   }
 
-  /* Títulos de seção em slab, como o wordmark da marca. */
+  /* Section titles in slab, like the brand wordmark. */
   .section-title {
     max-width: 24ch;
     font-family: var(--font-display);
@@ -128,13 +128,13 @@
     color: var(--color-hero-text-muted);
   }
 
-  /* Divisor vertical da logo: separa ideias, nunca decora. */
+  /* Vertical divider from the logo: separates ideas, never decorates. */
   .brand-rule {
     border-left: 3px solid var(--color-accent);
     padding-left: 1.25rem;
   }
 
-  /* Grade de papel milimetrado no hero (desenho técnico; decorativa). */
+  /* Graph paper grid in the hero (technical drawing; decorative). */
   .blueprint {
     position: relative;
     isolation: isolate;
@@ -154,7 +154,7 @@
     pointer-events: none;
   }
 
-  /* Link de texto com sublinhado que cresce no hover (ação, não decoração). */
+  /* Text link whose underline grows on hover (action, not decoration). */
   .text-link {
     background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 100% 1px;
     padding-bottom: 2px;
@@ -168,7 +168,7 @@
     }
   }
 
-  /* --- Botões ---------------------------------------------------------------- */
+  /* --- Buttons ---------------------------------------------------------------- */
 
   .btn-primary,
   .btn-outline,
@@ -192,7 +192,7 @@
       transform 0.16s var(--ease-out);
   }
 
-  /* Press: retorno imediato de que o clique foi ouvido (toque incluso). */
+  /* Press: immediate feedback that the click was heard (touch included). */
   .btn-primary:active:not(:disabled),
   .btn-outline:active,
   .btn-dark:active,
@@ -258,14 +258,14 @@
     outline-color: var(--color-hero-text);
   }
 
-  /* Fundo de estúdio para os modelos 3D (card e modal). */
+  /* Studio backdrop for the 3D models (card and modal). */
   .studio-backdrop {
     background: radial-gradient(ellipse 70% 65% at 50% 42%, var(--color-surface), var(--color-surface-soft));
   }
 
-  /* Card de projeto: quando o preview 3D carrega, a capa estática sai em fade
-     e o modelo gira sozinho sobre o estúdio (antes o canvas transparente
-     ficava sobreposto à capa e o 3D quase não aparecia). */
+  /* Project card: when the 3D preview loads, the static cover fades out
+     and the model spins by itself over the studio (before, the transparent
+     canvas sat on top of the cover and the 3D was barely visible). */
   .card-media > img {
     transition: opacity 0.45s var(--ease-out);
   }
@@ -274,7 +274,7 @@
     opacity: 0;
   }
 
-  /* Classes usadas pelo viewer imperativo (porte do portfólio, RF-03/RF-04). */
+  /* Classes used by the imperative viewer (ported from the portfolio, RF-03/RF-04). */
   .project-loading {
     position: absolute;
     inset: 0;
@@ -321,9 +321,9 @@
     }
   }
 
-  /* --- Montagem isométrica do hero (2026-12-08) --------------------------------
-     Contorno de tinta espesso + faces claras sombreadas por lado, sobre grade
-     isométrica (referência: cenas isométricas por etapas). Só tokens. */
+  /* --- Isometric hero assembly (2026-12-08) -------------------------------------
+     Thick ink outline + light faces shaded per side, over an isometric
+     grid (reference: step-by-step isometric scenes). Tokens only. */
   .asm {
     display: grid;
     gap: 1rem;
@@ -374,7 +374,7 @@
   .iso-ar-soft { fill: color-mix(in srgb, var(--color-accent-strong) 78%, var(--color-ink-900)); }
   .iso-ar-soft { stroke: none; }
 
-  /* Peças: entram caindo de cima; na vista explodida sobem até --lift. */
+  /* Parts: drop in from above; in the exploded view they rise to --lift. */
   .asm-part {
     transition:
       transform 0.6s var(--ease-out),
@@ -390,7 +390,7 @@
     transform: translateY(var(--lift, 0px));
   }
 
-  /* Cotas e linha de centro se "desenham" (pathLength = 1). */
+  /* Dimensions and centerline "draw" themselves (pathLength = 1). */
   .asm-dim {
     fill: none;
     stroke: var(--color-fg-soft);
@@ -460,7 +460,7 @@
     vector-effect: non-scaling-stroke;
   }
 
-  /* Pílula da etapa atual (como as etiquetas da referência). */
+  /* Current step pill (like the labels in the reference). */
   .asm-pill {
     position: absolute;
     top: 1rem;
@@ -562,12 +562,12 @@
     color: var(--color-hero-text);
   }
 
-  /* --- Texto ligado à rolagem (estilo Apple, 2026-12-08) ----------------------
-     O texto surge subindo ao entrar na tela e some ao passar por baixo do
-     header. Scroll-driven animations: rodam no compositor, sem listener de
-     scroll. Sem suporte (ex.: Firefox) ou com movimento reduzido, o texto
-     fica estático e visível. A saída usa fill "forwards" (não "both") para
-     não anular a entrada antes de começar. */
+  /* --- Scroll-driven text (Apple style, 2026-12-08) ---------------------------
+     Text rises into view when entering the screen and fades as it passes under
+     the header. Scroll-driven animations: run on the compositor, no scroll
+     listener. Without support (e.g. Firefox) or with reduced motion, the text
+     stays static and visible. The exit uses fill "forwards" (not "both") so it
+     does not cancel the entrance before it starts. */
   @keyframes text-in {
     from {
       opacity: 0;
@@ -588,7 +588,7 @@
         animation:
           text-in linear both,
           text-out linear forwards;
-        /* Inset superior = header fixo: "sumir" acontece na linha dele. */
+        /* Top inset = fixed header: the "fade out" happens at its line. */
         animation-timeline: view(block var(--spacing-header) 0px), view(block var(--spacing-header) 0px);
         animation-range:
           entry 5% entry 85%,
@@ -597,9 +597,9 @@
     }
   }
 
-  /* --- Movimento em resposta a ações ---------------------------------------- */
+  /* --- Motion in response to actions ---------------------------------------- */
 
-  /* Menu mobile: painel desce 8px e itens chegam em sequência (30ms). */
+  /* Mobile menu: panel slides down 8px and items arrive in sequence (30ms). */
   .mobile-panel {
     transition:
       opacity 0.2s var(--ease-out),
@@ -627,7 +627,7 @@
     }
   }
 
-  /* Ícone hambúrguer → X. */
+  /* Hamburger icon → X. */
   .burger line {
     transform-box: fill-box;
     transform-origin: center;
@@ -649,8 +649,8 @@
     transform: translateY(-6px) rotate(-45deg);
   }
 
-  /* Modal de projeto: centralizado (sem origem no gatilho), entra em 240ms;
-     a saída (160ms) é feita via WAAPI antes de desmontar. */
+  /* Project modal: centered (no origin at the trigger), enters in 240ms;
+     the exit (160ms) runs through WAAPI before unmounting. */
   .modal-overlay {
     transition: opacity 0.24s var(--ease-out);
   }
@@ -674,7 +674,7 @@
     }
   }
 
-  /* Painel de mídia ao trocar de aba (Imagens ↔ Modelo 3D). */
+  /* Media panel when switching tabs (Imagens ↔ Modelo 3D). */
   .tab-panel-enter {
     animation: tab-in 0.2s var(--ease-out);
   }
@@ -685,7 +685,7 @@
     }
   }
 
-  /* Link "Pular para o conteúdo" (RF-01): visível ao receber foco. */
+  /* "Pular para o conteúdo" skip link (RF-01): visible when focused. */
   .skip-link {
     position: fixed;
     top: 12px;
@@ -704,7 +704,7 @@
     transform: none;
   }
 
-  /* --- Contato (RF-08, RF-09) -------------------------------------------------- */
+  /* --- Contact (RF-08, RF-09) -------------------------------------------------- */
 
   .contact-form {
     display: grid;
@@ -722,7 +722,7 @@
     font-weight: 600;
   }
 
-  /* Grupo de campos com título (formulário de lead). */
+  /* Titled field group (lead form). */
   .form-group {
     display: grid;
     gap: 1.25rem;
@@ -827,7 +827,7 @@
     min-height: 1em;
   }
 
-  /* Aviso direto no topo do formulário de lead (2026-12-08). */
+  /* Direct notice at the top of the lead form (2026-12-08). */
   .form-notice {
     padding: 1rem 1.25rem;
     border-left: 3px solid var(--color-accent-strong);
@@ -843,7 +843,7 @@
     font-size: 0.8125rem;
   }
 
-  /* Lista do combobox de cidade (ARIA 1.2): abre colada ao campo. */
+  /* City combobox list (ARIA 1.2): opens attached to the field. */
   .combobox-list {
     position: absolute;
     z-index: 20;
@@ -895,8 +895,8 @@
     animation: status-in 0.22s var(--ease-out);
   }
 
-  /* Erro de campo surge ao deixar de ser vazio (resposta ao envio), com
-     ícone + texto (PRD 8.3: nunca só cor). Ícone via máscara: herda a cor. */
+  /* Field error appears once it stops being empty (response to submit), with
+     icon + text (PRD 8.3: never color alone). Masked icon: inherits the color. */
   .field-error:not(:empty) {
     display: flex;
     gap: 0.375rem;
@@ -937,7 +937,7 @@
     outline-offset: 2px;
   }
 
-  /* Honeypot: fora do fluxo visual e fora da tabulação. */
+  /* Honeypot: out of the visual flow and out of the tab order. */
   .hp-field {
     position: absolute;
     left: -9999px;
@@ -946,8 +946,8 @@
     overflow: hidden;
   }
 
-  /* WhatsApp flutuante (RF-01/RF-09), verde do app. Dock sticky de altura
-     zero no fim do conteúdo: acompanha a tela e para acima do rodapé. */
+  /* Floating WhatsApp (RF-01/RF-09), app green. Zero-height sticky dock at the
+     end of the content: follows the screen and stops above the footer. */
   .whatsapp-dock {
     position: sticky;
     bottom: 0;
@@ -997,7 +997,7 @@
     }
   }
 
-  /* Botão inline de WhatsApp com texto: verde do app, texto escuro (~10:1). */
+  /* Inline WhatsApp button with text: app green, dark text (~10:1). */
   .btn-whatsapp {
     display: inline-flex;
     min-height: 48px;
@@ -1028,7 +1028,7 @@
   }
 }
 
-  /* Política de privacidade (RF-13): tipografia do conteúdo Markdown. */
+  /* Privacy policy (RF-13): typography of the Markdown content. */
   .policy-content {
     font-size: 1rem;
     line-height: 1.75;
