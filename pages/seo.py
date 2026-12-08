@@ -37,13 +37,6 @@ ROUTES: dict[str, dict[str, str | bool]] = {
             "normas e materiais de apoio para fabricação. Em desenvolvimento."
         ),
     },
-    "/contato": {
-        "title": f"Contato — {_BRAND}",
-        "description": (
-            "Fale com a Engendrar Soluções Mecânicas por e-mail ou WhatsApp "
-            "para solicitar orçamento de projetos mecânicos e modelagem 3D."
-        ),
-    },
     "/seja-cliente": {
         "title": f"Seja um cliente — {_BRAND}",
         "description": (
@@ -82,8 +75,6 @@ def seo_for_route(route: str, slug: str | None = None) -> dict[str, str | bool]:
         "description": metadata["description"],
         "canonical": f"{settings.SITE_URL}{path}",
         "noindex": bool(metadata.get("noindex", False)),
-        # Home only: preloads the hero image variants (RF-02, RNF-03).
-        "preload_hero": route == "/",
     }
 
 

@@ -55,18 +55,14 @@ test("CSP Report-Only: zero violations with the 3D viewer open", async ({ page }
 });
 
 test("CSP Report-Only: zero violations on the forms", async ({ page }) => {
-  await page.goto("/contato");
-  await page.getByLabel(/Empresa \/ Pessoa física/).fill("Metalúrgica Teste Ltda");
-  await page.getByLabel("Telefone *").fill("(31) 9 1234-1234");
-  await page.getByLabel("E-mail *").fill("contato@metalurgicateste.com.br");
-  await page.getByLabel("Sua necessidade *").fill("CSP report-only validation message.");
-  const formStatus = page.getByRole("status");
-  await page.getByRole("button", { name: "Enviar mensagem" }).click();
-  await expect(formStatus).toContainText("Mensagem enviada", { timeout: 30_000 });
-
+  // /contato left the site (2026-12-08); the lead form is the only form.
   await page.goto("/seja-cliente");
   await page.getByLabel("CNPJ").fill("11.222.333/0001-81");
   await page.getByLabel("Razão social").fill("Metalúrgica Teste Ltda");
+  // UF -> city list (same-origin IBGE proxy: no third-party connect-src).
+  await page.getByLabel("UF").selectOption("MG");
+  await page.getByRole("combobox", { name: "Cidade *" }).fill("Cont");
+  await page.waitForTimeout(1_000);
   const found = await page.evaluate(() => (window as unknown as { __cspViolations?: unknown[] }).__cspViolations ?? []);
   console.log("VIOLATIONS_FORMS:", JSON.stringify(found));
   expect(found).toEqual([]);

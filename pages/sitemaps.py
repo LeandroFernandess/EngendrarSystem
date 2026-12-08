@@ -19,7 +19,6 @@ _ROUTES = (
     ("/", 1.0, "weekly"),
     ("/projetos", 0.9, "weekly"),
     ("/central-tecnica", 0.6, "monthly"),
-    ("/contato", 0.7, "monthly"),
     ("/seja-cliente", 0.9, "monthly"),
     ("/politica-de-privacidade", 0.3, "yearly"),
 )

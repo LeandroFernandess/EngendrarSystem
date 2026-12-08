@@ -114,7 +114,7 @@ O banco de desenvolvimento também é publicado em `127.0.0.1:5432`
   ```bash
   # pela via do container, apontando a pasta do portfólio:
   docker compose run --rm \
-    -v "/Users/leandro/Documents/Projetos/PortfólioEngendrar:/portfolio:ro" \
+    -v "/Users/leandro/Projetos/PortfólioEngendrar:/portfolio:ro" \
     app python manage.py import_portfolio_projects --source /portfolio
   ```
 

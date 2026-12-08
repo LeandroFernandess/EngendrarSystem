@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 from django.core import mail
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from leads import notifications
@@ -60,6 +60,19 @@ class LeadEmailTests(TestCase):
         self.assertIn("Metalúrgica", email.body)
         html = email.alternatives[0][0]
         self.assertIn("Metalúrgica São Paulo Ltda", html)
+
+    @override_settings(
+        EMAIL_HOST_USER="teste@engendrar.example",
+        NOTIFICATION_RECIPIENTS=["equipe@engendrar.example", "teste@engendrar.example"],
+    )
+    def test_lead_email_goes_to_email_host_user_first_without_duplicates(self):
+        lead = make_lead()
+        self.assertTrue(notifications.send_notification(lead))
+        self.assertEqual(mail.outbox[0].to, ["teste@engendrar.example", "equipe@engendrar.example"])
+
+    @override_settings(EMAIL_HOST_USER="", NOTIFICATION_RECIPIENTS=["equipe@engendrar.example"])
+    def test_blank_email_host_user_keeps_the_notification_recipients(self):
+        self.assertEqual(notifications.lead_recipients(), ["equipe@engendrar.example"])
 
     def test_subject_header_injection_is_neutralized(self):
         lead = make_lead(legal_name="Fábrica\r\nBcc: x@y.com")

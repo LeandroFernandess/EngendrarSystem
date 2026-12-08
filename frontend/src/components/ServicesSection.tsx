@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import FeaturedProjects from "./FeaturedProjects";
 import { loadServices, type ServiceItem, SERVICES_FALLBACK } from "../lib/services";
 
 /**
@@ -20,27 +21,31 @@ export default function ServicesSection() {
   }, []);
 
   return (
-    <section id="servicos" className="border-y border-border bg-surface">
-      <div className="mx-auto max-w-[var(--container-site)] px-4 py-16 sm:px-6">
-        <p className="text-sm font-semibold uppercase tracking-wide text-fg-soft">Atuação</p>
-        <h2 className="mt-2 max-w-3xl text-3xl font-bold">
-          Serviços que conectam engenharia, operação e fabricação
-        </h2>
-        <p className="mt-3 max-w-2xl text-fg-soft">
-          Projetos pensados para a realidade da indústria, com clareza técnica,
-          segurança operacional e foco em viabilidade de fabricação.
-        </p>
-        <ul className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+    <section id="servicos" className="border-b border-border bg-surface">
+      <div className="shell section">
+        <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-end lg:gap-20">
+          <h2 className="scroll-text section-title">
+            Serviços que conectam engenharia, operação e fabricação
+          </h2>
+          <p className="scroll-text max-w-xl text-lg leading-relaxed text-fg-soft">
+            Projetos pensados para a realidade da indústria, com clareza técnica,
+            segurança operacional e foco em viabilidade de fabricação.
+          </p>
+        </div>
+        {/* Lista tipográfica com régua (sem cards idênticos — PRD 8.1). */}
+        <ul className="mt-14 grid border-t border-fg/80 md:grid-cols-2 md:gap-x-12">
           {services.map((service) => (
-            <li
-              key={service.code}
-              className="rounded-[var(--radius-md)] border border-border bg-bg p-6"
-            >
-              <h3 className="font-semibold">{service.name}</h3>
-              {service.description && <p className="mt-2 text-sm text-fg-soft">{service.description}</p>}
+            <li key={service.code} className="scroll-text border-b border-border py-6">
+              <h3 className="max-w-md font-display text-xl font-bold leading-snug sm:text-[1.375rem]">
+                {service.name}
+              </h3>
+              {service.description && (
+                <p className="mt-2 max-w-md leading-relaxed text-fg-soft">{service.description}</p>
+              )}
             </li>
           ))}
         </ul>
+        <FeaturedProjects />
       </div>
     </section>
   );

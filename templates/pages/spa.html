@@ -14,11 +14,6 @@
   <meta property="og:locale" content="pt_BR">
   <meta name="theme-color" content="#f3efe9">
   <link rel="icon" type="image/png" href="/static/favicon.png">
-  {% if seo.preload_hero %}
-  {# RF-02/ADR-010: hero variants preloaded with `media`, discoverable in the initial HTML (RNF-03). #}
-  <link rel="preload" as="image" href="/static/hero-mobile.webp" media="(max-width: 640px)" fetchpriority="high">
-  <link rel="preload" as="image" href="/static/hero-desktop.webp" media="(min-width: 641px)" fetchpriority="high">
-  {% endif %}
   {% if cover_preload %}
   {# RF-03/RNF-03: first published card cover preloaded on /projetos — the LCP element is discovered in the initial HTML, before the React data fetch. #}
   <link rel="preload" as="image" href="{{ cover_preload.url }}" fetchpriority="high">

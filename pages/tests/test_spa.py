@@ -10,7 +10,6 @@ ROUTES = {
     "/": ("Projetos que conectam ideias à fabricação", "Apoio técnico externo"),
     "/projetos": ("Projetos mecânicos", "modelos 3D interativos"),
     "/central-tecnica": ("Central técnica", "Em desenvolvimento"),
-    "/contato": ("Contato", "WhatsApp"),
     "/seja-cliente": ("Seja um cliente", "1 dia útil"),
     "/politica-de-privacidade": ("Política de Privacidade", "LGPD"),
 }

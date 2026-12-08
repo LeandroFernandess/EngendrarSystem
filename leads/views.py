@@ -15,7 +15,7 @@ from base.client_ip import get_client_ip, hash_ip
 from base.http import json_created, json_error, parse_json_body
 from base.ratelimit import check_rate_limit
 
-from . import notifications
+from . import localities, notifications
 from .forms import LeadForm
 from .models import Lead, Service, Status
 
@@ -33,6 +33,28 @@ def services_list(request):
         for service in services
     ]
     return JsonResponse(data, safe=False)
+
+
+@require_GET
+def states_list(request):
+    """GET /api/localidades/ufs/ — the 27 states (IBGE, static fallback)."""
+    return JsonResponse(localities.list_states(), safe=False)
+
+
+@require_GET
+def municipalities_list(request, state: str):
+    """GET /api/localidades/ufs/<UF>/municipios/ — city names of a state.
+
+    404 for an unknown UF; 503 when IBGE is unavailable (the form then keeps
+    the city as free text).
+    """
+    try:
+        names = localities.list_municipalities(state)
+    except ValueError:
+        return JsonResponse({"error": "UF inválida."}, status=404)
+    except localities.LocalitiesUnavailable:
+        return JsonResponse({"error": "Lista de cidades indisponível no momento."}, status=503)
+    return JsonResponse(names, safe=False)
 
 
 @require_http_methods(["POST"])

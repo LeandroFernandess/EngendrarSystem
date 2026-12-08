@@ -6,8 +6,8 @@
  * and can refine the mapping to deep anchors.
  */
 export const LEGACY_HASH_ROUTES: Record<string, string> = {
-  "#contact": "/contato",
-  "#contato": "/contato",
+  "#contact": "/seja-cliente",
+  "#contato": "/seja-cliente",
   "#projects": "/projetos",
   "#projetos": "/projetos",
   "#about": "/",

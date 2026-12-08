@@ -19,19 +19,19 @@ export default function ProjectCard({
   priority?: boolean;
 }) {
   return (
-    <article className="flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface shadow-[var(--shadow-sm)] transition-shadow hover:shadow-[var(--shadow-lg)]">
+    <article className="group flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface transition-[box-shadow,border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-fg/30 hover:shadow-[var(--shadow-lg)]">
       <Link
         to={`/projetos/${project.slug}`}
-        className="flex h-full flex-col"
+        className="flex h-full flex-col rounded-[var(--radius-md)]"
         aria-label={`Abrir detalhes do projeto ${project.title}`}
       >
-        <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-soft">
+        <div className="card-media studio-backdrop relative aspect-[4/3] w-full overflow-hidden">
           <img
             src={project.cover.url}
             alt={project.cover.alt}
             width={project.cover.width ?? 800}
             height={project.cover.height ?? 600}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover transition-[transform,opacity] duration-300 ease-out group-hover:scale-[1.03]"
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "auto"}
             decoding="async"
@@ -49,18 +49,26 @@ export default function ProjectCard({
                 <div className="project-loading__spinner" aria-hidden="true" />
                 <div className="project-loading__text">Carregando modelo 3D...</div>
               </div>
-              <span className="absolute right-3 top-3 rounded-[var(--radius-sm)] bg-ink-900 px-2 py-1 text-xs font-semibold text-hero-text">
-                3D
+              <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-ink-900 px-2.5 py-1 text-xs font-bold text-hero-text">
+                <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false">
+                  <path
+                    d="M8 1.5 14 5v6l-6 3.5L2 11V5l6-3.5Zm0 0v13M2 5l6 3.5L14 5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                Modelo 3D
               </span>
             </div>
           )}
         </div>
-        <div className="flex flex-1 flex-col gap-2 p-5">
-          <h2 className="text-lg font-bold">{project.title}</h2>
-          <p className="line-clamp-3 text-sm text-fg-soft">{project.summary}</p>
-          <span className="mt-auto inline-flex min-h-12 items-center font-semibold text-fg">
-            Ver detalhes
-            <span aria-hidden="true"> →</span>
+        <div className="flex flex-1 flex-col gap-2 p-6">
+          <h2 className="font-display text-[1.375rem] font-bold leading-snug">{project.title}</h2>
+          <p className="line-clamp-3 text-[0.9375rem] leading-relaxed text-fg-soft">{project.summary}</p>
+          <span className="mt-auto inline-flex min-h-12 items-center gap-2 border-t border-border pt-4 font-semibold text-fg">
+            <span className="text-link">Ver detalhes</span>
           </span>
         </div>
       </Link>

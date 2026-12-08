@@ -3,8 +3,8 @@ import { LEGACY_HASH_ROUTES, routeFromLegacyHash } from "../lib/legacyAnchors";
 
 describe("routeFromLegacyHash (RF-01)", () => {
   it("maps every legacy portfolio anchor to the equivalent route", () => {
-    expect(routeFromLegacyHash("#contact")).toBe("/contato");
-    expect(routeFromLegacyHash("#contato")).toBe("/contato");
+    expect(routeFromLegacyHash("#contact")).toBe("/seja-cliente");
+    expect(routeFromLegacyHash("#contato")).toBe("/seja-cliente");
     expect(routeFromLegacyHash("#projects")).toBe("/projetos");
     expect(routeFromLegacyHash("#projetos")).toBe("/projetos");
     expect(routeFromLegacyHash("#about")).toBe("/");

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
+import type { CSSProperties, KeyboardEvent } from "react";
 import { Link, NavLink } from "react-router";
 import { NAV_ITEMS } from "../app/navItems";
 
-const ACTIVE_CLASSES = "font-semibold text-fg underline decoration-2 underline-offset-4";
-const INACTIVE_CLASSES = "text-fg-soft";
+const ACTIVE_CLASSES = "bg-surface font-semibold text-fg border-l-2 border-fg";
+const INACTIVE_CLASSES = "text-fg-soft border-l-2 border-transparent hover:bg-surface hover:text-fg";
 
 function focusableElements(panel: HTMLElement): HTMLElement[] {
   return Array.from(
@@ -60,14 +60,14 @@ export default function MobileNav() {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-controls="menu-mobile"
-        className="inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-[var(--radius-sm)] text-sm font-semibold"
+        className="press inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-[var(--radius-sm)] text-sm font-semibold"
       >
-        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
-          {open ? (
-            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2" />
-          ) : (
-            <path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" strokeWidth="2" />
-          )}
+        <svg className="burger" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+          <g stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <line className="burger-top" x1="4" y1="6" x2="20" y2="6" />
+            <line className="burger-mid" x1="4" y1="12" x2="20" y2="12" />
+            <line className="burger-bot" x1="4" y1="18" x2="20" y2="18" />
+          </g>
         </svg>
         Menu
       </button>
@@ -77,18 +77,18 @@ export default function MobileNav() {
           id="menu-mobile"
           ref={panelRef}
           onKeyDown={handleKeyDown}
-          className="fixed inset-x-0 top-[var(--spacing-header)] bottom-0 z-30 overflow-y-auto border-b border-border bg-bg px-4 py-6"
+          className="mobile-panel fixed inset-x-0 top-[var(--spacing-header)] bottom-0 z-30 overflow-y-auto border-t border-border bg-bg px-4 py-6"
         >
           <nav aria-label="Navegação principal">
             <ul className="flex flex-col gap-2">
-              {NAV_ITEMS.map((item) => (
-                <li key={item.to}>
+              {NAV_ITEMS.map((item, index) => (
+                <li key={item.to} style={{ "--i": index } as CSSProperties}>
                   <NavLink
                     to={item.to}
                     end={item.to === "/"}
                     onClick={() => setOpen(false)}
                     className={({ isActive }) =>
-                      `block min-h-12 rounded-[var(--radius-sm)] px-3 py-3 text-base ${
+                      `block min-h-12 rounded-r-[var(--radius-sm)] px-4 py-3 text-lg transition-colors ${
                         isActive ? ACTIVE_CLASSES : INACTIVE_CLASSES
                       }`
                     }
@@ -102,12 +102,9 @@ export default function MobileNav() {
           <Link
             to="/seja-cliente"
             onClick={() => setOpen(false)}
-            className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-sm)] bg-accent px-5 text-base font-semibold text-on-accent"
+            className="btn-primary mt-6 w-full text-base"
           >
             Solicitar orçamento
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
-              <path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" />
-            </svg>
           </Link>
         </div>
       )}

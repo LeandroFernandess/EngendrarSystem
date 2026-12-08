@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ChangeEvent } from "react";
 import { Link } from "react-router";
+import CityCombobox from "../components/CityCombobox";
+import ContactAside from "../components/ContactAside";
+import PageHeader from "../components/PageHeader";
 import { maskPhone } from "../lib/contactValidation";
 import { maskCnpj } from "../lib/cnpj";
 import { postJson } from "../lib/api";
+import { loadStates, STATES_FALLBACK, type StateOption } from "../lib/localities";
 import {
   CITY_MAX,
   CONTACT_NAME_MAX,
@@ -86,11 +90,6 @@ const REFERRALS: Array<[string, string]> = [
 
 const DRAFT_KEY = "lead-draft";
 
-const UFS = [
-  "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS",
-  "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC",
-  "SP", "SE", "TO",
-];
 
 export default function BecomeClient() {
   const [values, setValues] = useState<LeadValues>(() => {
@@ -108,6 +107,18 @@ export default function BecomeClient() {
     text: "",
   });
   const formRef = useRef<HTMLFormElement>(null);
+  const [states, setStates] = useState<StateOption[]>(STATES_FALLBACK);
+
+  // UF list from IBGE (same-origin proxy); the static list covers failures.
+  useEffect(() => {
+    let current = true;
+    loadStates().then((list) => {
+      if (current) setStates(list);
+    });
+    return () => {
+      current = false;
+    };
+  }, []);
 
   // Draft in sessionStorage (RF-10): survives opening the privacy policy in
   // the same tab; removed after a successful send (form is blank again).
@@ -251,42 +262,92 @@ export default function BecomeClient() {
   );
 
   return (
-    <section className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
-      <h1 className="text-3xl font-bold">Seja um cliente</h1>
-      <p className="mt-3 text-lg text-fg-soft">
-        Formulário para indústrias, fabricantes, equipes de engenharia e
-        manutenção e parceiros de fabricação. Respondemos em até 1 dia útil.
-      </p>
-      <div className="mt-6">
-        <a href="/api/whatsapp/?origem=seja-cliente" className="btn-outline">
-          Conversar pelo WhatsApp
-        </a>
-      </div>
-
-      <form ref={formRef} className="contact-form mt-10" onSubmit={handleSubmit} noValidate>
+    <>
+    <PageHeader title="Seja um cliente">
+      Formulário para indústrias, fabricantes, equipes de engenharia e
+      manutenção e parceiros de fabricação. Respondemos em até 1 dia útil.
+    </PageHeader>
+    <section className="shell grid gap-12 py-14 lg:grid-cols-[1fr_22rem] lg:gap-16 lg:py-20">
+      <form ref={formRef} className="contact-form max-w-3xl gap-10" onSubmit={handleSubmit} noValidate>
+        <p className="form-notice">
+          Os dados preenchidos abaixo servem para facilitar o nosso contato e
+          identificar a sua necessidade com precisão.
+        </p>
         {/* Honeypot (RF-10): hidden from real users; empty on legitimate sends. */}
         <div aria-hidden="true" className="hp-field">
           <label htmlFor="lead-website">Website</label>
           <input type="text" id="lead-website" name="website" tabIndex={-1} autoComplete="off" value="" onChange={() => undefined} readOnly />
         </div>
 
+        <fieldset className="form-group">
+        <legend>Empresa</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           {textField("cnpj", "CNPJ", { maxLength: 18, autoComplete: "off", placeholder: "00.000.000/0000-00", onBeforeChange: maskCnpj })}
           {textField("legal_name", "Razão social", { maxLength: LEGAL_NAME_MAX, autoComplete: "organization" })}
         </div>
+        {textField("trade_name", "Nome fantasia", { maxLength: TRADE_NAME_MAX })}
+        </fieldset>
+
+        <fieldset className="form-group">
+        <legend>Contato</legend>
         <div className="grid gap-4 sm:grid-cols-2">
-          {textField("trade_name", "Nome fantasia", { maxLength: TRADE_NAME_MAX })}
           {textField("contact_name", "Nome do responsável", { maxLength: CONTACT_NAME_MAX, autoComplete: "name" })}
+          {textField("job_title", "Cargo", { maxLength: JOB_TITLE_MAX })}
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          {textField("job_title", "Cargo", { maxLength: JOB_TITLE_MAX })}
           {textField("email", "E-mail corporativo", { type: "email", maxLength: 254, autoComplete: "email" })}
-        </div>
-        <div className="grid gap-4 sm:grid-cols-3">
           {textField("phone", "Telefone / WhatsApp", { type: "tel", maxLength: 16, autoComplete: "tel", placeholder: "(31) 9 1234-1234", onBeforeChange: maskPhone })}
-          {textField("city", "Cidade", { maxLength: CITY_MAX })}
-          {selectField("state", "UF", UFS.map((uf) => [uf, uf]))}
         </div>
+        {/* UF first: the city list (IBGE) depends on it. */}
+        <div className="grid gap-4 sm:grid-cols-[14rem_1fr]">
+          <div className="field">
+            <label htmlFor="lead-state">
+              UF <span className="req">*</span>
+            </label>
+            <select
+              id="lead-state"
+              name="state"
+              value={values.state}
+              onChange={(event) => {
+                const next = event.target.value;
+                // A city typed for another UF no longer applies.
+                if (next !== values.state) setField("city", "");
+                setField("state", next);
+              }}
+              aria-describedby="lead-state-error"
+              aria-invalid={errors.state ? true : undefined}
+            >
+              <option value="">Selecione…</option>
+              {states.map((state) => (
+                <option key={state.sigla} value={state.sigla}>
+                  {state.nome} ({state.sigla})
+                </option>
+              ))}
+            </select>
+            <span className="field-error" id="lead-state-error" role="alert">
+              {errors.state ?? ""}
+            </span>
+          </div>
+          <div className="field">
+            <label htmlFor="lead-city">
+              Cidade <span className="req">*</span>
+            </label>
+            <CityCombobox
+              uf={values.state}
+              value={values.city}
+              onChange={(city) => setField("city", city)}
+              maxLength={CITY_MAX}
+              invalid={Boolean(errors.city)}
+            />
+            <span className="field-error" id="lead-city-error" role="alert">
+              {errors.city ?? ""}
+            </span>
+          </div>
+        </div>
+        </fieldset>
+
+        <fieldset className="form-group">
+        <legend>Demanda</legend>
         {selectField("segment", "Segmento de atuação", SEGMENTS)}
         {values.segment === "other" && (
           <div className="field">
@@ -308,14 +369,13 @@ export default function BecomeClient() {
             </span>
           </div>
         )}
-
         <fieldset className="field">
           <legend>
             Serviços de interesse <span className="req">*</span>
           </legend>
-          <div className="grid gap-2">
+          <div className="grid gap-2 sm:grid-cols-2">
             {SERVICES.map(([code, label]) => (
-              <label key={code} className="inline-flex items-start gap-2 text-sm">
+              <label key={code} className="choice">
                 <input
                   type="checkbox"
                   name="services"
@@ -343,18 +403,27 @@ export default function BecomeClient() {
           <legend>
             Tipo de demanda <span className="req">*</span>
           </legend>
-          <div className="flex gap-6">
+          <span className="field-hint" id="lead-demand_type-hint">
+            Toque de novo na opção marcada para desmarcá-la.
+          </span>
+          <div className="grid grid-cols-2 gap-2 sm:max-w-sm">
             {[
               ["one_off", "Pontual"],
               ["recurring", "Recorrente"],
             ].map(([code, label]) => (
-              <label key={code} className="inline-flex items-center gap-2 text-sm">
+              <label key={code} className="choice items-center">
                 <input
                   type="radio"
                   name="demand_type"
                   value={code}
                   checked={values.demand_type === code}
+                  aria-describedby="lead-demand_type-hint"
                   onChange={() => setField("demand_type", code)}
+                  // Radios can't be unchecked natively: clicking (or Space on)
+                  // the checked option clears it; the field stays required.
+                  onClick={() => {
+                    if (values.demand_type === code) setField("demand_type", "");
+                  }}
                 />
                 <span>{label}</span>
               </label>
@@ -389,6 +458,10 @@ export default function BecomeClient() {
           </span>
         </div>
 
+        </fieldset>
+
+        <fieldset className="form-group">
+        <legend>Confirmação</legend>
         <div className="field">
           <label htmlFor="lead-referral_source">Como conheceu a Engendrar</label>
           <select
@@ -408,7 +481,7 @@ export default function BecomeClient() {
         </div>
 
         <div className="field">
-          <label className="inline-flex items-start gap-2 text-sm" htmlFor="lead-privacy_consent">
+          <label className="choice" htmlFor="lead-privacy_consent">
             <input
               type="checkbox"
               id="lead-privacy_consent"
@@ -431,7 +504,9 @@ export default function BecomeClient() {
           </span>
         </div>
 
-        <button type="submit" className="btn-primary" disabled={sending}>
+        </fieldset>
+
+        <button type="submit" className="btn-primary justify-self-start" disabled={sending}>
           {sending ? "Enviando…" : "Enviar solicitação"}
         </button>
         <p
@@ -441,9 +516,13 @@ export default function BecomeClient() {
           aria-live="polite"
           data-kind={status.kind ?? undefined}
         >
-          {status.text}
+          {/* While sending, the button already shows "Enviando…": announce it
+              to screen readers only, so it is not shown twice. */}
+          {status.kind === "sending" ? <span className="sr-only">{status.text}</span> : status.text}
         </p>
       </form>
+      <ContactAside origin="seja-cliente" />
     </section>
+    </>
   );
 }

@@ -8,7 +8,6 @@ const ROUTES = [
   "/",
   "/projetos",
   "/central-tecnica",
-  "/contato",
   "/seja-cliente",
   "/politica-de-privacidade",
 ];
@@ -63,17 +62,16 @@ test.describe("navegação por teclado (DoD da sprint)", () => {
     await expect(menuButton).toBeFocused();
   });
 
-  test("cabeçalho desktop: Tab alcança os cinco itens e o CTA", async ({ page }) => {
+  test("cabeçalho desktop: Tab alcança os quatro itens e o CTA", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
-    // 1: skip link, 2: brand, 3-7: nav items, 8: CTA
+    // 1: skip link, 2: brand, 3-6: nav items (sem Contato desde 2026-12-08), 7: CTA
     const expected = [
       "Pular para o conteúdo",
       "Engendrar Soluções Mecânicas — início",
       "Sobre",
       "Projetos",
       "Central técnica",
-      "Contato",
       "Seja um cliente",
       "Solicitar orçamento",
     ];

@@ -12,6 +12,14 @@ from base.mail import _sent_at_display, format_phone_for_display, sanitize_subje
 logger = logging.getLogger("leads.notifications")
 
 
+def lead_recipients() -> list[str]:
+    """``EMAIL_HOST_USER`` (the mailbox that validates incoming leads, 2026-12-08)
+    followed by ``NOTIFICATION_RECIPIENTS``, without duplicates or blanks."""
+    candidates = [settings.EMAIL_HOST_USER, *settings.NOTIFICATION_RECIPIENTS]
+    cleaned = (address.strip() for address in candidates if address and address.strip())
+    return list(dict.fromkeys(cleaned))
+
+
 def build_lead_email(lead) -> EmailMultiAlternatives:
     """Build the text+HTML lead e-mail with the Admin link (RF-11)."""
     subject = sanitize_subject(f"Novo lead — {lead.legal_name}")
@@ -31,7 +39,7 @@ def build_lead_email(lead) -> EmailMultiAlternatives:
         subject=subject,
         body=text_body,
         from_email=settings.DEFAULT_FROM_EMAIL,
-        to=settings.NOTIFICATION_RECIPIENTS,
+        to=lead_recipients(),
         reply_to=[lead.email],
     )
     email.attach_alternative(html_body, "text/html")

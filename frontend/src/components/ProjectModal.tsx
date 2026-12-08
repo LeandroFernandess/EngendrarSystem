@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
 import type { ViewerHandle } from "../features/viewer/types";
 import { useFocusTrap } from "../hooks/useFocusTrap";
+import { animate } from "../lib/motion";
 import type { ProjectDetail } from "../lib/projects";
 
 type Tab = "images" | "model";
@@ -11,10 +13,18 @@ interface Props {
   error?: string | null;
 }
 
+const COARSE_POINTER =
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  window.matchMedia("(pointer: coarse)").matches;
+
 /**
  * Accessible project modal (RF-04): dialog semantics, focus trap, Escape,
- * tabs Imagens/Modelo 3D, lazy gallery and a fully disposed 3D viewer on
- * every tab switch and close.
+ * focus return and a fully disposed 3D viewer on every tab switch and close.
+ *
+ * Since 2026-12-08 it opens on the enlarged interactive 3D model (when the
+ * project has one), with the technical details beside it and an image
+ * gallery with selectable thumbnails in the "Imagens" tab.
  */
 export default function ProjectModal({ detail, onClose, error }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -22,23 +32,47 @@ export default function ProjectModal({ detail, onClose, error }: Props) {
   const viewerWrapRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<ViewerHandle | null>(null);
   const requestIdRef = useRef(0);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const closingRef = useRef(false);
+
+  // Exit faster than the entrance (160ms vs 240ms), then unmount.
+  const requestClose = useCallback(() => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    const duration = 160;
+    void Promise.all([
+      animate(overlayRef.current, [{ opacity: 1 }, { opacity: 0 }], { duration, fill: "forwards" }),
+      animate(
+        dialogRef.current,
+        [
+          { opacity: 1, transform: "none" },
+          { opacity: 0, transform: "scale(0.97) translateY(4px)" },
+        ],
+        { duration, fill: "forwards" },
+      ),
+    ]).then(onClose);
+  }, [onClose]);
 
   const hasModel = !!detail?.model_url;
-  const hasImages = !!detail && detail.images.length > 0;
+  const images = detail?.images ?? [];
+  const hasImages = images.length > 0;
   const showTabbar = hasModel && hasImages;
 
-  useFocusTrap(true, dialogRef, onClose);
+  useFocusTrap(true, dialogRef, requestClose);
 
-  // Reset the active tab on project change by adjusting state during render
-  // (derived state; avoids a cascading-render effect).
+  // Reset tab and selected image on project change (derived state during
+  // render; avoids a cascading-render effect).
   const [lastSlug, setLastSlug] = useState<string | null>(null);
   const [tabOverride, setTabOverride] = useState<Tab | null>(null);
-  const defaultTab: Tab = hasModel && !hasImages ? "model" : "images";
+  const [imageIndex, setImageIndex] = useState(0);
   if (detail && detail.slug !== lastSlug) {
     setLastSlug(detail.slug);
     setTabOverride(null);
+    setImageIndex(0);
   }
-  const tab = tabOverride ?? defaultTab;
+  // The enlarged 3D model is the default view when there is one.
+  const tab: Tab = tabOverride ?? (hasModel ? "model" : "images");
+  const currentImage = images[Math.min(imageIndex, Math.max(images.length - 1, 0))];
 
   // Focus the close button when the modal content appears.
   useEffect(() => {
@@ -83,7 +117,7 @@ export default function ProjectModal({ detail, onClose, error }: Props) {
     let cancelled = false;
     const createViewer = async () => {
       const { initViewer3D } = await import("../features/viewer");
-      return initViewer3D(wrap, detail.model_url!, { interactive: true, fitScale: 2.5 });
+      return initViewer3D(wrap, detail.model_url!, { interactive: true, fitScale: 2.6 });
     };
 
     createViewer()
@@ -113,19 +147,19 @@ export default function ProjectModal({ detail, onClose, error }: Props) {
   }, [tab, detail?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const OVERLAY_CLASSES =
-    "fixed inset-0 z-50 grid place-items-center p-4 bg-ink-900/80 overscroll-contain";
+    "modal-overlay fixed inset-0 z-50 grid place-items-center p-0 sm:p-4 bg-ink-900/80 overscroll-contain";
   const CARD_CLASSES =
-    "relative w-full max-w-[880px] max-h-[92vh] overflow-y-auto rounded-[var(--radius-md)] bg-surface p-6 shadow-[var(--shadow-lg)]";
+    "modal-card relative w-full max-w-[1200px] max-h-[100dvh] overflow-y-auto bg-surface shadow-[var(--shadow-lg)] sm:max-h-[92vh] sm:rounded-[var(--radius-md)] lg:grid lg:h-[min(88vh,820px)] lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:overflow-hidden";
 
   if (!detail && !error) {
     return (
-      <div className={OVERLAY_CLASSES}>
+      <div ref={overlayRef} className={OVERLAY_CLASSES}>
         <div
           ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-label="Carregando projeto"
-          className={CARD_CLASSES}
+          className={`${CARD_CLASSES} p-6`}
         >
           <p className="text-fg-soft" role="status">
             Carregando projeto…
@@ -135,10 +169,13 @@ export default function ProjectModal({ detail, onClose, error }: Props) {
     );
   }
 
-  const title = detail ? `Projeto — ${detail.title}` : "Projeto";
+  const tabClasses = (active: boolean) =>
+    `press min-h-11 rounded-full px-4 text-sm font-semibold ${
+      active ? "bg-ink-900 text-hero-text" : "bg-surface/90 text-fg hover:bg-surface"
+    }`;
 
   return (
-    <div className={OVERLAY_CLASSES}>
+    <div ref={overlayRef} className={OVERLAY_CLASSES}>
       <div
         ref={dialogRef}
         role="dialog"
@@ -146,120 +183,157 @@ export default function ProjectModal({ detail, onClose, error }: Props) {
         aria-labelledby="project-modal-title"
         className={CARD_CLASSES}
       >
-        <button
-          ref={closeRef}
-          type="button"
-          onClick={onClose}
-          aria-label="Fechar"
-          className="absolute right-4 top-4 inline-flex min-h-12 min-w-12 items-center justify-center rounded-[var(--radius-sm)] text-2xl font-semibold"
-        >
-          <span aria-hidden="true">✕</span>
-        </button>
-
-        <h2 id="project-modal-title" className="pr-16 text-2xl font-bold">
-          {title}
-        </h2>
-
-        {error ? (
-          <p className="mt-4 text-fg-soft" role="alert">
-            {error}
-          </p>
-        ) : (
-          detail && (
-            <>
-              {showTabbar && (
-                <div className="mt-4 flex gap-2" role="tablist" aria-label="Mídia do projeto">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={tab === "images"}
-                    onClick={() => setTabOverride("images")}
-                    className={
-                      tab === "images"
-                        ? "min-h-12 rounded-[var(--radius-sm)] bg-accent px-4 font-semibold text-on-accent"
-                        : "min-h-12 rounded-[var(--radius-sm)] border border-border px-4 font-semibold"
-                    }
-                  >
-                    Imagens
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={tab === "model"}
-                    onClick={() => setTabOverride("model")}
-                    className={
-                      tab === "model"
-                        ? "min-h-12 rounded-[var(--radius-sm)] bg-accent px-4 font-semibold text-on-accent"
-                        : "min-h-12 rounded-[var(--radius-sm)] border border-border px-4 font-semibold"
-                    }
-                  >
-                    Modelo 3D
-                  </button>
-                </div>
-              )}
-
+        {/* Media: enlarged 3D model (default) or the image gallery. */}
+        {detail && (hasModel || hasImages) && (
+          <div className="studio-backdrop relative flex flex-col lg:h-full lg:min-h-0">
+            {showTabbar && (
               <div
-                className="mt-4 overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface-soft"
-                aria-label={`Mídia de ${detail.title}`}
+                className="absolute left-4 top-4 z-10 flex gap-2 rounded-full bg-surface-soft/80 p-1 backdrop-blur"
+                role="tablist"
+                aria-label="Mídia do projeto"
               >
-                {tab === "images" && hasImages ? (
-                  <div className="flex flex-col gap-3 p-3">
-                    <img
-                      src={detail.images[0].url}
-                      alt={detail.images[0].alt}
-                      width={detail.images[0].width ?? 800}
-                      height={detail.images[0].height ?? 600}
-                      className="h-auto w-full rounded-[var(--radius-sm)] object-cover"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    {detail.images.length > 1 && (
-                      <div className="flex gap-2 overflow-x-auto pb-1">
-                        {detail.images.map((image) => (
-                          <img
-                            key={image.url}
-                            src={image.url}
-                            alt={image.alt}
-                            width={image.width ?? 320}
-                            height={image.height ?? 240}
-                            className="h-20 w-auto shrink-0 rounded-[var(--radius-sm)] object-cover"
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ) : (
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-model"
+                  aria-selected={tab === "model"}
+                  aria-controls="panel-media"
+                  onClick={() => setTabOverride("model")}
+                  className={tabClasses(tab === "model")}
+                >
+                  Modelo 3D
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-images"
+                  aria-selected={tab === "images"}
+                  aria-controls="panel-media"
+                  onClick={() => setTabOverride("images")}
+                  className={tabClasses(tab === "images")}
+                >
+                  Imagens
+                </button>
+              </div>
+            )}
+
+            <div
+              id="panel-media"
+              role={showTabbar ? "tabpanel" : undefined}
+              aria-labelledby={showTabbar ? (tab === "model" ? "tab-model" : "tab-images") : undefined}
+              className="flex min-h-0 flex-1 flex-col"
+            >
+              {tab === "model" && hasModel ? (
+                <>
                   <div
+                    key="model"
                     ref={viewerWrapRef}
-                    className="aspect-[4/3] w-full"
+                    className="tab-panel-enter relative aspect-[4/3] w-full lg:aspect-auto lg:min-h-0 lg:flex-1"
                     aria-label={`Modelo 3D de ${detail.title}`}
                   />
-                )}
-              </div>
-
-              <div className="mt-5 space-y-5">
-                {detail.technical && (
-                  <section>
-                    <h3 className="font-semibold">Solução técnica</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-fg-soft">{detail.technical}</p>
-                  </section>
-                )}
-                {detail.solves && (
-                  <section>
-                    <h3 className="font-semibold">O que resolve</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-fg-soft">{detail.solves}</p>
-                  </section>
-                )}
-                <section>
-                  <h3 className="font-semibold">Sobre o projeto</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-fg-soft">{detail.description}</p>
-                </section>
-              </div>
-            </>
-          )
+                  <p className="px-5 pb-4 text-center text-sm text-fg-soft">
+                    {COARSE_POINTER
+                      ? "Arraste para girar e use dois dedos para aproximar."
+                      : "Arraste para girar e use a roda do mouse para aproximar."}
+                  </p>
+                </>
+              ) : (
+                currentImage && (
+                  <div key="images" className="tab-panel-enter flex min-h-0 flex-1 flex-col gap-3 p-4 pt-20 lg:pt-20">
+                    <div className="flex min-h-0 flex-1 items-center justify-center">
+                      <img
+                        key={currentImage.url}
+                        src={currentImage.url}
+                        alt={currentImage.alt}
+                        width={currentImage.width ?? 800}
+                        height={currentImage.height ?? 600}
+                        className="tab-panel-enter max-h-[60vh] w-auto max-w-full rounded-[var(--radius-sm)] object-contain lg:max-h-full"
+                        decoding="async"
+                      />
+                    </div>
+                    {images.length > 1 && (
+                      <ul className="flex shrink-0 gap-2 overflow-x-auto pb-1" aria-label="Miniaturas">
+                        {images.map((image, index) => (
+                          <li key={image.url} className="shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => setImageIndex(index)}
+                              aria-label={`Ver imagem ${index + 1} de ${images.length}`}
+                              aria-pressed={index === imageIndex}
+                              className={`press block overflow-hidden rounded-[var(--radius-sm)] border-2 ${
+                                index === imageIndex ? "border-ink-900" : "border-transparent opacity-70 hover:opacity-100"
+                              }`}
+                            >
+                              <img
+                                src={image.url}
+                                alt=""
+                                width={image.width ?? 320}
+                                height={image.height ?? 240}
+                                className="h-16 w-24 object-cover"
+                                loading="lazy"
+                                decoding="async"
+                              />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )
+              )}
+            </div>
+          </div>
         )}
+
+        {/* Details. */}
+        <div className="relative p-6 sm:p-8 lg:min-h-0 lg:overflow-y-auto">
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={requestClose}
+            aria-label="Fechar"
+            className="press absolute right-3 top-3 inline-flex min-h-12 min-w-12 items-center justify-center rounded-full text-xl font-semibold hover:bg-surface-soft"
+          >
+            <span aria-hidden="true">✕</span>
+          </button>
+
+          <h2 id="project-modal-title" className="pr-14 font-display text-3xl font-bold leading-tight">
+            {detail ? detail.title : "Projeto"}
+          </h2>
+
+          {error ? (
+            <p className="mt-4 text-fg-soft" role="alert">
+              {error}
+            </p>
+          ) : (
+            detail && (
+              <>
+                {detail.summary && <p className="mt-3 text-lg leading-relaxed text-fg-soft">{detail.summary}</p>}
+                <div className="mt-6 space-y-6 border-t border-border pt-6">
+                  {detail.technical && (
+                    <section>
+                      <h3 className="font-display text-lg font-bold">Solução técnica</h3>
+                      <p className="mt-2 leading-relaxed text-fg-soft">{detail.technical}</p>
+                    </section>
+                  )}
+                  {detail.solves && (
+                    <section>
+                      <h3 className="font-display text-lg font-bold">O que resolve</h3>
+                      <p className="mt-2 leading-relaxed text-fg-soft">{detail.solves}</p>
+                    </section>
+                  )}
+                  <section>
+                    <h3 className="font-display text-lg font-bold">Sobre o projeto</h3>
+                    <p className="mt-2 leading-relaxed text-fg-soft">{detail.description}</p>
+                  </section>
+                </div>
+                <Link to="/seja-cliente" className="btn-primary mt-8 w-full sm:w-auto">
+                  Quero um projeto assim
+                </Link>
+              </>
+            )
+          )}
+        </div>
       </div>
     </div>
   );
