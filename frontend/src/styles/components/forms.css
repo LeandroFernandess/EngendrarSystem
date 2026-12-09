@@ -1,0 +1,283 @@
+/* =============================================================================
+   Forms (RF-10): fields, choices, the city combobox, field messages and the
+   form status. The lead form is the only form of the site.
+   ========================================================================== */
+
+@layer components {
+  /* --- Form and fields ---------------------------------------------------------- */
+  .form {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .form .field {
+    display: grid;
+    gap: 0.375rem;
+  }
+
+  .form label,
+  .form legend {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .form .req {
+    color: var(--color-fg-soft);
+  }
+
+  /* Field rows: two columns from the sm breakpoint. */
+  .form__row {
+    @apply grid gap-4 sm:grid-cols-2;
+  }
+
+  .form__link {
+    @apply underline;
+  }
+
+  .form__submit {
+    @apply justify-self-start;
+  }
+
+  /* --- Field groups -------------------------------------------------------------
+     Titled group of fields, separated by a hairline. */
+  .form-group {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .form-group > legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 0.25rem;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 700;
+  }
+
+  .form-group > legend + * {
+    clear: both;
+  }
+
+  /* --- Text inputs ------------------------------------------------------------- */
+  .form input:not([type="checkbox"]):not([type="radio"]),
+  .form textarea,
+  .form select {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-fg);
+    font: inherit;
+  }
+
+  .form textarea {
+    resize: vertical;
+  }
+
+  .form input:not([type="checkbox"]):not([type="radio"]):hover,
+  .form textarea:hover,
+  .form select:hover {
+    border-color: color-mix(in srgb, var(--color-fg) 40%, var(--color-border));
+  }
+
+  .form ::placeholder {
+    color: var(--color-muted);
+  }
+
+  .form input:focus-visible,
+  .form textarea:focus-visible,
+  .form select:focus-visible {
+    outline: 2px solid var(--color-fg);
+    outline-offset: 2px;
+  }
+
+  .form input[aria-invalid="true"],
+  .form textarea[aria-invalid="true"],
+  .form select[aria-invalid="true"] {
+    border-color: var(--color-danger);
+    box-shadow: 0 0 0 1px var(--color-danger);
+  }
+
+  /* --- Choices (checkboxes and radios) ----------------------------------------- */
+  .form input[type="checkbox"],
+  .form input[type="radio"] {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: 0.125rem;
+    flex-shrink: 0;
+    accent-color: var(--color-ink-900);
+  }
+
+  .form__choices {
+    @apply grid gap-2 sm:grid-cols-2;
+  }
+
+  /* Short options side by side at every width. */
+  .form__choices--compact {
+    @apply grid-cols-2 sm:max-w-sm;
+  }
+
+  .choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    font-size: 0.9375rem;
+    font-weight: 400 !important;
+    cursor: pointer;
+    transition:
+      border-color 0.2s var(--ease-standard),
+      background-color 0.2s var(--ease-standard);
+  }
+
+  .choice:hover {
+    border-color: color-mix(in srgb, var(--color-fg) 40%, var(--color-border));
+  }
+
+  .choice:has(input:checked) {
+    border-color: var(--color-fg);
+    background: color-mix(
+      in srgb,
+      var(--color-accent) 14%,
+      var(--color-surface)
+    );
+  }
+
+  .choice--center {
+    @apply items-center;
+  }
+
+  /* --- City combobox (ARIA 1.2) --------------------------------------------------
+     The list opens attached to the field. */
+  .combobox {
+    @apply relative;
+  }
+
+  .combobox-list {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    max-height: 16rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .combobox-list li {
+    padding: 0.625rem 0.75rem;
+    border-radius: calc(var(--radius-sm) - 2px);
+    cursor: pointer;
+  }
+
+  .combobox-list li[aria-selected="true"],
+  .combobox-list li:hover {
+    background: var(--color-surface-soft);
+  }
+
+  /* --- Notice, hints and counter --------------------------------------------------- */
+  /* Direct notice at the top of the lead form (2026-12-08). */
+  .form-notice {
+    padding: 1rem 1.25rem;
+    border-left: 3px solid var(--color-accent-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-fg);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .field-hint {
+    color: var(--color-fg-soft);
+    font-size: 0.8125rem;
+  }
+
+  .field-counter {
+    color: var(--color-fg-soft);
+    font-size: 0.8125rem;
+    text-align: right;
+  }
+
+  /* --- Field errors -------------------------------------------------------------
+     Appear once they stop being empty (response to submit), with icon + text
+     (PRD 8.3: never color alone). The masked icon inherits the color. */
+  .field-error {
+    color: var(--color-danger);
+    font-size: 0.8125rem;
+    min-height: 1em;
+  }
+
+  .field-error:not(:empty) {
+    display: flex;
+    gap: 0.375rem;
+    align-items: flex-start;
+    animation: status-in 0.18s var(--ease-out);
+  }
+
+  .field-error:not(:empty)::before {
+    content: "";
+    flex-shrink: 0;
+    width: 1em;
+    height: 1em;
+    margin-top: 0.1em;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm-.75 3.5h1.5v5h-1.5v-5Zm0 6.25h1.5v1.5h-1.5v-1.5Z'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  /* --- Form status ----------------------------------------------------------------- */
+  .form-status {
+    font-size: 0.9375rem;
+    min-height: 1.5em;
+  }
+
+  .form-status[data-kind="success"],
+  .form-status[data-kind="error"] {
+    padding: 0.75rem 1rem;
+    border-left: 3px solid currentColor;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    animation: status-in 0.22s var(--ease-out);
+  }
+
+  .form-status[data-kind="success"] {
+    color: var(--color-success);
+    background: color-mix(
+      in srgb,
+      var(--color-success) 8%,
+      var(--color-surface)
+    );
+  }
+
+  .form-status[data-kind="error"] {
+    color: var(--color-danger);
+    background: color-mix(
+      in srgb,
+      var(--color-danger) 7%,
+      var(--color-surface)
+    );
+  }
+
+  /* --- Honeypot -------------------------------------------------------------------
+     Out of the visual flow and out of the tab order. */
+  .hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}

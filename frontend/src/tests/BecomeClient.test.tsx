@@ -7,23 +7,30 @@ import { resetCsrfToken } from "../lib/api";
 import { resetLocalitiesCache } from "../lib/localities";
 
 const MG_CITIES = ["Belo Horizonte", "Contagem", "São João del Rei"];
-const SUCCESS = "Recebemos sua solicitação. Entraremos em contato em até 1 dia útil.";
+const SUCCESS =
+  "Recebemos sua solicitação. Entraremos em contato em até 1 dia útil.";
 
 /**
- * Network double routed by URL, like the real server: IBGE proxy, CSRF
+ * Stubs the network by URL, like the real server: IBGE proxy, CSRF
  * bootstrap and the lead POST. `leadResponse` lets a test hold the POST.
  */
 function stubNetwork(leadResponse?: () => Promise<Response>) {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const fetchMock = vi.fn((url: string, _init?: RequestInit) => {
-    if (url === "/api/localidades/ufs/") return Promise.resolve(new Response("[]", { status: 503 }));
+  const fetchMock = vi.fn((url: string) => {
+    if (url === "/api/localidades/ufs/")
+      return Promise.resolve(new Response("[]", { status: 503 }));
     if (url.startsWith("/api/localidades/ufs/MG/municipios/")) {
-      return Promise.resolve(new Response(JSON.stringify(MG_CITIES), { status: 200 }));
+      return Promise.resolve(
+        new Response(JSON.stringify(MG_CITIES), { status: 200 }),
+      );
     }
     if (url === "/api/leads/") {
       return leadResponse
         ? leadResponse()
-        : Promise.resolve(new Response(JSON.stringify({ ok: true, message: SUCCESS }), { status: 201 }));
+        : Promise.resolve(
+            new Response(JSON.stringify({ ok: true, message: SUCCESS }), {
+              status: 201,
+            }),
+          );
     }
     return Promise.resolve(new Response(null, { status: 204 }));
   });
@@ -31,8 +38,10 @@ function stubNetwork(leadResponse?: () => Promise<Response>) {
   return fetchMock;
 }
 
+/** Lists the calls of the network double that posted a lead. */
 function leadCalls(fetchMock: ReturnType<typeof stubNetwork>) {
-  return fetchMock.mock.calls.filter(([url]) => url === "/api/leads/");
+  const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+  return calls.filter(([url]) => url === "/api/leads/");
 }
 
 const VALID = {
@@ -47,7 +56,10 @@ const VALID = {
 };
 
 beforeEach(() => {
-  Object.defineProperty(document, "cookie", { writable: true, value: "csrftoken=tok" });
+  Object.defineProperty(document, "cookie", {
+    writable: true,
+    value: "csrftoken=tok",
+  });
   sessionStorage.clear();
   resetLocalitiesCache();
 });
@@ -58,6 +70,7 @@ afterEach(() => {
   Object.defineProperty(document, "cookie", { writable: true, value: "" });
 });
 
+/** Renders the lead page inside a memory router. */
 function renderPage() {
   return render(
     <MemoryRouter initialEntries={["/seja-cliente"]}>
@@ -66,24 +79,39 @@ function renderPage() {
   );
 }
 
-async function selectOption(user: ReturnType<typeof userEvent.setup>, label: string | RegExp, value: string) {
+/** Picks an option of a native select by its label. */
+async function selectOption(
+  user: ReturnType<typeof userEvent.setup>,
+  label: string | RegExp,
+  value: string,
+) {
   await user.selectOptions(screen.getByLabelText(label), value);
 }
 
+/** Fills every required field with valid values. */
 async function fillValidForm(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/CNPJ/), VALID.cnpj);
   await user.type(screen.getByLabelText(/Razão social/), VALID.legal_name);
-  await user.type(screen.getByLabelText(/Nome do responsável/), VALID.contact_name);
+  await user.type(
+    screen.getByLabelText(/Nome do responsável/),
+    VALID.contact_name,
+  );
   await user.type(screen.getByLabelText(/E-mail corporativo/), VALID.email);
   await user.type(screen.getByLabelText(/Telefone \/ WhatsApp/), VALID.phone);
-  // UF first: choosing it loads the IBGE cities and resets the city field.
   await selectOption(user, /^UF/, "MG");
   await user.type(screen.getByRole("combobox", { name: /Cidade/ }), VALID.city);
   await selectOption(user, /Segmento de atuação/, "metalworking");
-  await user.click(screen.getByRole("checkbox", { name: /Desenvolvimento de projetos mecânicos/ }));
+  await user.click(
+    screen.getByRole("checkbox", {
+      name: /Desenvolvimento de projetos mecânicos/,
+    }),
+  );
   await user.click(screen.getByRole("radio", { name: "Recorrente" }));
   await selectOption(user, /Prazo desejado/, "days_30");
-  await user.type(screen.getByLabelText(/Descrição da necessidade/), VALID.description);
+  await user.type(
+    screen.getByLabelText(/Descrição da necessidade/),
+    VALID.description,
+  );
   await user.click(screen.getByRole("checkbox", { name: /Li e concordo/ }));
 }
 
@@ -99,7 +127,9 @@ describe("BecomeClient (RF-10)", () => {
     const user = userEvent.setup();
     const fetchMock = stubNetwork();
     renderPage();
-    await user.click(screen.getByRole("button", { name: "Enviar solicitação" }));
+    await user.click(
+      screen.getByRole("button", { name: "Enviar solicitação" }),
+    );
     expect(leadCalls(fetchMock)).toHaveLength(0);
     expect(screen.getByLabelText(/CNPJ/)).toHaveFocus();
   });
@@ -109,9 +139,13 @@ describe("BecomeClient (RF-10)", () => {
     const fetchMock = stubNetwork();
     renderPage();
     await fillValidForm(user);
-    await user.click(screen.getByRole("button", { name: "Enviar solicitação" }));
+    await user.click(
+      screen.getByRole("button", { name: "Enviar solicitação" }),
+    );
 
-    expect(screen.getByRole("status").textContent).toContain("Recebemos sua solicitação");
+    expect(screen.getByRole("status").textContent).toContain(
+      "Recebemos sua solicitação",
+    );
     const payload = JSON.parse(leadCalls(fetchMock)[0]?.[1]?.body as string);
     expect(payload.state).toBe("MG");
     expect(payload.city).toBe("Contagem");
@@ -126,7 +160,10 @@ describe("BecomeClient (RF-10)", () => {
   it("keeps the draft in sessionStorage while filling (RF-10, J1)", async () => {
     const user = userEvent.setup();
     renderPage();
-    await user.type(screen.getByLabelText(/Nome do responsável/), "Ana Ferreira");
+    await user.type(
+      screen.getByLabelText(/Nome do responsável/),
+      "Ana Ferreira",
+    );
     await waitFor(() => {
       const draft = JSON.parse(sessionStorage.getItem("lead-draft") ?? "{}");
       expect(draft.contact_name).toBe("Ana Ferreira");
@@ -143,17 +180,18 @@ describe("BecomeClient (RF-10)", () => {
 
   it("links the WhatsApp CTA to the server-side redirect", () => {
     renderPage();
-    expect(screen.getByRole("link", { name: "Conversar pelo WhatsApp" })).toHaveAttribute(
-      "href",
-      "/api/whatsapp/?origem=seja-cliente",
-    );
+    expect(
+      screen.getByRole("link", { name: "Conversar pelo WhatsApp" }),
+    ).toHaveAttribute("href", "/api/whatsapp/?origem=seja-cliente");
   });
 
   it("shows a direct notice explaining what the data is for", () => {
     stubNetwork();
     renderPage();
     expect(
-      screen.getByText(/servem para facilitar o nosso contato e identificar a sua necessidade/),
+      screen.getByText(
+        /servem para facilitar o nosso contato e identificar a sua necessidade/,
+      ),
     ).toBeInTheDocument();
   });
 
@@ -165,9 +203,13 @@ describe("BecomeClient (RF-10)", () => {
     await selectOption(user, /^UF/, "MG");
     await user.click(city);
     await user.type(city, "sao jo");
-    const listbox = await screen.findByRole("listbox", { name: "Sugestões de cidade" });
+    const listbox = await screen.findByRole("listbox", {
+      name: "Sugestões de cidade",
+    });
     const options = within(listbox).getAllByRole("option");
-    expect(options.map((option) => option.textContent)).toEqual(["São João del Rei"]);
+    expect(options.map((option) => option.textContent)).toEqual([
+      "São João del Rei",
+    ]);
     await user.keyboard("{ArrowDown}{Enter}");
     expect(city).toHaveValue("São João del Rei");
     expect(city).toHaveAttribute("aria-expanded", "false");
@@ -202,14 +244,21 @@ describe("BecomeClient (RF-10)", () => {
     stubNetwork(() => new Promise((resolve) => (release = resolve)));
     renderPage();
     await fillValidForm(user);
-    await user.click(screen.getByRole("button", { name: "Enviar solicitação" }));
-    await waitFor(() => expect(screen.getByRole("button", { name: "Enviando…" })).toBeDisabled());
-    // Visible once (button); the status region keeps it for screen readers only.
+    await user.click(
+      screen.getByRole("button", { name: "Enviar solicitação" }),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Enviando…" })).toBeDisabled(),
+    );
     const visible = screen
       .getAllByText("Enviando…")
-      .filter((node) => !node.classList.contains("sr-only"));
+      .filter((node) => !node.classList.contains("visually-hidden"));
     expect(visible).toHaveLength(1);
-    release(new Response(JSON.stringify({ ok: true, message: SUCCESS }), { status: 201 }));
+    release(
+      new Response(JSON.stringify({ ok: true, message: SUCCESS }), {
+        status: 201,
+      }),
+    );
     expect(await screen.findByText(SUCCESS)).toBeInTheDocument();
   });
 });

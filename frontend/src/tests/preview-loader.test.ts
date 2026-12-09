@@ -2,25 +2,34 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProjectPreviewLoader } from "../features/projects/preview-loader";
 import type { ViewerHandle } from "../features/viewer/types";
 
+/** IntersectionObserver double that records observed cards. */
 class MockIntersectionObserver {
   static instances: MockIntersectionObserver[] = [];
   callback: IntersectionObserverCallback;
   observed: Element[] = [];
+  /** @param callback - Called by `trigger()` with one synthetic entry. */
   constructor(callback: IntersectionObserverCallback) {
     this.callback = callback;
     MockIntersectionObserver.instances.push(this);
   }
+  /** Starts tracking a card. */
   observe(element: Element) {
     this.observed.push(element);
   }
+  /** Stops tracking a card. */
   unobserve(element: Element) {
     this.observed = this.observed.filter((e) => e !== element);
   }
+  /** Stops tracking every card. */
   disconnect() {
     this.observed = [];
   }
+  /** Reports a card entering or leaving the viewport. */
   trigger(element: Element, isIntersecting: boolean) {
-    this.callback([{ target: element, isIntersecting } as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+    this.callback(
+      [{ target: element, isIntersecting } as IntersectionObserverEntry],
+      this as unknown as IntersectionObserver,
+    );
   }
 }
 
@@ -29,6 +38,7 @@ interface DeferredViewer {
   resolve: (viewer: ViewerHandle) => void;
 }
 
+/** Creates a viewer factory whose load the test resolves by hand. */
 function deferredViewer(): DeferredViewer {
   let resolve!: DeferredViewer["resolve"];
   const promise = new Promise<ViewerHandle>((res) => {
@@ -37,12 +47,14 @@ function deferredViewer(): DeferredViewer {
   return { promise, resolve };
 }
 
+/** Creates a card element with a model URL, as rendered by ProjectCard. */
 function makeCard(index: number): HTMLElement {
   const el = document.createElement("div");
   el.dataset.cardModel = `/media/projects/${index}/model.glb`;
   return el;
 }
 
+/** Creates a viewer handle that does nothing. */
 function noopViewer(): ViewerHandle {
   return {
     dispose: vi.fn(),
@@ -175,7 +187,6 @@ describe("ProjectPreviewLoader (RF-03)", () => {
     const observer = MockIntersectionObserver.instances.at(-1)!;
     observer.trigger(card, true);
 
-    // Held: card is queued but the factory is not called.
     expect(card.dataset.viewerStatus).toBe("queued");
     expect(factory).not.toHaveBeenCalled();
 

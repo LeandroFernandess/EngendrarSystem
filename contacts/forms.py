@@ -17,16 +17,17 @@ class ContactForm(forms.Form):
     phone = forms.CharField(required=True, max_length=20)
     email = forms.CharField(required=True, max_length=254)
     message = forms.CharField(required=True, min_length=5, max_length=500)
-    # Honeypot: real users never fill this (hidden field, RF-08).
     website = forms.CharField(required=False)
 
     def clean_company(self) -> str:
+        """Validate the company or person name: two or more characters, no control chars."""
         company = self.cleaned_data["company"].strip()
         if len(company) < 2 or validators.has_control_chars(company):
             raise forms.ValidationError("Informe uma empresa ou nome válido.")
         return company
 
     def clean_phone(self) -> str:
+        """Reduce the phone to its digits: 10 or 11, with a valid area code."""
         digits = validators.only_digits(self.cleaned_data["phone"])
         valid, error = validators.validate_phone_digits(digits)
         if not valid:
@@ -34,12 +35,14 @@ class ContactForm(forms.Form):
         return digits
 
     def clean_email(self) -> str:
+        """Validate a non-disposable e-mail and store it in lowercase."""
         valid, error = validators.validate_contact_email(self.cleaned_data["email"])
         if not valid:
             raise forms.ValidationError(error)
         return self.cleaned_data["email"].strip().lower()
 
     def clean_message(self) -> str:
+        """Trim the message and check it has 5 characters up to the RF-08 maximum."""
         message = self.cleaned_data["message"].strip()
         if not message or len(message) < 5 or len(message) > validators.CONTACT_MESSAGE_MAX:
             raise forms.ValidationError(

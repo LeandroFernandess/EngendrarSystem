@@ -1,16 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createViewerLoop } from "../features/viewer/lifecycle";
 
+/** IntersectionObserver double whose visibility the test controls. */
 class MockIntersectionObserver {
   static instances: MockIntersectionObserver[] = [];
   callback: IntersectionObserverCallback;
+  /** @param callback - Called by `trigger()` with one synthetic entry. */
   constructor(callback: IntersectionObserverCallback) {
     this.callback = callback;
     MockIntersectionObserver.instances.push(this);
   }
+  /** Does nothing: the test triggers entries directly. */
   observe() {}
+  /** Does nothing: the test triggers entries directly. */
   unobserve() {}
+  /** Does nothing: the test triggers entries directly. */
   disconnect() {}
+  /** Reports the observed container as visible or hidden. */
   trigger(isIntersecting: boolean) {
     this.callback(
       [{ isIntersecting } as IntersectionObserverEntry],
@@ -43,6 +49,7 @@ describe("createViewerLoop (RF-03, RF-04)", () => {
     vi.unstubAllGlobals();
   });
 
+  /** Creates renderer, scene, camera and controls doubles for the loop. */
   function makeDependencies() {
     const container = document.createElement("div");
     document.body.appendChild(container);
@@ -53,7 +60,13 @@ describe("createViewerLoop (RF-03, RF-04)", () => {
       forceContextLoss: vi.fn(),
       domElement: document.createElement("canvas"),
     };
-    return { container, controls, renderer, camera: {}, scene: {} } as unknown as LoopDeps & {
+    return {
+      container,
+      controls,
+      renderer,
+      camera: {},
+      scene: {},
+    } as unknown as LoopDeps & {
       renderer: typeof renderer;
       controls: typeof controls;
     };
@@ -63,15 +76,12 @@ describe("createViewerLoop (RF-03, RF-04)", () => {
     const deps = makeDependencies();
     const loop = createViewerLoop(deps);
     loop.start();
-    // start() renders synchronously once.
     expect(deps.renderer.render).toHaveBeenCalledTimes(1);
 
-    // Each frame schedules the next one.
     let frame = rafCallbacks[rafCallbacks.length - 1];
     frame(0);
     expect(deps.renderer.render).toHaveBeenCalledTimes(2);
 
-    // Container left the viewport: frames keep being scheduled but render pauses.
     MockIntersectionObserver.instances[0].trigger(false);
     frame = rafCallbacks[rafCallbacks.length - 1];
     frame(0);
@@ -80,7 +90,6 @@ describe("createViewerLoop (RF-03, RF-04)", () => {
     expect(deps.renderer.render).toHaveBeenCalledTimes(2);
     expect(deps.controls.update).toHaveBeenCalledTimes(2);
 
-    // Back into the viewport: rendering resumes.
     MockIntersectionObserver.instances[0].trigger(true);
     frame = rafCallbacks[rafCallbacks.length - 1];
     frame(0);
@@ -91,7 +100,7 @@ describe("createViewerLoop (RF-03, RF-04)", () => {
     const deps = makeDependencies();
     const loop = createViewerLoop(deps);
     loop.start();
-    expect(deps.renderer.render).toHaveBeenCalledTimes(1); // synchronous start
+    expect(deps.renderer.render).toHaveBeenCalledTimes(1);
     loop.pause();
     let frame = rafCallbacks[rafCallbacks.length - 1];
     frame(0);
@@ -117,7 +126,6 @@ describe("createViewerLoop (RF-03, RF-04)", () => {
     expect(deps.renderer.domElement.parentElement).toBeNull();
     expect(loop.isDisposed()).toBe(true);
 
-    // Double dispose is a no-op.
     loop.dispose();
     expect(cancelledIds).toHaveLength(1);
     container.remove();

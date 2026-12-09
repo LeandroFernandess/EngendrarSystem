@@ -1,0 +1,5 @@
+# Django templates use {% %} / {{ }} tags that must stay on one line;
+# HTML formatters break them (2026-12-08: a reformat broke the lead e-mail).
+templates/
+# Vendored, minified Draco decoder (three.js), served byte for byte.
+frontend/public/draco/

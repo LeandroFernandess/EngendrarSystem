@@ -38,10 +38,12 @@ export interface LeadValues {
 const CONTACT_NAME_LETTER_RE = /[A-Za-zÀ-ÖØ-öø-ÿ]/;
 const CITY_RE = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' -]*$/;
 
-
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARS_RE = /[\x00-\x1f\x7f]/;
 
+/**
+ * Checks whether the value has a control character (U+0000-U+001F or U+007F).
+ */
 function hasControlChars(value: string): boolean {
   return CONTROL_CHARS_RE.test(value);
 }
@@ -57,11 +59,18 @@ export function validateLead(values: LeadValues): LeadErrors {
   }
 
   const legalName = values.legal_name.trim();
-  if (legalName.length < 2 || legalName.length > LEGAL_NAME_MAX || hasControlChars(legalName)) {
+  if (
+    legalName.length < 2 ||
+    legalName.length > LEGAL_NAME_MAX ||
+    hasControlChars(legalName)
+  ) {
     errors.legal_name = "Informe a razão social da empresa.";
   }
 
-  if (values.trade_name.trim().length > TRADE_NAME_MAX || hasControlChars(values.trade_name)) {
+  if (
+    values.trade_name.trim().length > TRADE_NAME_MAX ||
+    hasControlChars(values.trade_name)
+  ) {
     errors.trade_name = "Nome fantasia inválido.";
   }
 
@@ -75,7 +84,10 @@ export function validateLead(values: LeadValues): LeadErrors {
     errors.contact_name = "Informe o nome do responsável.";
   }
 
-  if (values.job_title.length > JOB_TITLE_MAX || hasControlChars(values.job_title)) {
+  if (
+    values.job_title.length > JOB_TITLE_MAX ||
+    hasControlChars(values.job_title)
+  ) {
     errors.job_title = "Cargo inválido.";
   }
 
@@ -95,8 +107,6 @@ export function validateLead(values: LeadValues): LeadErrors {
     errors.phone = "Telefone celular inválido (o 3º dígito deve ser 9).";
   }
 
-  // UF before city: the form shows UF first (the city list depends on it),
-  // so the first invalid field focused on submit matches the visual order.
   if (!values.state) {
     errors.state = "Selecione a UF.";
   }
@@ -113,7 +123,9 @@ export function validateLead(values: LeadValues): LeadErrors {
   const segmentOther = values.segment_other.trim();
   if (
     values.segment === "other" &&
-    (segmentOther.length < 2 || segmentOther.length > SEGMENT_OTHER_MAX || hasControlChars(segmentOther))
+    (segmentOther.length < 2 ||
+      segmentOther.length > SEGMENT_OTHER_MAX ||
+      hasControlChars(segmentOther))
   ) {
     errors.segment_other = "Descreva o segmento da empresa.";
   }
@@ -140,12 +152,14 @@ export function validateLead(values: LeadValues): LeadErrors {
   }
 
   if (!values.privacy_consent) {
-    errors.privacy_consent = "É necessário concordar com a Política de Privacidade.";
+    errors.privacy_consent =
+      "É necessário concordar com a Política de Privacidade.";
   }
 
   return errors;
 }
 
+/** Requires a description of two or more characters for the "Outro" segment. */
 export function validateSegmentOtherRequired(values: LeadValues): boolean {
   return values.segment !== "other" || values.segment_other.trim().length >= 2;
 }

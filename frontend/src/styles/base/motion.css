@@ -1,0 +1,98 @@
+/* =============================================================================
+   Motion: shared animations. Durations and curves come from the --ease-*
+   tokens; the reduced-motion rule in base.css switches all of them off.
+   ========================================================================== */
+
+@layer components {
+  /* --- Hero entrance (RF-02) ------------------------------------------------
+     The single orchestrated animation moment: the hero content rises in, one
+     child after the other. The hero image is never animated (LCP candidate). */
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .hero-enter > * {
+    animation: hero-in 0.5s var(--ease-out) both;
+  }
+
+  .hero-enter > *:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  .hero-enter > *:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+
+  .hero-enter > *:nth-child(4) {
+    animation-delay: 0.24s;
+  }
+
+  .hero-enter > *:nth-child(5) {
+    animation-delay: 0.32s;
+  }
+
+  /* --- Scroll-driven text (2026-12-08) --------------------------------------
+     Text rises into view when entering the screen and fades as it passes under
+     the header. Scroll-driven animations run on the compositor, with no scroll
+     listener. Without support (e.g. Firefox) or with reduced motion, the text
+     stays static and visible. The exit uses fill "forwards" (not "both") so it
+     does not cancel the entrance before it starts. */
+  @keyframes text-in {
+    from {
+      opacity: 0;
+      transform: translateY(2.25rem);
+    }
+  }
+
+  @keyframes text-out {
+    to {
+      opacity: 0;
+      transform: translateY(-1rem);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .scroll-text {
+        animation:
+          text-in linear both,
+          text-out linear forwards;
+        /* Top inset = fixed header: the fade out happens at its line. */
+        animation-timeline:
+          view(block var(--spacing-header) 0px),
+          view(block var(--spacing-header) 0px);
+        animation-range:
+          entry 5% entry 85%,
+          exit 15% exit 100%;
+      }
+    }
+  }
+
+  /* --- Tab panels ------------------------------------------------------------
+     Media panel when switching tabs (Imagens <-> Modelo 3D). */
+  .tab-panel-enter {
+    animation: tab-in 0.2s var(--ease-out);
+  }
+
+  @keyframes tab-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* --- Status messages -------------------------------------------------------
+     Shared by form statuses and field errors: a short drop-in. */
+  @keyframes status-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}

@@ -7,14 +7,14 @@ import BrandMark from "../components/BrandMark";
  */
 export default function NotFound() {
   return (
-    <section className="shell grid min-h-[60vh] place-items-center py-20 text-center">
-      <div className="flex flex-col items-center">
-        <BrandMark size={88} className="text-border" />
-        <h1 className="mt-8 font-display text-4xl font-bold">Página não encontrada</h1>
-        <p className="mt-3 max-w-md text-lg text-fg-soft">
+    <section className="shell not-found">
+      <div className="not-found__body">
+        <BrandMark size={88} className="not-found__mark" />
+        <h1 className="not-found__title">Página não encontrada</h1>
+        <p className="not-found__text">
           O endereço acessado não existe ou foi movido.
         </p>
-        <Link to="/" className="btn-primary mt-8">
+        <Link to="/" className="btn-primary not-found__cta">
           Voltar para a página inicial
         </Link>
       </div>

@@ -1,0 +1,90 @@
+/* =============================================================================
+   WhatsApp (RF-01, RF-09): floating button and inline button, in the app's
+   official green. The number never appears in the HTML (server redirect).
+   ========================================================================== */
+
+@layer components {
+  /* --- Floating button dock -------------------------------------------------------
+     Zero-height sticky dock at the end of the content: the button follows the
+     screen and stops above the footer, with no scroll listener. */
+  .whatsapp-dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 90;
+    height: 0;
+    pointer-events: none;
+  }
+
+  /* --- Floating button ------------------------------------------------------------- */
+  .whatsapp-float {
+    position: absolute;
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    display: flex;
+    width: 56px;
+    height: 56px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--color-whatsapp);
+    color: var(--color-surface);
+    box-shadow: var(--shadow-md);
+    pointer-events: auto;
+    transition:
+      transform 0.16s var(--ease-out),
+      background-color 0.2s var(--ease-standard);
+  }
+
+  .whatsapp-float:active {
+    transform: scale(0.94);
+  }
+
+  .whatsapp-float:focus-visible {
+    outline: 2px solid var(--color-fg);
+    outline-offset: 3px;
+  }
+
+  @media (min-width: 640px) {
+    .whatsapp-float {
+      right: 1.5rem;
+      bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .whatsapp-float:hover {
+      background: var(--color-whatsapp-strong);
+      transform: translateY(-2px);
+    }
+
+    .whatsapp-float:active {
+      transform: translateY(-2px) scale(0.94);
+    }
+  }
+
+  /* --- Inline button ----------------------------------------------------------------
+     Green with dark text (contrast ~10:1). */
+  .btn-whatsapp {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    padding: 0 1.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-whatsapp);
+    color: var(--color-fg);
+    font-weight: 700;
+    transition:
+      background-color 0.2s var(--ease-standard),
+      transform 0.16s var(--ease-out);
+  }
+
+  .btn-whatsapp:hover {
+    background: var(--color-whatsapp-strong);
+  }
+
+  .btn-whatsapp:active {
+    transform: scale(0.97);
+  }
+}

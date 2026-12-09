@@ -9,7 +9,9 @@ from django.contrib import admin
 from .models import Project, ProjectImage
 
 
-class ProjectImageInline(admin.TabularInline):
+class ProjectImageInline(admin.TabularInline[ProjectImage, Project]):
+    """Gallery images edited inside the project, in display order."""
+
     model = ProjectImage
     extra = 0
     fields = ("image", "alt_text", "display_order")
@@ -17,7 +19,9 @@ class ProjectImageInline(admin.TabularInline):
 
 
 @admin.register(Project)
-class ProjectAdmin(admin.ModelAdmin):
+class ProjectAdmin(admin.ModelAdmin[Project]):
+    """Projects for the Conteúdo group: publication, order and gallery."""
+
     list_display = ("title", "is_published", "display_order", "updated_at")
     list_editable = ("display_order",)
     list_filter = ("is_published",)

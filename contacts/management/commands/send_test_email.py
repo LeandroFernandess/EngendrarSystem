@@ -9,6 +9,8 @@ successful delivery validates SMTP, sender and templates. Never sends from
 automated tests (they use ``locmem``).
 """
 
+from typing import Any
+
 from django.conf import settings
 from django.core.mail import get_connection
 from django.core.management.base import BaseCommand, CommandError
@@ -19,12 +21,19 @@ from contacts.models import ContactMessage
 
 
 class Command(BaseCommand):
+    """Sends one notification through the real backend and templates."""
+
     help = (
         "Envia um e-mail de teste para NOTIFICATION_RECIPIENTS usando o backend "
         "e os templates reais de notificação (RF-11)."
     )
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
+        """Build a probe contact e-mail and send it to the team recipients.
+
+        Raises:
+            CommandError: The backend refused or could not deliver the e-mail.
+        """
         probe = ContactMessage(
             pk=0,
             company="Teste de entrega — EngendrarSystem",
@@ -43,7 +52,7 @@ class Command(BaseCommand):
             email.connection = connection
             email.send(fail_silently=False)
             connection.close()
-        except Exception as error:  # noqa: BLE001 — the operator needs the reason
+        except Exception as error:
             raise CommandError(f"Falha ao enviar: {error}") from error
         self.stdout.write(
             self.style.SUCCESS(

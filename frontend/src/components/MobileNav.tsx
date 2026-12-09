@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import type { CSSProperties, KeyboardEvent } from "react";
+import type { KeyboardEvent } from "react";
 import { Link, NavLink } from "react-router";
 import { NAV_ITEMS } from "../app/navItems";
 
-const ACTIVE_CLASSES = "bg-surface font-semibold text-fg border-l-2 border-fg";
-const INACTIVE_CLASSES = "text-fg-soft border-l-2 border-transparent hover:bg-surface hover:text-fg";
-
+/**
+ * Lists the links and buttons of the open panel, in tab order, for the focus
+ * trap.
+ */
 function focusableElements(panel: HTMLElement): HTMLElement[] {
   return Array.from(
-    panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+    panel.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ),
   );
 }
 
@@ -23,7 +26,6 @@ export default function MobileNav() {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Focus the first link when the menu opens.
   useEffect(() => {
     if (open && panelRef.current) {
       focusableElements(panelRef.current)[0]?.focus();
@@ -53,16 +55,23 @@ export default function MobileNav() {
   };
 
   return (
-    <div className="lg:hidden">
+    <div className="mobile-nav">
       <button
         ref={buttonRef}
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-controls="menu-mobile"
-        className="press inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-[var(--radius-sm)] text-sm font-semibold"
+        className="press mobile-nav__toggle"
       >
-        <svg className="burger" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+        <svg
+          className="burger"
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          aria-hidden="true"
+          focusable="false"
+        >
           <g stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <line className="burger-top" x1="4" y1="6" x2="20" y2="6" />
             <line className="burger-mid" x1="4" y1="12" x2="20" y2="12" />
@@ -77,21 +86,17 @@ export default function MobileNav() {
           id="menu-mobile"
           ref={panelRef}
           onKeyDown={handleKeyDown}
-          className="mobile-panel fixed inset-x-0 top-[var(--spacing-header)] bottom-0 z-30 overflow-y-auto border-t border-border bg-bg px-4 py-6"
+          className="mobile-nav__panel"
         >
           <nav aria-label="Navegação principal">
-            <ul className="flex flex-col gap-2">
-              {NAV_ITEMS.map((item, index) => (
-                <li key={item.to} style={{ "--i": index } as CSSProperties}>
+            <ul className="mobile-nav__list">
+              {NAV_ITEMS.map((item) => (
+                <li key={item.to}>
                   <NavLink
                     to={item.to}
                     end={item.to === "/"}
                     onClick={() => setOpen(false)}
-                    className={({ isActive }) =>
-                      `block min-h-12 rounded-r-[var(--radius-sm)] px-4 py-3 text-lg transition-colors ${
-                        isActive ? ACTIVE_CLASSES : INACTIVE_CLASSES
-                      }`
-                    }
+                    className="mobile-nav__link"
                   >
                     {item.label}
                   </NavLink>
@@ -102,7 +107,7 @@ export default function MobileNav() {
           <Link
             to="/seja-cliente"
             onClick={() => setOpen(false)}
-            className="btn-primary mt-6 w-full text-base"
+            className="btn-primary mobile-nav__cta"
           >
             Solicitar orçamento
           </Link>

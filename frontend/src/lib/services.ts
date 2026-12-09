@@ -10,14 +10,44 @@ export interface ServiceItem {
 }
 
 export const SERVICES_FALLBACK: ServiceItem[] = [
-  { code: "mechanical_design", name: "Desenvolvimento de projetos mecânicos, máquinas e dispositivos", description: "" },
-  { code: "modeling_detailing", name: "Modelagem 3D e detalhamento técnico para fabricação", description: "" },
-  { code: "components_assemblies", name: "Desenvolvimento de componentes e conjuntos mecânicos", description: "" },
-  { code: "steel_structures", name: "Projetos e documentação de estruturas metálicas", description: "" },
-  { code: "bom_documentation", name: "Elaboração de listas de materiais e documentação técnica", description: "" },
-  { code: "technical_support", name: "Apoio técnico às equipes de engenharia e manutenção industrial", description: "" },
+  {
+    code: "mechanical_design",
+    name: "Desenvolvimento de projetos mecânicos, máquinas e dispositivos",
+    description: "",
+  },
+  {
+    code: "modeling_detailing",
+    name: "Modelagem 3D e detalhamento técnico para fabricação",
+    description: "",
+  },
+  {
+    code: "components_assemblies",
+    name: "Desenvolvimento de componentes e conjuntos mecânicos",
+    description: "",
+  },
+  {
+    code: "steel_structures",
+    name: "Projetos e documentação de estruturas metálicas",
+    description: "",
+  },
+  {
+    code: "bom_documentation",
+    name: "Elaboração de listas de materiais e documentação técnica",
+    description: "",
+  },
+  {
+    code: "technical_support",
+    name: "Apoio técnico às equipes de engenharia e manutenção industrial",
+    description: "",
+  },
 ];
 
+/**
+ * Loads the official services from the API, or the embedded fallback on any
+ * failure (the home page never shows an error).
+ *
+ * @param fetchFn - Injected in tests.
+ */
 export async function loadServices(
   fetchFn: (input: string) => Promise<Response> = fetch,
 ): Promise<ServiceItem[]> {
@@ -35,7 +65,8 @@ export async function loadServices(
       .map((item) => ({
         code: item.code,
         name: item.name,
-        description: typeof item.description === "string" ? item.description : "",
+        description:
+          typeof item.description === "string" ? item.description : "",
       }));
     return items.length > 0 ? items : SERVICES_FALLBACK;
   } catch {

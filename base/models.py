@@ -14,5 +14,7 @@ class TimeStampedModel(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        """Abstract: no table of its own; newest records first."""
+
         abstract = True
         ordering = ("-created_at",)

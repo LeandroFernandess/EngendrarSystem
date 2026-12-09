@@ -49,8 +49,12 @@ describe("validateContact (RF-08) — mirrors contacts/forms.py", () => {
   });
 
   it("requires 10 or 11 digits", () => {
-    expect(validateContact({ ...VALID, phone: "(31) 9123-123" }).phone).toBeDefined();
-    expect(validateContact({ ...VALID, phone: "" }).phone).toBe("Telefone é obrigatório.");
+    expect(
+      validateContact({ ...VALID, phone: "(31) 9123-123" }).phone,
+    ).toBeDefined();
+    expect(validateContact({ ...VALID, phone: "" }).phone).toBe(
+      "Telefone é obrigatório.",
+    );
   });
 
   it("rejects disposable domains and {local}.com", () => {
@@ -59,7 +63,10 @@ describe("validateContact (RF-08) — mirrors contacts/forms.py", () => {
     ).toBeDefined();
     expect(validateContact({ ...VALID, email: "a@b" }).email).toBeDefined();
     expect(
-      validateContact({ ...VALID, email: "engendrarsolucoesmecanicas@gmail.com" }).email,
+      validateContact({
+        ...VALID,
+        email: "engendrarsolucoesmecanicas@gmail.com",
+      }).email,
     ).toBeUndefined();
   });
 
@@ -69,7 +76,8 @@ describe("validateContact (RF-08) — mirrors contacts/forms.py", () => {
       validateContact({ ...VALID, message: "x".repeat(MESSAGE_MAX) }).message,
     ).toBeUndefined();
     expect(
-      validateContact({ ...VALID, message: "x".repeat(MESSAGE_MAX + 1) }).message,
+      validateContact({ ...VALID, message: "x".repeat(MESSAGE_MAX + 1) })
+        .message,
     ).toBeDefined();
   });
 });

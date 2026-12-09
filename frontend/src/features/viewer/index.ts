@@ -17,6 +17,15 @@ import { createScene } from "./scene";
 import { createViewerLoop } from "./lifecycle";
 import type { ViewerHandle, ViewerOptions } from "./types";
 
+/**
+ * Mounts a Three.js viewer for a GLB model inside `container`. Three.js and
+ * the loaders are imported on demand; on any failure the container shows the
+ * fallback message and a no-op handle is returned.
+ *
+ * @param modelUrl - URL of the .glb file (Draco-compressed or not).
+ * @param options - Interactivity, fit scale and auto-rotation.
+ * @returns Handle to pause, resume and dispose the viewer.
+ */
 export async function initViewer3D(
   container: HTMLElement,
   modelUrl: string,
@@ -28,21 +37,26 @@ export async function initViewer3D(
   let GLTFLoader: new () => import("three/addons/loaders/GLTFLoader.js").GLTFLoader;
   let DRACOLoader: new () => import("three/addons/loaders/DRACOLoader.js").DRACOLoader;
   try {
-    GLTFLoader = (await import("three/addons/loaders/GLTFLoader.js")).GLTFLoader;
-    DRACOLoader = (await import("three/addons/loaders/DRACOLoader.js")).DRACOLoader;
+    GLTFLoader = (await import("three/addons/loaders/GLTFLoader.js"))
+      .GLTFLoader;
+    DRACOLoader = (await import("three/addons/loaders/DRACOLoader.js"))
+      .DRACOLoader;
   } catch (err) {
     console.error("[viewer] Failed to import Three.js:", err);
     showFallback(container);
     return createNoopViewer();
   }
 
-  const { scene, camera, renderer, controls, controlsBundle, resizeObserver } = createScene(
-    container,
-    interactive,
-    options,
-  );
+  const { scene, camera, renderer, controls, controlsBundle, resizeObserver } =
+    createScene(container, interactive, options);
 
-  const loop = createViewerLoop({ container, controls, renderer, scene, camera });
+  const loop = createViewerLoop({
+    container,
+    controls,
+    renderer,
+    scene,
+    camera,
+  });
   loop.start();
 
   const viewer: ViewerHandle = {
@@ -53,8 +67,6 @@ export async function initViewer3D(
 
   const loader = new GLTFLoader();
   const dracoLoader = new DRACOLoader();
-  // Self-hosted decoder, collected into STATIC_ROOT by collectstatic
-  // (WhiteNoise serves the immutable hashed variant) — no third-party CDN.
   dracoLoader.setDecoderPath("/static/draco/");
   loader.setDRACOLoader(dracoLoader);
 
@@ -76,6 +88,7 @@ export async function initViewer3D(
     return createNoopViewer();
   }
 
+  /** Stops the render loop and releases every GPU and DOM resource (RF-04). */
   function dispose() {
     if (loop.isDisposed()) return;
     loop.dispose();

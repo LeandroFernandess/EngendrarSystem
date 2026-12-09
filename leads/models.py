@@ -6,6 +6,8 @@ from base.models import TimeStampedModel
 
 
 class Status(models.TextChoices):
+    """Lead pipeline status, managed by the Comercial team (RF-12)."""
+
     NEW = "new", "Novo"
     CONTACTING = "contacting", "Em contato"
     PROPOSAL_SENT = "proposal_sent", "Proposta enviada"
@@ -46,6 +48,8 @@ class UF(models.TextChoices):
 
 
 class Segment(models.TextChoices):
+    """Industry segment of the client company (RF-10)."""
+
     BOILERMAKING = "boilermaking", "Caldeiraria"
     METALWORKING = "metalworking", "Metalúrgica"
     MACHINING = "machining", "Usinagem"
@@ -56,11 +60,15 @@ class Segment(models.TextChoices):
 
 
 class DemandType(models.TextChoices):
+    """One-off project or recurring support."""
+
     ONE_OFF = "one_off", "Pontual"
     RECURRING = "recurring", "Recorrente"
 
 
 class DesiredDeadline(models.TextChoices):
+    """Deadline the client expects for the first delivery."""
+
     URGENT = "urgent", "Até 15 dias"
     DAYS_30 = "days_30", "Até 30 dias"
     DAYS_60 = "days_60", "Até 60 dias"
@@ -69,6 +77,8 @@ class DesiredDeadline(models.TextChoices):
 
 
 class ReferralSource(models.TextChoices):
+    """How the client heard about Engendrar (optional field)."""
+
     GOOGLE = "google", "Google"
     LINKEDIN = "linkedin", "LinkedIn"
     INSTAGRAM = "instagram", "Instagram"
@@ -87,12 +97,15 @@ class Service(TimeStampedModel):
     is_active = models.BooleanField("ativo", default=True)
     display_order = models.PositiveIntegerField("ordem de exibição", default=0)
 
-    class Meta:
+    class Meta(TimeStampedModel.Meta):
+        """Listed in display order; Portuguese names in the Admin."""
+
         ordering = ("display_order", "name")
         verbose_name = "serviço"
         verbose_name_plural = "serviços"
 
     def __str__(self) -> str:
+        """Return the service name."""
         return self.name
 
 
@@ -156,7 +169,9 @@ class Lead(TimeStampedModel):
     )
     anonymized_at = models.DateTimeField("Anonimizado em", null=True, blank=True)
 
-    class Meta:
+    class Meta(TimeStampedModel.Meta):
+        """Newest first, the "Outro" segment rule and the triage indexes."""
+
         ordering = ("-created_at",)
         verbose_name = "lead"
         verbose_name_plural = "leads"
@@ -174,4 +189,5 @@ class Lead(TimeStampedModel):
         ]
 
     def __str__(self) -> str:
+        """Return the legal name and CNPJ, as listed in the Admin."""
         return f"{self.legal_name} ({self.cnpj})"

@@ -10,7 +10,14 @@ post-migrate signal — AFTER data migrations — so this migration creates
 them explicitly before assigning (otherwise ``permissions.set`` runs empty).
 """
 
+from typing import TYPE_CHECKING, cast
+
+from django.apps.registry import Apps
 from django.db import migrations
+from django.db.backends.base.schema import BaseDatabaseSchemaEditor
+
+if TYPE_CHECKING:  # real models only for the type checker; migrations use historical ones
+    from django.contrib.auth.models import Group, Permission
 
 CONTENT_PERMISSIONS = (
     "add_project",
@@ -41,9 +48,10 @@ def _ensure_app_permissions(app_label: str) -> None:
     create_permissions(app_config, verbosity=0, interactive=False)
 
 
-def create_groups(apps, schema_editor):
-    Group = apps.get_model("auth", "Group")
-    Permission = apps.get_model("auth", "Permission")
+def create_groups(apps: Apps, schema_editor: BaseDatabaseSchemaEditor) -> None:
+    """Create the Conteúdo and Comercial groups with their initial permissions."""
+    Group = cast("type[Group]", apps.get_model("auth", "Group"))
+    Permission = cast("type[Permission]", apps.get_model("auth", "Permission"))
 
     _ensure_app_permissions("projects")
     _ensure_app_permissions("leads")
@@ -59,12 +67,14 @@ def create_groups(apps, schema_editor):
     comercial.permissions.clear()
 
 
-def remove_groups(apps, schema_editor):
-    Group = apps.get_model("auth", "Group")
+def remove_groups(apps: Apps, schema_editor: BaseDatabaseSchemaEditor) -> None:
+    """Delete both groups."""
+    Group = cast("type[Group]", apps.get_model("auth", "Group"))
     Group.objects.filter(name__in=["Conteúdo", "Comercial"]).delete()
 
 
 class Migration(migrations.Migration):
+    """Permission groups of the Admin (RF-12, RNF-06)."""
 
     dependencies = [
         ("projects", "0001_initial"),

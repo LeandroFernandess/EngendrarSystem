@@ -1,5 +1,7 @@
 """LGPD data handling for leads and contacts (RF-12, RNF-08)."""
 
+from datetime import datetime, timedelta
+
 from django.utils import timezone
 
 from contacts.models import ContactMessage
@@ -52,15 +54,23 @@ def anonymize_contact(message: ContactMessage) -> ContactMessage:
     return message
 
 
-def anonymize_expired_records(days: int, contact_days: int, *, now=None) -> dict[str, int]:
+def anonymize_expired_records(
+    days: int, contact_days: int, *, now: datetime | None = None
+) -> dict[str, int]:
     """Anonymize leads/contacts older than the retention windows (RNF-08).
 
     Called by the ``anonymize_expired_records`` management command with
     ``LEAD_RETENTION_DAYS`` (default 730) and ``CONTACT_RETENTION_DAYS``
     (default 365).
-    """
-    from datetime import timedelta
 
+    Args:
+        days: Retention window of leads, in days.
+        contact_days: Retention window of contact messages, in days.
+        now: Reference time; the current time when omitted.
+
+    Returns:
+        How many records were anonymized, as ``{"leads": n, "contacts": n}``.
+    """
     now = now or timezone.now()
     lead_cutoff = now - timedelta(days=days)
     contact_cutoff = now - timedelta(days=contact_days)

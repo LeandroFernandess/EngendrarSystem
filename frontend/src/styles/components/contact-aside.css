@@ -1,0 +1,26 @@
+/* =============================================================================
+   Contact aside: dark panel with the inline WhatsApp button next to the lead
+   form. On mobile it comes first; on desktop it sticks below the header.
+   ========================================================================== */
+
+@layer components {
+  .contact-aside {
+    @apply order-first lg:order-none lg:sticky lg:top-[calc(var(--spacing-header)+2rem)] lg:self-start;
+  }
+
+  .contact-aside__panel {
+    @apply rounded-[var(--radius-md)] bg-ink-900 p-6 text-hero-text lg:p-7;
+  }
+
+  .contact-aside__title {
+    @apply font-display text-2xl font-bold leading-tight;
+  }
+
+  .contact-aside__text {
+    @apply mt-3 text-hero-text-muted;
+  }
+
+  .contact-aside__cta {
+    @apply mt-6 w-full;
+  }
+}

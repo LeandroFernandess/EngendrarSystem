@@ -1,0 +1,104 @@
+/* =============================================================================
+   Mobile navigation (RF-01, RNF-04): "Menu" button below 1024 px and the
+   full-height panel it opens. The panel slides down 8 px and the items
+   arrive in sequence, 30 ms apart.
+   ========================================================================== */
+
+@layer components {
+  /* --- Toggle ------------------------------------------------------------------------ */
+  .mobile-nav {
+    @apply lg:hidden;
+  }
+
+  .mobile-nav__toggle {
+    @apply inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-[var(--radius-sm)] text-sm font-semibold;
+  }
+
+  /* Hamburger icon -> X while the menu is open. */
+  .burger line {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      transform 0.2s var(--ease-out),
+      opacity 0.15s var(--ease-out);
+  }
+
+  [aria-expanded="true"] .burger .burger-top {
+    transform: translateY(6px) rotate(45deg);
+  }
+
+  [aria-expanded="true"] .burger .burger-mid {
+    opacity: 0;
+    transform: scaleX(0.4);
+  }
+
+  [aria-expanded="true"] .burger .burger-bot {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+
+  /* --- Panel ------------------------------------------------------------------------- */
+  .mobile-nav__panel {
+    @apply fixed inset-x-0 top-[var(--spacing-header)] bottom-0 z-30 overflow-y-auto border-t border-border bg-bg px-4 py-6;
+    transition:
+      opacity 0.2s var(--ease-out),
+      transform 0.2s var(--ease-out);
+  }
+
+  @starting-style {
+    .mobile-nav__panel {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  /* --- Items ------------------------------------------------------------------------- */
+  .mobile-nav__list {
+    @apply flex flex-col gap-2;
+  }
+
+  .mobile-nav__list > li {
+    transition:
+      opacity 0.22s var(--ease-out),
+      transform 0.22s var(--ease-out);
+  }
+
+  /* Staggered arrival: 30 ms per item, in navigation order. */
+  .mobile-nav__list > li:nth-child(2) {
+    transition-delay: 30ms;
+  }
+  .mobile-nav__list > li:nth-child(3) {
+    transition-delay: 60ms;
+  }
+  .mobile-nav__list > li:nth-child(4) {
+    transition-delay: 90ms;
+  }
+  .mobile-nav__list > li:nth-child(5) {
+    transition-delay: 120ms;
+  }
+  .mobile-nav__list > li:nth-child(6) {
+    transition-delay: 150ms;
+  }
+
+  @starting-style {
+    .mobile-nav__list > li {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  .mobile-nav__link {
+    @apply block min-h-12 rounded-r-[var(--radius-sm)] border-l-2 px-4 py-3 text-lg transition-colors;
+  }
+
+  .mobile-nav__link[aria-current="page"] {
+    @apply border-fg bg-surface font-semibold text-fg;
+  }
+
+  .mobile-nav__link:not([aria-current="page"]) {
+    @apply border-transparent text-fg-soft hover:bg-surface hover:text-fg;
+  }
+
+  .mobile-nav__cta {
+    @apply mt-6 w-full text-base;
+  }
+}

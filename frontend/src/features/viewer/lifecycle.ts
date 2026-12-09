@@ -15,6 +15,10 @@ export interface ViewerLoop {
   dispose(): void;
 }
 
+/**
+ * Creates the render loop: it only draws while the container is visible, with a
+ * full teardown of renderer, context and canvas on dispose (RF-03, RF-04).
+ */
 export function createViewerLoop({
   container,
   controls,
@@ -40,6 +44,9 @@ export function createViewerLoop({
   );
   visibilityObserver.observe(container);
 
+  /**
+   * Runs one animation frame: schedules the next one and renders when visible.
+   */
   function animate() {
     rafId = requestAnimationFrame(animate);
     if (disposed || !isVisible) return;

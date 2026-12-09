@@ -9,24 +9,13 @@ import BrandMark from "./BrandMark";
  */
 export default function BrandLockup({ size = "md" }: { size?: "md" | "lg" }) {
   const large = size === "lg";
-  // Below 400 px the lockup shrinks so header + "Menu" fit 320 px (RNF-01).
   return (
-    <span className="flex items-center gap-2 min-[400px]:gap-3">
-      <BrandMark size={large ? 52 : 40} className="h-8 w-auto min-[400px]:h-auto" />
-      <span
-        className={`w-0.5 bg-current opacity-80 ${large ? "h-8 min-[400px]:h-11" : "h-8 min-[400px]:h-9"}`}
-        aria-hidden="true"
-      />
-      <span className="flex flex-col leading-none">
-        {/* Trailing space: the accessible name concatenates "Engendrar Soluções…". */}
-        <span
-          className={`font-display text-[1.05rem] font-bold uppercase tracking-[0.02em] ${large ? "min-[400px]:text-[1.75rem]" : "min-[400px]:text-[1.3rem]"}`}
-        >
-          Engendrar&nbsp;
-        </span>
-        <span className="mt-1 text-[0.5625rem] font-medium uppercase tracking-[0.16em] opacity-80 min-[400px]:text-[0.625rem] min-[400px]:tracking-[0.22em]">
-          Soluções Mecânicas
-        </span>
+    <span className={large ? "brand-lockup brand-lockup--lg" : "brand-lockup"}>
+      <BrandMark size={large ? 52 : 40} className="brand-lockup__mark" />
+      <span className="brand-lockup__rule" aria-hidden="true" />
+      <span className="brand-lockup__text">
+        <span className="brand-lockup__name">Engendrar&nbsp;</span>
+        <span className="brand-lockup__tagline">Soluções Mecânicas</span>
       </span>
     </span>
   );

@@ -2,24 +2,27 @@
 
 from django.conf import settings
 from django.db import connection
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 
-from projects.models import image_dimensions
+from projects.models import Project, image_dimensions
 
 from .seo import json_ld, seo_for_route
 
 SHELL_TEMPLATE = "pages/spa.html"
 
 
-def _first_published_cover():
-    """Cover of the first published project, for the LCP preload on
-    /projetos (RNF-03, D-13): the shell already knows the image, so the
-    browser discovers it before the React data fetch."""
-    try:
-        from projects.models import Project
+def _first_published_cover() -> dict[str, str | int | None] | None:
+    """Find the first published cover, for the LCP preload on /projetos.
 
+    The shell already knows the image, so the browser discovers it before the
+    React data fetch (RNF-03, D-13).
+
+    Returns:
+        ``{"url", "width", "height"}``, or None without a published cover.
+    """
+    try:
         first = Project.objects.filter(is_published=True).order_by("display_order", "title").first()
         if first and first.cover_image:
             width, height = image_dimensions(first.cover_image)
@@ -29,7 +32,7 @@ def _first_published_cover():
     return None
 
 
-def spa_shell(request, route: str, slug: str | None = None):
+def spa_shell(request: HttpRequest, route: str, slug: str | None = None) -> HttpResponse:
     """Render the SPA shell for a known public route (D-02, D-13)."""
     return render(
         request,
@@ -42,8 +45,8 @@ def spa_shell(request, route: str, slug: str | None = None):
     )
 
 
-def spa_not_found(request, exception=None):
-    """404 handler: SPA shell with HTTP 404 and noindex (RF-01, RNF-09)."""
+def spa_not_found(request: HttpRequest, exception: Exception | None = None) -> HttpResponse:
+    """Handle 404: render the SPA shell with HTTP 404 and noindex (RF-01, RNF-09)."""
     response = render(
         request,
         SHELL_TEMPLATE,
@@ -53,18 +56,24 @@ def spa_not_found(request, exception=None):
     return response
 
 
-def spa_project_detail(request, slug: str):
-    """SPA shell for /projetos/{slug}: 404 when the slug does not exist or
-    the project is unpublished (RF-04, section 7.5)."""
-    from projects.models import Project
+def spa_project_detail(request: HttpRequest, slug: str) -> HttpResponse:
+    """Render the SPA shell for /projetos/{slug} (RF-04, section 7.5).
 
+    Args:
+        request: The incoming request.
+        slug: Project slug from the URL.
+
+    Returns:
+        The shell with the project's SEO tags; 404 when the slug does not
+        exist or the project is unpublished.
+    """
     if not Project.objects.filter(slug=slug, is_published=True).exists():
         return spa_not_found(request)
     return spa_shell(request, route="/projetos/{slug}", slug=slug)
 
 
-def robots_txt(request):
-    """robots.txt: blocks ADMIN_URL and /api/, points to the sitemap (RNF-09)."""
+def robots_txt(request: HttpRequest) -> HttpResponse:
+    """Serve robots.txt: block ADMIN_URL and /api/, point to the sitemap (RNF-09)."""
     lines = [
         "User-agent: *",
         f"Disallow: /{settings.ADMIN_URL}",
@@ -76,11 +85,16 @@ def robots_txt(request):
 
 
 @never_cache
-def health(request):
-    """Health endpoint with a database check (RNF-14).
+def health(request: HttpRequest) -> JsonResponse:
+    """Report health with a database check (RNF-14).
 
-    Returns 200 ``{"status": "ok"}`` or 503 ``{"status": "unavailable"}``;
-    exempt from HTTPS redirect via ``SECURE_REDIRECT_EXEMPT``.
+    Exempt from the HTTPS redirect via ``SECURE_REDIRECT_EXEMPT``.
+
+    Args:
+        request: The incoming request.
+
+    Returns:
+        200 ``{"status": "ok"}`` or 503 ``{"status": "unavailable"}``.
     """
     try:
         with connection.cursor() as cursor:

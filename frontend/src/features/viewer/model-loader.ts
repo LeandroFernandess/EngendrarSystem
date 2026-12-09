@@ -14,6 +14,12 @@ interface LoaderLike {
   ): void;
 }
 
+/**
+ * Loads a GLB, centers it at the origin and scales it so its largest side is
+ * `fitScale` scene units. Download progress is shown in the container.
+ *
+ * @returns The model root, ready to be added to the scene.
+ */
 export function loadModel(
   loader: LoaderLike,
   modelUrl: string,

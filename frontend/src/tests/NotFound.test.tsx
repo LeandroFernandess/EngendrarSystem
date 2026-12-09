@@ -10,8 +10,12 @@ describe("NotFound (RF-01)", () => {
         <NotFound />
       </MemoryRouter>,
     );
-    expect(screen.getByRole("heading", { name: "Página não encontrada" })).toBeInTheDocument();
-    const back = screen.getByRole("link", { name: "Voltar para a página inicial" });
+    expect(
+      screen.getByRole("heading", { name: "Página não encontrada" }),
+    ).toBeInTheDocument();
+    const back = screen.getByRole("link", {
+      name: "Voltar para a página inicial",
+    });
     expect(back).toHaveAttribute("href", "/");
   });
 });

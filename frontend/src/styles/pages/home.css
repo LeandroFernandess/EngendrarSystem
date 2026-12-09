@@ -1,0 +1,113 @@
+/* =============================================================================
+   Home page (RF-02): hero, target audience, partnerships, differentials,
+   commitment and the final call to action. The services section has its own
+   file (components/services.css).
+   ========================================================================== */
+
+@layer components {
+  /* --- 1. Hero ------------------------------------------------------------------------- */
+  .home-hero {
+    @apply overflow-hidden bg-bg;
+  }
+
+  .home-hero__grid {
+    @apply grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:py-20;
+  }
+
+  .home-hero__title {
+    @apply max-w-[14ch] font-display text-[2.5rem] font-bold leading-[1.04] tracking-[-0.01em] sm:text-[3.25rem] lg:text-[3.75rem];
+  }
+
+  .home-hero__lede {
+    @apply mt-7 max-w-xl text-base leading-relaxed text-fg-soft sm:text-lg;
+  }
+
+  .home-hero__actions {
+    @apply mt-8 flex flex-wrap gap-3;
+  }
+
+  /* --- 3. Target audience --------------------------------------------------------------- */
+  .audience {
+    @apply grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20;
+  }
+
+  .audience__intro {
+    @apply lg:sticky lg:top-[calc(var(--spacing-header)+3rem)] lg:self-start;
+  }
+
+  .audience__list {
+    @apply space-y-12;
+  }
+
+  .audience__name {
+    @apply font-display text-2xl font-bold leading-tight lg:text-[1.75rem];
+  }
+
+  .audience__need {
+    @apply mt-3 max-w-lg text-[1.0625rem] leading-relaxed text-fg-soft;
+  }
+
+  /* --- 4. Partnerships -------------------------------------------------------------------- */
+  .partners {
+    @apply border-y border-border bg-surface-soft;
+  }
+
+  .partners__grid {
+    @apply grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-20;
+  }
+
+  .partners__cta {
+    @apply mt-8;
+  }
+
+  .partners__list {
+    @apply border-t border-fg/80;
+  }
+
+  .partners__item {
+    @apply border-b border-border py-4 font-display text-[1.75rem] font-bold leading-tight sm:text-4xl;
+  }
+
+  /* --- 5. Differentials -------------------------------------------------------------------- */
+  .differentials {
+    @apply mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4;
+  }
+
+  .differentials__title {
+    @apply font-display text-xl font-bold leading-snug;
+  }
+
+  .differentials__text {
+    @apply mt-3 leading-relaxed text-fg-soft;
+  }
+
+  /* --- 6. Commitment ------------------------------------------------------------------------ */
+  .commitment {
+    @apply bg-ink-800 text-hero-text;
+  }
+
+  .commitment__grid {
+    @apply grid gap-8 lg:grid-cols-[1fr_3fr] lg:gap-16;
+  }
+
+  .commitment__label {
+    @apply font-display text-2xl font-bold text-hero-text-muted;
+  }
+
+  .commitment__statement {
+    @apply max-w-4xl font-display text-[1.75rem] font-bold leading-[1.2] sm:text-4xl lg:text-[2.75rem];
+  }
+
+  /* --- 7. Final call to action --------------------------------------------------------------- */
+  .final-cta {
+    @apply rounded-[var(--radius-md)] bg-accent px-6 py-12 text-on-accent sm:px-12 lg:flex lg:items-end lg:justify-between lg:gap-12 lg:py-16;
+  }
+
+  .final-cta__title {
+    @apply max-w-[18ch] font-display text-3xl font-bold leading-tight lg:text-[2.75rem];
+  }
+
+  .final-cta__actions {
+    @apply mt-8 flex flex-wrap gap-3 lg:mt-0 lg:shrink-0;
+  }
+}

@@ -13,6 +13,10 @@ interface PolicyResponse {
   html: string;
 }
 
+/**
+ * Privacy policy page (RF-13): loads the server-rendered policy and its
+ * version.
+ */
 export default function Privacy() {
   const [policy, setPolicy] = useState<PolicyResponse | null>(null);
   const [failed, setFailed] = useState(false);
@@ -39,9 +43,10 @@ export default function Privacy() {
     return (
       <>
         <PageHeader title="Política de Privacidade" />
-        <section className="shell py-14">
-          <p className="max-w-[68ch] text-lg text-fg-soft">
-            Não foi possível carregar o texto agora. Tente novamente em instantes.
+        <section className="shell privacy">
+          <p className="privacy__message">
+            Não foi possível carregar o texto agora. Tente novamente em
+            instantes.
           </p>
         </section>
       </>
@@ -50,22 +55,24 @@ export default function Privacy() {
 
   return (
     <>
-    <PageHeader title="Política de Privacidade">
-      {policy && <span className="text-sm">Versão {policy.version}</span>}
-    </PageHeader>
-    <section className="shell py-14">
-      {policy === null ? (
-        <p className="text-lg text-fg-soft" role="status">
-          Carregando…
-        </p>
-      ) : (
-        /* Server-rendered from the repository Markdown (trusted source). */
-        <div
-          className="policy-content max-w-[72ch]"
-          dangerouslySetInnerHTML={{ __html: policy.html }}
-        />
-      )}
-    </section>
+      <PageHeader title="Política de Privacidade">
+        {policy && (
+          <span className="privacy__version">Versão {policy.version}</span>
+        )}
+      </PageHeader>
+      <section className="shell privacy">
+        {policy === null ? (
+          <p className="privacy__loading" role="status">
+            Carregando…
+          </p>
+        ) : (
+          /* Server-rendered from the repository Markdown (trusted source). */
+          <div
+            className="policy-content"
+            dangerouslySetInnerHTML={{ __html: policy.html }}
+          />
+        )}
+      </section>
     </>
   );
 }

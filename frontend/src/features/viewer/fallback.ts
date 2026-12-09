@@ -3,6 +3,7 @@
  * Ported from PortfólioEngendrar/features/viewer/fallback.js (RF-03, RF-04).
  */
 
+/** Updates the loading label of a viewer container (e.g. download progress). */
 export function updateLoadingText(container: HTMLElement, text: string): void {
   const loading = container.querySelector(".project-loading__text");
   if (loading) loading.textContent = text;
@@ -10,11 +11,13 @@ export function updateLoadingText(container: HTMLElement, text: string): void {
   if (fallback) fallback.textContent = text;
 }
 
+/** Removes the loading overlay once the model is on screen. */
 export function clearLoading(container: HTMLElement): void {
   container.querySelector(".project-loading")?.remove();
   container.querySelector(".project-viewer-loading")?.remove();
 }
 
+/** Replaces the viewer with the "Modelo 3D indisponível" message. */
 export function showFallback(container: HTMLElement): void {
   clearLoading(container);
   container.innerHTML = "";
@@ -24,7 +27,14 @@ export function showFallback(container: HTMLElement): void {
   container.appendChild(text);
 }
 
-export function createNoopViewer(): { dispose(): void; pause(): void; resume(): void } {
+/**
+ * Creates a viewer handle that does nothing, for when the model cannot load.
+ */
+export function createNoopViewer(): {
+  dispose(): void;
+  pause(): void;
+  resume(): void;
+} {
   return {
     dispose() {},
     pause() {},
@@ -37,7 +47,9 @@ interface Disposable {
 }
 
 /** Recursively disposes geometries, materials and textures (RF-04). */
-export function disposeObject(object: { traverse(callback: (child: unknown) => void): void }): void {
+export function disposeObject(object: {
+  traverse(callback: (child: unknown) => void): void;
+}): void {
   object.traverse((raw) => {
     const child = raw as {
       geometry?: Disposable;
@@ -45,7 +57,9 @@ export function disposeObject(object: { traverse(callback: (child: unknown) => v
     };
     if (child.geometry) child.geometry.dispose();
     if (!child.material) return;
-    const materials = Array.isArray(child.material) ? child.material : [child.material];
+    const materials = Array.isArray(child.material)
+      ? child.material
+      : [child.material];
     for (const material of materials) {
       const values = Object.values(material as Record<string, unknown>);
       for (const value of values) {

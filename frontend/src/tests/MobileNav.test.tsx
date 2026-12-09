@@ -4,12 +4,14 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { describe, expect, it } from "vitest";
 import MobileNav from "../components/MobileNav";
 
+/** Finds the open menu panel (fails the test when it is closed). */
 function getPanel(): HTMLElement {
   const panel = document.getElementById("menu-mobile");
   if (!panel) throw new Error("menu panel not rendered");
   return panel;
 }
 
+/** Renders the mobile navigation inside a memory router. */
 function renderNav() {
   return render(
     <MemoryRouter initialEntries={["/"]}>
@@ -77,7 +79,9 @@ describe("MobileNav (RF-01, RNF-04)", () => {
     );
     await user.click(screen.getByRole("button", { name: /Menu/ }));
     const panel = getPanel();
-    await user.click(within(panel).getByRole("link", { name: "Central técnica" }));
+    await user.click(
+      within(panel).getByRole("link", { name: "Central técnica" }),
+    );
     expect(await screen.findByText("Central")).toBeInTheDocument();
     expect(document.getElementById("menu-mobile")).toBeNull();
   });

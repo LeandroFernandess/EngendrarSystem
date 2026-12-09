@@ -1,0 +1,150 @@
+/* =============================================================================
+   Project modal (RF-04): the enlarged 3D model (or the image gallery) beside
+   the technical sheet. Centered (no origin at the trigger); it enters in
+   240 ms and the exit (160 ms) runs through WAAPI before unmounting.
+   ========================================================================== */
+
+@layer components {
+  /* --- Overlay ---------------------------------------------------------------------- */
+  .project-modal {
+    @apply fixed inset-0 z-50 grid place-items-center bg-ink-900/80 p-0 overscroll-contain sm:p-4;
+    transition: opacity 0.24s var(--ease-out);
+  }
+
+  @starting-style {
+    .project-modal {
+      opacity: 0;
+    }
+  }
+
+  /* --- Card ------------------------------------------------------------------------- */
+  .project-modal__card {
+    @apply relative max-h-[100dvh] w-full max-w-[1200px] overflow-y-auto bg-surface shadow-[var(--shadow-lg)] sm:max-h-[92vh] sm:rounded-[var(--radius-md)] lg:grid lg:h-[min(88vh,820px)] lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:overflow-hidden;
+    transition:
+      opacity 0.24s var(--ease-out),
+      transform 0.24s var(--ease-out);
+  }
+
+  @starting-style {
+    .project-modal__card {
+      opacity: 0;
+      transform: scale(0.96) translateY(8px);
+    }
+  }
+
+  /* While the project detail loads. */
+  .project-modal__card--loading {
+    @apply p-6;
+  }
+
+  .project-modal__loading {
+    @apply text-fg-soft;
+  }
+
+  /* --- Media column -------------------------------------------------------------------- */
+  .project-modal__media {
+    @apply relative flex flex-col lg:h-full lg:min-h-0;
+  }
+
+  .project-modal__tabs {
+    @apply absolute left-4 top-4 z-10 flex gap-2 rounded-full bg-surface-soft/80 p-1 backdrop-blur;
+  }
+
+  .project-modal__tab {
+    @apply min-h-11 rounded-full px-4 text-sm font-semibold;
+  }
+
+  .project-modal__tab[aria-selected="true"] {
+    @apply bg-ink-900 text-hero-text;
+  }
+
+  .project-modal__tab:not([aria-selected="true"]) {
+    @apply bg-surface/90 text-fg hover:bg-surface;
+  }
+
+  .project-modal__panel {
+    @apply flex min-h-0 flex-1 flex-col;
+  }
+
+  .project-modal__viewer {
+    @apply relative aspect-[4/3] w-full lg:aspect-auto lg:min-h-0 lg:flex-1;
+  }
+
+  .project-modal__hint {
+    @apply px-5 pb-4 text-center text-sm text-fg-soft;
+  }
+
+  /* --- Gallery ------------------------------------------------------------------------- */
+  .project-modal__gallery {
+    @apply flex min-h-0 flex-1 flex-col gap-3 p-4 pt-20 lg:pt-20;
+  }
+
+  .project-modal__figure {
+    @apply flex min-h-0 flex-1 items-center justify-center;
+  }
+
+  .project-modal__image {
+    @apply max-h-[60vh] w-auto max-w-full rounded-[var(--radius-sm)] object-contain lg:max-h-full;
+  }
+
+  .project-modal__thumbs {
+    @apply flex shrink-0 gap-2 overflow-x-auto pb-1;
+  }
+
+  .project-modal__thumb-item {
+    @apply shrink-0;
+  }
+
+  .project-modal__thumb {
+    @apply block overflow-hidden rounded-[var(--radius-sm)] border-2;
+  }
+
+  .project-modal__thumb[aria-pressed="true"] {
+    @apply border-ink-900;
+  }
+
+  .project-modal__thumb:not([aria-pressed="true"]) {
+    @apply border-transparent opacity-70 hover:opacity-100;
+  }
+
+  .project-modal__thumb-image {
+    @apply h-16 w-24 object-cover;
+  }
+
+  /* --- Details column --------------------------------------------------------------- */
+  .project-modal__details {
+    @apply relative p-6 sm:p-8 lg:min-h-0 lg:overflow-y-auto;
+  }
+
+  .project-modal__close {
+    @apply absolute right-3 top-3 inline-flex min-h-12 min-w-12 items-center justify-center rounded-full text-xl font-semibold hover:bg-surface-soft;
+  }
+
+  .project-modal__title {
+    @apply pr-14 font-display text-3xl font-bold leading-tight;
+  }
+
+  .project-modal__error {
+    @apply mt-4 text-fg-soft;
+  }
+
+  .project-modal__summary {
+    @apply mt-3 text-lg leading-relaxed text-fg-soft;
+  }
+
+  .project-modal__sections {
+    @apply mt-6 space-y-6 border-t border-border pt-6;
+  }
+
+  .project-modal__heading {
+    @apply font-display text-lg font-bold;
+  }
+
+  .project-modal__text {
+    @apply mt-2 leading-relaxed text-fg-soft;
+  }
+
+  .project-modal__cta {
+    @apply mt-8 w-full sm:w-auto;
+  }
+}

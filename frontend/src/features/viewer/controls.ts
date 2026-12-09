@@ -12,14 +12,27 @@ export interface ControlsBundle {
   removeMotionListener: () => void;
 }
 
+/**
+ * Creates the orbit controls of a viewer and keeps auto-rotation in sync with
+ * the reduced-motion preference (RF-03, RNF-04).
+ *
+ * @param OrbitControlsCtor - OrbitControls class, loaded lazily by the caller.
+ * @param interactive - False for card previews: no zoom or pan, only rotation.
+ * @returns The controls plus the media query listener to remove on dispose.
+ */
 export function createControls(
-  OrbitControlsCtor: new (camera: PerspectiveCamera, domElement: HTMLElement) => OrbitControls,
+  OrbitControlsCtor: new (
+    camera: PerspectiveCamera,
+    domElement: HTMLElement,
+  ) => OrbitControls,
   camera: PerspectiveCamera,
   domElement: HTMLElement,
   interactive: boolean,
   options: { autoRotate?: boolean },
 ): ControlsBundle {
-  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const motionPreference = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  );
   const controls = new OrbitControlsCtor(camera, domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
@@ -32,13 +45,13 @@ export function createControls(
 
   const syncAutoRotate = () => {
     controls.autoRotate =
-      options.autoRotate === undefined ? !motionPreference.matches : options.autoRotate;
+      options.autoRotate === undefined
+        ? !motionPreference.matches
+        : options.autoRotate;
   };
   motionPreference.addEventListener("change", syncAutoRotate);
   syncAutoRotate();
 
-  // RF-03/RNF-04: the preference is heard without reloading and the listener
-  // is removed on dispose (see removeMotionListener).
   const removeMotionListener = () => {
     motionPreference.removeEventListener("change", syncAutoRotate);
   };

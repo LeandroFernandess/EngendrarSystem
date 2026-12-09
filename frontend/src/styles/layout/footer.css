@@ -1,0 +1,36 @@
+/* =============================================================================
+   Site footer (RF-01): company registration data, coverage note, privacy
+   policy and LinkedIn links, on the dark band with the white brand lockup.
+   ========================================================================== */
+
+@layer components {
+  .site-footer {
+    @apply bg-ink-900 text-hero-text;
+  }
+
+  .site-footer__grid {
+    @apply grid gap-10 py-14 md:grid-cols-[auto_1fr] md:items-end md:gap-16;
+  }
+
+  .site-footer__meta {
+    @apply flex flex-col gap-6 text-sm md:items-end md:text-right;
+  }
+
+  /* --- Links -------------------------------------------------------------------------- */
+  .site-footer__links {
+    @apply flex items-center gap-6;
+  }
+
+  .site-footer__link {
+    @apply inline-flex min-h-11 items-center;
+  }
+
+  .site-footer__social {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] text-hero-text-muted transition-colors hover:text-hero-text;
+  }
+
+  /* --- Legal ---------------------------------------------------------------------------- */
+  .site-footer__legal {
+    @apply space-y-1 text-hero-text-muted;
+  }
+}

@@ -1,0 +1,54 @@
+/* =============================================================================
+   Typography: section titles, ledes and text accents shared across pages.
+   Tokens only (RNF-02): the boldness lives in the hero and the 3D models
+   (PRD 8.1); the rest is slab typography plus rules. No literal colors.
+   ========================================================================== */
+
+@layer components {
+  /* --- Section title ----------------------------------------------------------
+     Slab, like the brand wordmark. */
+  .section-title {
+    max-width: 24ch;
+    font-family: var(--font-display);
+    font-size: clamp(1.875rem, 1.4rem + 1.8vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.04;
+  }
+
+  /* --- Lede ------------------------------------------------------------------ */
+  .lede {
+    margin-top: 1.25rem;
+    max-width: 38rem;
+    color: var(--color-fg-soft);
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+
+  .on-dark .lede {
+    color: var(--color-hero-text-muted);
+  }
+
+  /* --- Brand rule --------------------------------------------------------------
+     Vertical divider from the logo: separates ideas, never decorates. */
+  .brand-rule {
+    border-left: 3px solid var(--color-accent);
+    padding-left: 1.25rem;
+  }
+
+  /* --- Text link ----------------------------------------------------------------
+     Underline that grows on hover (action, not decoration). Cards that wrap a
+     text link grow it on their own hover (see project-card, featured-projects). */
+  .text-link {
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 100% /
+      100% 1px;
+    padding-bottom: 2px;
+    transition: background-size 0.25s var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .text-link:hover {
+      background-size: 100% 2px;
+    }
+  }
+}

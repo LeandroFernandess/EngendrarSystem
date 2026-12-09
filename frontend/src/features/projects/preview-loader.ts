@@ -13,6 +13,11 @@ interface CardElement extends HTMLElement {
   _viewer?: ViewerHandle;
 }
 
+/**
+ * Lazy loader for the 3D previews of the project cards: observes the cards,
+ * queues the ones that enter the viewport and opens at most `concurrency`
+ * viewers at a time.
+ */
 export class ProjectPreviewLoader {
   private readonly createViewer: ViewerFactory;
   private root: ParentNode;
@@ -23,7 +28,16 @@ export class ProjectPreviewLoader {
   private paused = false;
   private held = true;
 
-  constructor(createViewer: ViewerFactory, options: { root?: ParentNode; concurrency?: number } = {}) {
+  /**
+   * @param createViewer - Factory that mounts a viewer in a card container.
+   * @param options - Loader settings.
+   * @param options.root - Where to look for cards (defaults to the document).
+   * @param options.concurrency - Viewers loading at the same time (default 2).
+   */
+  constructor(
+    createViewer: ViewerFactory,
+    options: { root?: ParentNode; concurrency?: number } = {},
+  ) {
     this.createViewer = createViewer;
     this.root = options.root ?? document;
     this.concurrency = options.concurrency ?? 2;
@@ -32,7 +46,9 @@ export class ProjectPreviewLoader {
   /** Observes project cards that contain a 3D model. */
   observe(root: ParentNode = this.root): void {
     this.root = root;
-    const mediaNodes = Array.from(root.querySelectorAll("[data-card-model]")) as CardElement[];
+    const mediaNodes = Array.from(
+      root.querySelectorAll("[data-card-model]"),
+    ) as CardElement[];
     if (mediaNodes.length === 0) return;
 
     this.observer?.disconnect();
@@ -68,6 +84,7 @@ export class ProjectPreviewLoader {
     this.held = true;
   }
 
+  /** Lets the queued GLB downloads start (see `hold()`). */
   release(): void {
     this.held = false;
     this.flush();
@@ -76,13 +93,19 @@ export class ProjectPreviewLoader {
   /** Starts queued loads up to the concurrency limit. */
   flush(): void {
     if (this.held) return;
-    while (this.activeLoads < this.concurrency && this.pendingLoads.length > 0) {
+    while (
+      this.activeLoads < this.concurrency &&
+      this.pendingLoads.length > 0
+    ) {
       const mediaEl = this.pendingLoads.shift();
       if (!mediaEl || mediaEl.dataset.viewerStatus === "loaded") continue;
       this.activeLoads += 1;
       mediaEl.dataset.viewerStatus = "loading";
 
-      this.createViewer(mediaEl, mediaEl.dataset.cardModel ?? "", { interactive: false, fitScale: 2.9 })
+      this.createViewer(mediaEl, mediaEl.dataset.cardModel ?? "", {
+        interactive: false,
+        fitScale: 2.9,
+      })
         .then((viewer) => {
           mediaEl._viewer = viewer;
           mediaEl.dataset.viewerStatus = "loaded";
@@ -101,7 +124,9 @@ export class ProjectPreviewLoader {
   /** Pauses or resumes every loaded card viewer. */
   setPaused(paused: boolean): void {
     this.paused = paused;
-    const nodes = Array.from(this.root.querySelectorAll("[data-card-model]")) as CardElement[];
+    const nodes = Array.from(
+      this.root.querySelectorAll("[data-card-model]"),
+    ) as CardElement[];
     nodes.forEach((node) => {
       const viewer = node._viewer;
       if (!viewer) return;
@@ -115,7 +140,9 @@ export class ProjectPreviewLoader {
     this.observer?.disconnect();
     this.observer = null;
     this.pendingLoads.length = 0;
-    const nodes = Array.from(this.root.querySelectorAll("[data-card-model]")) as CardElement[];
+    const nodes = Array.from(
+      this.root.querySelectorAll("[data-card-model]"),
+    ) as CardElement[];
     nodes.forEach((node) => {
       node._viewer?.dispose();
       delete node._viewer;

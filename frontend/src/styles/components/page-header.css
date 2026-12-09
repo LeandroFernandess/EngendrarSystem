@@ -1,0 +1,18 @@
+/* =============================================================================
+   Page header: intro band of the inner pages, with a slab h1 (the brand
+   wordmark voice) and a lede over the soft surface.
+   ========================================================================== */
+
+@layer components {
+  .page-header {
+    @apply border-b border-border bg-surface-soft;
+  }
+
+  .page-header__inner {
+    @apply py-14 lg:py-20;
+  }
+
+  .page-header__title {
+    @apply max-w-3xl font-display text-[2.6rem] font-bold leading-[1.04] sm:text-5xl lg:text-6xl;
+  }
+}

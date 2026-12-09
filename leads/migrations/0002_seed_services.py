@@ -3,7 +3,14 @@
 Idempotent: re-running does not duplicate services (key: code).
 """
 
+from typing import TYPE_CHECKING, cast
+
+from django.apps.registry import Apps
 from django.db import migrations
+from django.db.backends.base.schema import BaseDatabaseSchemaEditor
+
+if TYPE_CHECKING:  # real models only for the type checker; migrations use historical ones
+    from leads.models import Service
 
 SERVICES = (
     ("mechanical_design", "Desenvolvimento de projetos mecânicos, máquinas e dispositivos"),
@@ -15,8 +22,9 @@ SERVICES = (
 )
 
 
-def seed_services(apps, schema_editor):
-    Service = apps.get_model("leads", "Service")
+def seed_services(apps: Apps, schema_editor: BaseDatabaseSchemaEditor) -> None:
+    """Create the six official services, or update them by code."""
+    Service = cast("type[Service]", apps.get_model("leads", "Service"))
     for display_order, (code, name) in enumerate(SERVICES, start=1):
         Service.objects.update_or_create(
             code=code,
@@ -28,12 +36,15 @@ def seed_services(apps, schema_editor):
         )
 
 
-def unseed_services(apps, schema_editor):
-    Service = apps.get_model("leads", "Service")
+def unseed_services(apps: Apps, schema_editor: BaseDatabaseSchemaEditor) -> None:
+    """Delete the seeded services."""
+    Service = cast("type[Service]", apps.get_model("leads", "Service"))
     Service.objects.filter(code__in=[code for code, _ in SERVICES]).delete()
 
 
 class Migration(migrations.Migration):
+    """Seed of the official services."""
+
 
     dependencies = [
         ("leads", "0001_initial"),

@@ -1,0 +1,70 @@
+/* =============================================================================
+   Project card (RF-03): cover always visible, title, summary and a
+   "Ver detalhes" action. When the 3D preview loads, the static cover fades out
+   and the model spins by itself over the studio backdrop.
+   ========================================================================== */
+
+@layer components {
+  /* --- Card --------------------------------------------------------------------- */
+  .project-card {
+    @apply flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface transition-[box-shadow,border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-fg/30 hover:shadow-[var(--shadow-lg)];
+  }
+
+  .project-card__link {
+    @apply flex h-full flex-col rounded-[var(--radius-md)];
+  }
+
+  /* --- Media ---------------------------------------------------------------------- */
+  .project-card__media {
+    @apply relative aspect-[4/3] w-full overflow-hidden;
+  }
+
+  .project-card__cover {
+    @apply h-full w-full object-cover transition-[transform,opacity] duration-300 ease-out;
+  }
+
+  .project-card__media:has([data-viewer-status="loaded"])
+    > .project-card__cover {
+    opacity: 0;
+  }
+
+  .project-card__model {
+    @apply absolute inset-0;
+  }
+
+  .project-card__badge {
+    @apply absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-ink-900 px-2.5 py-1 text-xs font-bold text-hero-text;
+  }
+
+  /* --- Body ------------------------------------------------------------------------ */
+  .project-card__body {
+    @apply flex flex-1 flex-col gap-2 p-6;
+  }
+
+  .project-card__title {
+    @apply font-display text-[1.375rem] font-bold leading-snug;
+  }
+
+  .project-card__summary {
+    @apply line-clamp-3 text-[0.9375rem] leading-relaxed text-fg-soft;
+  }
+
+  .project-card__more {
+    @apply mt-auto inline-flex min-h-12 items-center gap-2 border-t border-border pt-4 font-semibold text-fg;
+  }
+
+  /* --- Hover -------------------------------------------------------------------------
+     The whole card is the link: hovering it zooms the cover and grows the
+     "Ver detalhes" underline. */
+  @media (hover: hover) {
+    .project-card:hover .project-card__cover {
+      @apply scale-[1.03];
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .project-card:hover .text-link {
+      background-size: 100% 2px;
+    }
+  }
+}
