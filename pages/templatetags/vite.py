@@ -84,22 +84,50 @@ def _render_manifest_assets(manifest: Manifest) -> str:
     return mark_safe("\n".join(tags))
 
 
-@register.simple_tag
-def vite_assets() -> str:
+def _render_dev_server_assets(base: str, nonce: str) -> str:
+    """Render the Vite dev server scripts, preceded by the React Refresh preamble.
+
+    @vitejs/plugin-react cannot inject its preamble into HTML served by Django,
+    so the shell installs it before the entry (Vite "Backend Integration").
+
+    Args:
+        base: Vite dev server URL, without a trailing slash.
+        nonce: CSP nonce of the request, for the inline preamble.
+
+    Returns:
+        The preamble, Vite client and entry scripts.
+    """
+    nonce_attr = f' nonce="{nonce}"' if nonce else ""
+    return (
+        f'<script type="module"{nonce_attr}>\n'
+        f'import RefreshRuntime from "{base}/@react-refresh";\n'
+        "RefreshRuntime.injectIntoGlobalHook(window);\n"
+        "window.$RefreshReg$ = () => {};\n"
+        "window.$RefreshSig$ = () => (type) => type;\n"
+        "window.__vite_plugin_react_preamble_installed__ = true;\n"
+        "</script>\n"
+        f'<script type="module" src="{base}/@vite/client"></script>\n'
+        f'<script type="module" src="{base}/src/main.tsx"></script>'
+    )
+
+
+@register.simple_tag(takes_context=True)
+def vite_assets(context: template.Context) -> str:
     """Render the script and stylesheet tags of the SPA entry.
 
     Loads from the Vite dev server (HMR) when ``VITE_DEV_MODE`` and ``DEBUG``
     are on; otherwise from the built manifest, with hashed static URLs.
 
+    Args:
+        context: Template context; its ``csp_nonce`` signs the dev preamble.
+
     Returns:
         The ``<script>`` and ``<link>`` tags, marked safe for the template.
     """
     if settings.VITE_DEV_MODE and settings.DEBUG:
-        base = settings.VITE_DEV_SERVER_URL.rstrip("/")
-        return mark_safe(
-            f'<script type="module" src="{base}/@vite/client"></script>\n'
-            f'<script type="module" src="{base}/src/main.tsx"></script>'
-        )
+        base = str(settings.VITE_DEV_SERVER_URL).rstrip("/")
+        nonce = str(context.get("csp_nonce") or "")
+        return mark_safe(_render_dev_server_assets(base, nonce))
 
     manifest_path = Path(settings.FRONTEND_DIST_DIR) / ".vite" / "manifest.json"
     if not manifest_path.exists():
