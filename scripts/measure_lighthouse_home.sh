@@ -9,6 +9,8 @@ URL="${2:-http://localhost:8000/}"
 LIGHTHOUSE="${LIGHTHOUSE_BIN:-npx --yes lighthouse}"
 mkdir -p "$OUT_DIR"
 
+# One Lighthouse run of a profile, saved as JSON in OUT_DIR.
+# Arguments: profile name (mobile/desktop), run number, extra CLI flags.
 run_profile() {
   profile="$1"; i="$2"; extra="$3"
   echo "=== $profile run $i ==="

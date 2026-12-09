@@ -9,10 +9,13 @@ answer ``429`` with ``Retry-After`` (RNF-07). Tests use a LocMem cache.
 
 import re
 import time
-from typing import Any
 
 from django.core.cache import cache as default_cache
+from django.core.cache.backends.base import BaseCache
 from django.core.exceptions import ImproperlyConfigured
+from django.http import HttpRequest
+
+from base.client_ip import get_client_ip, hash_ip
 
 WINDOW_SECONDS = {"h": 3600, "d": 86400}
 _SPEC_RE = re.compile(r"(\d+)/(h|d)")
@@ -20,7 +23,17 @@ KEY_PREFIX = "rl"
 
 
 def parse_spec(spec: str) -> list[tuple[int, int]]:
-    """Parse ``"5/h,20/d"`` into ``[(5, 3600), (20, 86400)]``."""
+    """Parse ``"5/h,20/d"`` into ``[(5, 3600), (20, 86400)]``.
+
+    Args:
+        spec: Comma-separated ``count/period`` windows (period ``h`` or ``d``).
+
+    Returns:
+        One ``(limit, window_seconds)`` pair per window.
+
+    Raises:
+        ImproperlyConfigured: The spec is empty or has an invalid part.
+    """
     rules: list[tuple[int, int]] = []
     for part in spec.split(","):
         match = _SPEC_RE.fullmatch(part.strip())
@@ -33,12 +46,14 @@ def parse_spec(spec: str) -> list[tuple[int, int]]:
 
 
 def _bucket_key(scope: str, identity: str, window: int) -> tuple[str, int]:
+    """Return the cache key of the current fixed window and the current Unix time."""
     now = int(time.time())
     bucket = now // window
     return f"{KEY_PREFIX}:{scope}:{identity}:{bucket}:{window}", now
 
 
-def _bump(key: str, timeout: int, value_cache: Any) -> int:
+def _bump(key: str, timeout: int, value_cache: BaseCache) -> int:
+    """Increment the window counter, creating it (expiring with the window)."""
     count = value_cache.get(key)
     if count is None:
         value_cache.add(key, 1, timeout=timeout)
@@ -51,15 +66,20 @@ def _bump(key: str, timeout: int, value_cache: Any) -> int:
 
 
 def check_rate_limit(
-    request, scope: str, spec: str, *, cache: Any | None = None
+    request: HttpRequest, scope: str, spec: str, *, cache: BaseCache | None = None
 ) -> tuple[bool, int]:
     """Register one hit and decide whether the request passes.
 
-    Returns ``(True, 0)`` when allowed, or ``(False, retry_after_seconds)``
-    when any window is exceeded (RNF-07: 429 with ``Retry-After``).
-    """
-    from base.client_ip import get_client_ip, hash_ip
+    Args:
+        request: The request being rate limited (keyed by the hashed client IP).
+        scope: Name that separates the counters of each endpoint.
+        spec: Windows in the ``parse_spec`` format.
+        cache: Cache that holds the counters; the default cache when omitted.
 
+    Returns:
+        ``(True, 0)`` when allowed, or ``(False, retry_after_seconds)`` when
+        any window is exceeded (RNF-07: 429 with ``Retry-After``).
+    """
     value_cache = cache if cache is not None else default_cache
     identity = hash_ip(get_client_ip(request))
     now = int(time.time())

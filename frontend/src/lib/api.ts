@@ -14,6 +14,7 @@ export interface ApiError {
 
 let csrfToken: string | null = null;
 
+/** Reads a cookie from `document.cookie`; returns null when it is not set. */
 function readCookie(name: string): string | null {
   const match = document.cookie
     .split("; ")
@@ -36,13 +37,15 @@ export async function ensureCsrfToken(): Promise<string> {
   return token;
 }
 
-/** Test hook: the module caches the token per page load. */
+/**
+ * Clears the cached CSRF token (test hook: the module caches it per page load).
+ */
 export function resetCsrfToken(): void {
   csrfToken = null;
 }
 
 /**
- * POST JSON with the CSRF header. Returns the parsed body and an ApiError
+ * Posts JSON with the CSRF header. Returns the parsed body and an ApiError
  * with the standard contract `{error, fields}` when the response is not ok.
  */
 export async function postJson<T = { ok: true; message: string }>(
@@ -61,7 +64,11 @@ export async function postJson<T = { ok: true; message: string }>(
     body: JSON.stringify(payload),
   });
 
-  let data: { error?: string; fields?: Record<string, string[]>; message?: string } = {};
+  let data: {
+    error?: string;
+    fields?: Record<string, string[]>;
+    message?: string;
+  } = {};
   try {
     data = (await response.json()) as typeof data;
   } catch {
@@ -82,7 +89,10 @@ export async function postJson<T = { ok: true; message: string }>(
     ok: false,
     error: {
       status: response.status,
-      message: data.error ?? messages[response.status] ?? "Erro de conexão. Tente novamente.",
+      message:
+        data.error ??
+        messages[response.status] ??
+        "Erro de conexão. Tente novamente.",
       fields: data.fields ?? null,
     },
   };

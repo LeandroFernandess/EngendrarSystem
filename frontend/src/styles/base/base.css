@@ -1,0 +1,50 @@
+/* =============================================================================
+   Base: element defaults shared by every page (Tailwind preflight runs first).
+   ========================================================================== */
+
+@layer base {
+  /* --- Document ------------------------------------------------------------ */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  /* --- Reduced motion (RF-02, RNF-04) --------------------------------------
+     With reduced motion, nothing is animated. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* --- Focus (section 8.3, RNF-04) ------------------------------------------
+     Single focus outline for every control: 2 px solid with 2 px offset,
+     contrast >= 7.25:1 in the worst case. */
+  :focus-visible {
+    outline: 2px solid var(--color-fg);
+    outline-offset: 2px;
+  }
+
+  /* <main> receives programmatic focus on route change (RF-01); the visible
+     outline stays on the "Pular para o conteúdo" link. */
+  #conteudo:focus {
+    outline: none;
+  }
+}

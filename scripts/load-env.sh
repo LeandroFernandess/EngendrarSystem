@@ -2,6 +2,8 @@
 # Source-safe .env loader (12.4): the deployment .env is not shell-parseable
 # (values contain spaces/UTF-8), so parse KEY=VALUE lines manually.
 # Usage: . "$(dirname "$0")/load-env.sh" "$ENV_FILE"   (exports the variables)
+# Export every KEY=VALUE line of the given file (comments and blanks skipped).
+# Argument: path of the .env file.
 load_env_file() {
     _env_file=${1:?usage: load_env_file <path>}
     while IFS= read -r line || [ -n "$line" ]; do

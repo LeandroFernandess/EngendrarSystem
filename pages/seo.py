@@ -65,8 +65,6 @@ def seo_for_route(route: str, slug: str | None = None) -> dict[str, str | bool]:
     """Build the SEO context for one shell route."""
     key = route
     if key not in ROUTES and key.startswith("/projetos/"):
-        # /projetos/{slug}: project-specific metadata arrives in Sprint 3
-        # (D-13); until then reuse the projects route metadata.
         key = "/projetos"
     metadata = ROUTES.get(key, ROUTES[DEFAULT_ROUTE])
     path = route.format(slug=slug) if slug else route
@@ -79,10 +77,13 @@ def seo_for_route(route: str, slug: str | None = None) -> dict[str, str | bool]:
 
 
 def json_ld() -> str:
-    """JSON-LD LocalBusiness with nonce in the shell (RNF-09, D-10).
+    """Build the LocalBusiness JSON-LD embedded with a nonce in the shell (RNF-09, D-10).
 
     Static, code-controlled data (no user input) -> safe to embed directly.
     The full matrix address is pending (DP-17); locality/region are published.
+
+    Returns:
+        The serialized JSON-LD document.
     """
     data = {
         "@context": "https://schema.org",
@@ -91,8 +92,6 @@ def json_ld() -> str:
         "legalName": "Engendrar Soluções Mecânicas Ltda",
         "taxID": "70.166.313/0001-08",
         "url": settings.SITE_URL,
-        # Public contact e-mail of the business (PRD tables 1.1/9.3): fixed
-        # company data, never an environment-dependent test value.
         "email": "engendrarsolucoesmecanicas@gmail.com",
         "address": {
             "@type": "PostalAddress",

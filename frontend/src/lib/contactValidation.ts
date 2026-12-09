@@ -13,13 +13,13 @@ export interface ContactValues {
   message: string;
 }
 
-/** Digits only (same normalization as the server). */
+/** Keeps only the digits (same normalization as the server). */
 export function onlyDigits(value: string): string {
   return (value || "").replace(/\D+/g, "");
 }
 
 /**
- * Progressive Brazilian phone mask: `(31) 9 1234-1234`.
+ * Applies the progressive Brazilian phone mask: `(31) 9 1234-1234`.
  * Ported 1:1 from the portfolio `assets/js/shared/phone.js`.
  */
 export function maskPhone(value: string): string {
@@ -37,7 +37,6 @@ export function maskPhone(value: string): string {
 export const EMAIL_RE =
   /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/;
 
-// Same disposable-domain list as the server (portfolio rule, RF-08).
 const DISPOSABLE_DOMAINS = new Set([
   "mailinator.com",
   "guerrillamail.com",
@@ -62,12 +61,13 @@ const DISPOSABLE_DOMAINS = new Set([
   "seuemail.com",
 ]);
 
+/**
+ * Checks whether the value has a control character (U+0000-U+001F or U+007F).
+ */
 function hasControlChars(value: string): boolean {
   // eslint-disable-next-line no-control-regex
   return /[\x00-\x1f\x7f]/.test(value);
 }
-
-
 
 export type ContactErrors = Partial<Record<keyof ContactValues, string>>;
 
@@ -106,8 +106,8 @@ export function validateContact(values: ContactValues): ContactErrors {
 }
 
 /**
- * Shared e-mail check: format, 254-char cap and disposable rejection —
- * returns `[ok, message]` like the server's `validate_contact_email`.
+ * Checks an e-mail: format, 254-char cap and disposable rejection. Returns
+ * `[ok, message]` like the server's `validate_contact_email`.
  */
 export function validateContactEmail(value: string): [boolean, string] {
   const email = (value || "").trim().toLowerCase();

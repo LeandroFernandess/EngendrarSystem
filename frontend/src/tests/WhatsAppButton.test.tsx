@@ -11,9 +11,10 @@ describe("WhatsAppButton (RF-01)", () => {
         <Layout />
       </MemoryRouter>,
     );
-    const button = screen.getByRole("link", { name: "Conversar pelo WhatsApp" });
+    const button = screen.getByRole("link", {
+      name: "Conversar pelo WhatsApp",
+    });
     expect(button).toHaveAttribute("href", "/api/whatsapp/?origem=geral");
-    // The number must never be embedded in the HTML (RF-09).
     expect(document.body.textContent).not.toMatch(/\d{10,15}/);
     expect(button.querySelector("svg")).not.toBeNull();
   });

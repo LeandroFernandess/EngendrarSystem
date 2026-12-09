@@ -22,6 +22,8 @@ cd "$(dirname "$0")/.."
 mkdir -p "$BACKUP_DIR"
 STAMP=$(date +%Y%m%d-%H%M%S)
 
+# Dump the database (pg_dump custom format) and verify it with pg_restore --list.
+# Exits 1 when the db task is missing or the dump is unreadable.
 db_backup() {
     DB_TASK=$(docker ps --filter "name=${STACK_NAME}_db" -q | head -n 1)
     [ -n "$DB_TASK" ] || { echo "[backup] db task not found" >&2; exit 1; }
@@ -39,6 +41,8 @@ db_backup() {
     fi
 }
 
+# Archive the media volume (tar + gzip) and verify it with gzip -t.
+# Exits 1 when the volume is missing or the archive is corrupt.
 media_backup() {
     MEDIA_TASK=$(docker ps --filter "name=${STACK_NAME}_media" -q | head -n 1)
     VOLUME=$(docker volume ls -q | grep "${STACK_NAME}_media_data" | head -n 1)

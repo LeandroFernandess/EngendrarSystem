@@ -11,15 +11,20 @@ export default function TechnicalCenter() {
   return (
     <>
       <PageHeader title="Central técnica" />
-      <section className="shell grid gap-10 py-14 md:grid-cols-[auto_1fr] md:items-center md:gap-14 lg:py-24">
-        <BrandMark size={120} className="text-border" />
+      <section className="shell technical-center">
+        <BrandMark size={120} className="technical-center__mark" />
         <div>
-          <p className="scroll-text font-display text-3xl font-bold">Em desenvolvimento</p>
-          <p className="scroll-text mt-3 max-w-xl text-lg leading-relaxed text-fg-soft">
-            O conteúdo técnico da Engendrar — artigos, normas e materiais de apoio
-            à fabricação — será publicado em breve nesta área.
+          <p className="scroll-text technical-center__status">
+            Em desenvolvimento
           </p>
-          <Link to="/seja-cliente" className="btn-primary mt-8">
+          <p className="scroll-text technical-center__text">
+            O conteúdo técnico da Engendrar — artigos, normas e materiais de
+            apoio à fabricação — será publicado em breve nesta área.
+          </p>
+          <Link
+            to="/seja-cliente"
+            className="btn-primary technical-center__cta"
+          >
             Falar com a Engendrar
           </Link>
         </div>

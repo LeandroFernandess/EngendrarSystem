@@ -1,0 +1,29 @@
+/* =============================================================================
+   Not found page (RF-01): brand symbol, message and a way back home.
+   ========================================================================== */
+
+@layer components {
+  .not-found {
+    @apply grid min-h-[60vh] place-items-center py-20 text-center;
+  }
+
+  .not-found__body {
+    @apply flex flex-col items-center;
+  }
+
+  .not-found__mark {
+    @apply text-border;
+  }
+
+  .not-found__title {
+    @apply mt-8 font-display text-4xl font-bold;
+  }
+
+  .not-found__text {
+    @apply mt-3 max-w-md text-lg text-fg-soft;
+  }
+
+  .not-found__cta {
+    @apply mt-8;
+  }
+}

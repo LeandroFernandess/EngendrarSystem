@@ -1,0 +1,6 @@
+# Vendored, minified Draco decoder (three.js), served as is.
+public/draco/
+dist/
+coverage/
+playwright-report/
+test-results/

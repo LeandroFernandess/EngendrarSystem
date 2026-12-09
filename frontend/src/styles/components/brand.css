@@ -1,0 +1,41 @@
+/* =============================================================================
+   Brand lockup: official symbol | vertical rule | ENGENDRAR over
+   "Soluções Mecânicas". Below 400 px it shrinks so the header and the "Menu"
+   button fit 320 px (RNF-01). The --lg modifier is the footer size.
+   ========================================================================== */
+
+@layer components {
+  /* --- Lockup ------------------------------------------------------------------ */
+  .brand-lockup {
+    @apply flex items-center gap-2 min-[400px]:gap-3;
+  }
+
+  .brand-lockup__mark {
+    @apply h-8 w-auto min-[400px]:h-auto;
+  }
+
+  .brand-lockup__rule {
+    @apply h-8 w-0.5 bg-current opacity-80 min-[400px]:h-9;
+  }
+
+  .brand-lockup__text {
+    @apply flex flex-col leading-none;
+  }
+
+  .brand-lockup__name {
+    @apply font-display text-[1.05rem] font-bold uppercase tracking-[0.02em] min-[400px]:text-[1.3rem];
+  }
+
+  .brand-lockup__tagline {
+    @apply mt-1 text-[0.5625rem] font-medium uppercase tracking-[0.16em] opacity-80 min-[400px]:text-[0.625rem] min-[400px]:tracking-[0.22em];
+  }
+
+  /* --- Large (footer) -------------------------------------------------------- */
+  .brand-lockup--lg .brand-lockup__rule {
+    @apply min-[400px]:h-11;
+  }
+
+  .brand-lockup--lg .brand-lockup__name {
+    @apply min-[400px]:text-[1.75rem];
+  }
+}

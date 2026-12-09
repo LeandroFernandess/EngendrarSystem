@@ -9,12 +9,8 @@ from urllib.parse import urlsplit
 from django.conf import settings
 from django.contrib.sitemaps import Sitemap
 
-_split = urlsplit(settings.SITE_URL)
-_PROTOCOL = _split.scheme or "http"
-# The domain comes from get_current_site(request) (RequestSite without the
-# Sites framework): in Phase 1 it is localhost:8000; in production, DOMAIN.
+_PROTOCOL: str = urlsplit(str(settings.SITE_URL)).scheme or "http"
 
-# Public, indexable routes (RF-07: Central técnica is indexable).
 _ROUTES = (
     ("/", 1.0, "weekly"),
     ("/projetos", 0.9, "weekly"),
@@ -24,19 +20,25 @@ _ROUTES = (
 )
 
 
-class StaticRouteSitemap(Sitemap):
+class StaticRouteSitemap(Sitemap[tuple[str, float, str]]):
+    """Sitemap of the public routes; each item is ``(path, priority, changefreq)``."""
+
     protocol = _PROTOCOL
 
-    def items(self):
+    def items(self) -> tuple[tuple[str, float, str], ...]:
+        """List the public, indexable routes."""
         return _ROUTES
 
-    def location(self, item):
+    def location(self, item: tuple[str, float, str]) -> str:
+        """Return the path of the route."""
         return item[0]
 
-    def priority(self, item):
+    def priority(self, item: tuple[str, float, str]) -> float:
+        """Return the relative priority, 0.0 to 1.0."""
         return item[1]
 
-    def changefreq(self, item):
+    def changefreq(self, item: tuple[str, float, str]) -> str:
+        """Return the expected change frequency (``weekly``, ``monthly``, ...)."""
         return item[2]
 
 

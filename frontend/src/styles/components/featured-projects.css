@@ -1,0 +1,57 @@
+/* =============================================================================
+   Featured projects: proof strip inside the services section, with the
+   covers of the published projects (no 3D on the home page, RF-03).
+   ========================================================================== */
+
+@layer components {
+  /* --- Strip ------------------------------------------------------------------------ */
+  .featured-projects {
+    @apply mt-20;
+  }
+
+  .featured-projects__head {
+    @apply flex flex-wrap items-end justify-between gap-4;
+  }
+
+  .featured-projects__title {
+    @apply font-display text-2xl font-bold sm:text-[1.75rem];
+  }
+
+  .featured-projects__all {
+    @apply inline-flex min-h-11 items-center font-semibold;
+  }
+
+  .featured-projects__list {
+    @apply mt-8 grid gap-6 md:grid-cols-3;
+  }
+
+  /* --- Project link ------------------------------------------------------------------- */
+  .featured-project {
+    @apply block rounded-[var(--radius-md)];
+  }
+
+  .featured-project__media {
+    @apply aspect-[4/3] overflow-hidden rounded-[var(--radius-md)] bg-surface-soft;
+  }
+
+  .featured-project__cover {
+    @apply h-full w-full object-cover transition-transform duration-300 ease-out;
+  }
+
+  .featured-project__title {
+    @apply mt-4 font-display text-lg font-bold leading-snug;
+  }
+
+  /* Hovering the link zooms the cover and grows the title underline. */
+  @media (hover: hover) {
+    .featured-project:hover .featured-project__cover {
+      @apply scale-[1.03];
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .featured-project:hover .text-link {
+      background-size: 100% 2px;
+    }
+  }
+}

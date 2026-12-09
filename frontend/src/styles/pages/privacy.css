@@ -1,0 +1,97 @@
+/* =============================================================================
+   Privacy policy page (RF-13): the policy text is Markdown rendered on the
+   server, so its elements are styled through the .policy-content container.
+   ========================================================================== */
+
+@layer components {
+  /* --- Page ------------------------------------------------------------------------------ */
+  .privacy {
+    @apply py-14;
+  }
+
+  .privacy__version {
+    @apply text-sm;
+  }
+
+  .privacy__loading {
+    @apply text-lg text-fg-soft;
+  }
+
+  .privacy__message {
+    @apply max-w-[68ch] text-lg text-fg-soft;
+  }
+
+  /* --- Policy content ----------------------------------------------------------------------- */
+  .policy-content {
+    max-width: 72ch;
+    color: var(--color-fg-soft);
+    font-size: 1rem;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+
+  .policy-content h2 {
+    margin: 2.5rem 0 0.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-fg);
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .policy-content h3 {
+    margin: 1.5rem 0 0.5rem;
+    color: var(--color-fg);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .policy-content p {
+    margin: 0.75rem 0;
+  }
+
+  .policy-content a {
+    color: var(--color-fg);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .policy-content strong {
+    font-weight: 700;
+  }
+
+  .policy-content code {
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-soft);
+    font-size: 0.85em;
+  }
+
+  /* --- Lists ---------------------------------------------------------------------------- */
+  .policy-content ul {
+    margin: 0.75rem 0 0.75rem 1.25rem;
+    list-style: disc;
+  }
+
+  .policy-content li {
+    margin: 0.25rem 0;
+  }
+
+  /* --- Tables ---------------------------------------------------------------------------
+     Scroll sideways instead of overflowing at 320 px (reflow, RNF-04). */
+  .policy-content table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.875rem;
+  }
+
+  .policy-content td,
+  .policy-content th {
+    border: 1px solid var(--color-border);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+  }
+}

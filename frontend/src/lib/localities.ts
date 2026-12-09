@@ -44,8 +44,11 @@ export const STATES_FALLBACK: StateOption[] = [
 let statesPromise: Promise<StateOption[]> | null = null;
 const citiesCache = new Map<string, Promise<string[]>>();
 
+/**
+ * Loads the 27 states for the UF field once per page; resolves to the static
+ * list when the server proxy is unavailable.
+ */
 export function loadStates(): Promise<StateOption[]> {
-  // Promise.resolve().then: a fetch that throws synchronously still falls back.
   statesPromise ??= Promise.resolve()
     .then(() => fetch("/api/localidades/ufs/"))
     .then((response) =>
@@ -60,13 +63,18 @@ export function loadStates(): Promise<StateOption[]> {
   return statesPromise;
 }
 
-/** City names of a UF; resolves to [] when unavailable (free-text city). */
+/**
+ * Loads the city names of a UF; resolves to [] when unavailable (free-text
+ * city).
+ */
 export function loadCities(uf: string): Promise<string[]> {
   if (!uf) return Promise.resolve([]);
   let pending = citiesCache.get(uf);
   if (!pending) {
     pending = Promise.resolve()
-      .then(() => fetch(`/api/localidades/ufs/${encodeURIComponent(uf)}/municipios/`))
+      .then(() =>
+        fetch(`/api/localidades/ufs/${encodeURIComponent(uf)}/municipios/`),
+      )
       .then((response) =>
         response.ok ? response.json() : Promise.reject(response.status),
       )
@@ -76,7 +84,7 @@ export function loadCities(uf: string): Promise<string[]> {
           : [],
       )
       .catch(() => {
-        citiesCache.delete(uf); // allow a retry later
+        citiesCache.delete(uf);
         return [];
       });
     citiesCache.set(uf, pending);
@@ -84,13 +92,13 @@ export function loadCities(uf: string): Promise<string[]> {
   return pending;
 }
 
-/** Test helper: forget cached lists between tests. */
+/** Forgets the cached lists between tests (test helper). */
 export function resetLocalitiesCache(): void {
   statesPromise = null;
   citiesCache.clear();
 }
 
-/** Accent- and case-insensitive key ("São João" → "sao joao"). */
+/** Builds an accent- and case-insensitive key ("São João" → "sao joao"). */
 export function foldText(text: string): string {
   return text
     .normalize("NFD")
@@ -99,7 +107,10 @@ export function foldText(text: string): string {
     .trim();
 }
 
-/** Prefix matches first, then word/substring matches; capped. */
+/**
+ * Filters the cities: prefix matches first, then word/substring matches;
+ * capped.
+ */
 export function filterCities(
   cities: string[],
   query: string,

@@ -39,10 +39,13 @@ class ContactMessage(TimeStampedModel):
         "IP (hash)", max_length=64, help_text="SHA-256 do IP com sal (RNF-08)."
     )
 
-    class Meta:
+    class Meta(TimeStampedModel.Meta):
+        """Newest first; Portuguese names in the Admin."""
+
         ordering = ("-created_at",)
         verbose_name = "Mensagem de contato"
         verbose_name_plural = "Mensagens de contato"
 
     def __str__(self) -> str:
+        """Return the company and e-mail, as listed in the Admin."""
         return f"{self.company} ({self.email})"

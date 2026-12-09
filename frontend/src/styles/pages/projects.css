@@ -1,0 +1,58 @@
+/* =============================================================================
+   Projects page (RF-03): card grid, loading skeleton and empty state. The
+   card and the modal have their own files.
+   ========================================================================== */
+
+@layer components {
+  /* --- Grid --------------------------------------------------------------------------- */
+  .projects {
+    @apply py-14;
+  }
+
+  .projects__grid {
+    @apply grid gap-6 md:grid-cols-2 xl:grid-cols-3;
+  }
+
+  /* Reserved height: the loading -> grid swap does not shift the footer (CLS). */
+  .projects__grid--loading {
+    @apply min-h-[480px];
+  }
+
+  /* --- Loading skeleton ---------------------------------------------------------------- */
+  .project-skeleton {
+    @apply animate-pulse rounded-[var(--radius-md)] border border-border bg-surface;
+  }
+
+  .project-skeleton__media {
+    @apply aspect-[4/3] bg-surface-soft;
+  }
+
+  .project-skeleton__body {
+    @apply space-y-3 p-6;
+  }
+
+  .project-skeleton__line {
+    @apply rounded bg-surface-soft;
+  }
+
+  .project-skeleton__line--title {
+    @apply h-5 w-2/3;
+  }
+
+  .project-skeleton__line--text {
+    @apply h-4 w-full;
+  }
+
+  /* --- Empty state ---------------------------------------------------------------------- */
+  .projects-empty {
+    @apply rounded-[var(--radius-md)] border border-dashed border-border bg-surface px-6 py-14 text-center;
+  }
+
+  .projects-empty__text {
+    @apply mx-auto max-w-xl text-lg text-fg-soft;
+  }
+
+  .projects-empty__cta {
+    @apply mt-6;
+  }
+}

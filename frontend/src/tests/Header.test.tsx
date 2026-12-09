@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import Header from "../components/Header";
 import { NAV_ITEMS } from "../app/navItems";
 
+/** Renders the header with `route` as the current location. */
 function renderHeader(route: string) {
   return render(
     <MemoryRouter initialEntries={[route]}>
@@ -16,15 +17,21 @@ describe("Header (RF-01)", () => {
   it("renders the four nav items in the defined order (no Contato)", () => {
     renderHeader("/");
     const labels = NAV_ITEMS.map((item) => item.label);
-    expect(labels).toEqual(["Sobre", "Projetos", "Central técnica", "Seja um cliente"]);
-    expect(screen.queryByRole("link", { name: "Contato" })).not.toBeInTheDocument();
-    // With the menu closed only the desktop nav links exist.
+    expect(labels).toEqual([
+      "Sobre",
+      "Projetos",
+      "Central técnica",
+      "Seja um cliente",
+    ]);
+    expect(
+      screen.queryByRole("link", { name: "Contato" }),
+    ).not.toBeInTheDocument();
     let previousIndex = -1;
     for (const label of labels) {
       const link = screen.getByRole<HTMLAnchorElement>("link", { name: label });
-      const currentIndex = Array.from(document.querySelectorAll<HTMLAnchorElement>("a")).indexOf(
-        link,
-      );
+      const currentIndex = Array.from(
+        document.querySelectorAll<HTMLAnchorElement>("a"),
+      ).indexOf(link);
       expect(currentIndex).toBeGreaterThan(previousIndex);
       previousIndex = currentIndex;
     }
@@ -40,12 +47,17 @@ describe("Header (RF-01)", () => {
 
   it("home item is active only on /", () => {
     renderHeader("/");
-    expect(screen.getByRole("link", { name: "Sobre" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Sobre" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   });
 
   it("home item is not active on a nested route", () => {
     renderHeader("/central-tecnica");
-    expect(screen.getByRole("link", { name: "Sobre" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Sobre" })).not.toHaveAttribute(
+      "aria-current",
+    );
   });
 
   it("renders the CTA pointing to /seja-cliente", () => {

@@ -6,7 +6,11 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { PerspectiveCamera, WebGLRenderer } from "three";
-import { createControls, createResizeObserver, type ControlsBundle } from "./controls";
+import {
+  createControls,
+  createResizeObserver,
+  type ControlsBundle,
+} from "./controls";
 
 export interface SceneBundle {
   scene: THREE.Scene;
@@ -17,6 +21,10 @@ export interface SceneBundle {
   resizeObserver: ResizeObserver;
 }
 
+/**
+ * Builds the scene, camera, lights, renderer and controls for a container,
+ * and resizes them with it (DPR capped, see the file header).
+ */
 export function createScene(
   container: HTMLElement,
   interactive: boolean,

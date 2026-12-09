@@ -8,7 +8,7 @@ on:
 
 jobs:
   lint:
-    name: Lint (ruff)
+    name: Lint (ruff, pyright)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,6 +22,10 @@ jobs:
         run: ruff check .
       - name: ruff format --check
         run: ruff format --check .
+      # Same engine and level as Pylance strict ([tool.pyright] in pyproject).
+      # --pythonpath points at the runner's Python, where the stubs are installed.
+      - name: pyright (strict)
+        run: npx --yes pyright@1.1.414 --pythonpath "$(which python)"
 
   django:
     name: Django (migrations, tests, coverage)
@@ -96,6 +100,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Prettier
+        run: npm run format:check
       - name: eslint
         run: npm run lint
       - name: tsc --noEmit

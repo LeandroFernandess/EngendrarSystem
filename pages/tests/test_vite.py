@@ -20,18 +20,23 @@ MANIFEST = {
 }
 
 
-def render_tag(**overrides):
+def render_tag() -> str:
+    """Render the vite_assets tag."""
     return Template("{% load vite %}{% vite_assets %}").render(Context())
 
 
 class ViteAssetsTagTests(SimpleTestCase):
+    """vite_assets: dev server and manifest modes (D-02)."""
+
     def test_dev_mode_emits_vite_dev_server_scripts(self):
+        """Dev mode loads the Vite client and entry from the dev server."""
         with override_settings(DEBUG=True, VITE_DEV_MODE=True):
             html = render_tag()
         self.assertIn('src="http://localhost:5173/@vite/client"', html)
         self.assertIn('src="http://localhost:5173/src/main.tsx"', html)
 
     def test_dev_mode_ignored_when_debug_false(self):
+        """Dev mode is ignored when DEBUG is off."""
         with tempfile.TemporaryDirectory() as tmp:
             with override_settings(
                 DEBUG=False, VITE_DEV_MODE=True, FRONTEND_DIST_DIR=Path(tmp) / "missing"
@@ -41,6 +46,7 @@ class ViteAssetsTagTests(SimpleTestCase):
         self.assertIn("vite build not found", html)
 
     def test_build_mode_emits_manifest_assets(self):
+        """Build mode emits the hashed assets of the manifest."""
         with tempfile.TemporaryDirectory() as tmp:
             dist = Path(tmp)
             (dist / ".vite").mkdir()
@@ -55,12 +61,14 @@ class ViteAssetsTagTests(SimpleTestCase):
         self.assertIn('<link rel="stylesheet" href="/static/assets/chunk-shared-def456.css">', html)
 
     def test_missing_manifest_renders_comment(self):
+        """Without a manifest the tag renders an HTML comment."""
         with tempfile.TemporaryDirectory() as tmp:
             with override_settings(DEBUG=False, VITE_DEV_MODE=False, FRONTEND_DIST_DIR=Path(tmp)):
                 html = render_tag()
         self.assertIn("vite build not found", html)
 
     def test_manifest_without_entry_renders_comment(self):
+        """A manifest without the entry renders an HTML comment."""
         with tempfile.TemporaryDirectory() as tmp:
             dist = Path(tmp)
             (dist / ".vite").mkdir()

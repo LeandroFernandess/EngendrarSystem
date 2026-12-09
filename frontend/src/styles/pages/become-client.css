@@ -1,0 +1,19 @@
+/* =============================================================================
+   Become a client page (RF-10): lead form beside the contact aside. Field
+   styles live in components/forms.css.
+   ========================================================================== */
+
+@layer components {
+  .lead-page {
+    @apply grid gap-12 py-14 lg:grid-cols-[1fr_22rem] lg:gap-16 lg:py-20;
+  }
+
+  .lead-form {
+    @apply max-w-3xl gap-10;
+  }
+
+  /* UF beside the city: a narrow column for the two-letter state. */
+  .form__row--location {
+    @apply sm:grid-cols-[14rem_1fr];
+  }
+}

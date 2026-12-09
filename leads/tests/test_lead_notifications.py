@@ -7,6 +7,7 @@ from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
+from base.tests.helpers import html_alternative
 from leads import notifications
 from leads.models import DemandType, DesiredDeadline, Lead, Segment, Service, Status
 
@@ -23,9 +24,10 @@ def seed_services():
     )
 
 
-def make_lead(**overrides) -> Lead:
+def make_lead(**overrides: object) -> Lead:
+    """Save a lead with valid data and one service."""
     seed_services()
-    defaults = {
+    defaults: dict[str, object] = {
         "cnpj": "11222333000181",
         "legal_name": "Metalúrgica São Paulo Ltda",
         "contact_name": "Ana Ferreira",
@@ -49,7 +51,10 @@ def make_lead(**overrides) -> Lead:
 
 
 class LeadEmailTests(TestCase):
+    """Lead notification e-mail (RF-11)."""
+
     def test_valid_lead_sends_exactly_one_email_with_admin_link(self):
+        """Valid lead sends exactly one email with Admin link."""
         lead = make_lead()
         self.assertTrue(notifications.send_notification(lead))
         self.assertEqual(len(mail.outbox), 1)
@@ -58,7 +63,7 @@ class LeadEmailTests(TestCase):
         self.assertEqual(email.reply_to, [lead.email])
         self.assertIn("11.222.333/0001-81", email.body)
         self.assertIn("Metalúrgica", email.body)
-        html = email.alternatives[0][0]
+        html = html_alternative(email)
         self.assertIn("Metalúrgica São Paulo Ltda", html)
 
     @override_settings(
@@ -66,15 +71,18 @@ class LeadEmailTests(TestCase):
         NOTIFICATION_RECIPIENTS=["equipe@engendrar.example", "teste@engendrar.example"],
     )
     def test_lead_email_goes_to_email_host_user_first_without_duplicates(self):
+        """EMAIL_HOST_USER comes first and repeated recipients are dropped."""
         lead = make_lead()
         self.assertTrue(notifications.send_notification(lead))
         self.assertEqual(mail.outbox[0].to, ["teste@engendrar.example", "equipe@engendrar.example"])
 
     @override_settings(EMAIL_HOST_USER="", NOTIFICATION_RECIPIENTS=["equipe@engendrar.example"])
     def test_blank_email_host_user_keeps_the_notification_recipients(self):
+        """Without EMAIL_HOST_USER only NOTIFICATION_RECIPIENTS receive it."""
         self.assertEqual(notifications.lead_recipients(), ["equipe@engendrar.example"])
 
     def test_subject_header_injection_is_neutralized(self):
+        """Subject header injection is neutralized."""
         lead = make_lead(legal_name="Fábrica\r\nBcc: x@y.com")
         self.assertTrue(notifications.send_notification(lead))
         email = mail.outbox[0]
@@ -83,13 +91,15 @@ class LeadEmailTests(TestCase):
         self.assertFalse(any(key.lower() == "bcc" for key in email.extra_headers))
 
     def test_html_body_escapes_user_content(self):
+        """HTML body escapes user content."""
         lead = make_lead(description="<script>alert(1)</script> descrição")
         self.assertTrue(notifications.send_notification(lead))
-        html = mail.outbox[0].alternatives[0][0]
+        html = html_alternative(mail.outbox[0])
         self.assertIn("&lt;script&gt;", html)
         self.assertNotIn("<script>alert(1)</script>", html)
 
     def test_failure_keeps_notified_at_null_and_logs_without_personal_data(self):
+        """A failed send keeps notified_at empty and logs only the pk."""
         lead = make_lead()
         with patch("leads.notifications.EmailMultiAlternatives.send", side_effect=OSError("down")):
             self.assertFalse(notifications.send_notification(lead))
@@ -98,6 +108,7 @@ class LeadEmailTests(TestCase):
         self.assertEqual(len(mail.outbox), 0)
 
     def test_resend_command_sends_pending(self):
+        """The resend command also delivers pending leads."""
         lead = make_lead()
         call_command("resend_pending_notifications")
         lead.refresh_from_db()

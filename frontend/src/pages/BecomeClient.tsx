@@ -7,7 +7,11 @@ import PageHeader from "../components/PageHeader";
 import { maskPhone } from "../lib/contactValidation";
 import { maskCnpj } from "../lib/cnpj";
 import { postJson } from "../lib/api";
-import { loadStates, STATES_FALLBACK, type StateOption } from "../lib/localities";
+import {
+  loadStates,
+  STATES_FALLBACK,
+  type StateOption,
+} from "../lib/localities";
 import {
   CITY_MAX,
   CONTACT_NAME_MAX,
@@ -62,12 +66,24 @@ const SEGMENTS: Array<[string, string]> = [
 ];
 
 const SERVICES: Array<[string, string]> = [
-  ["mechanical_design", "Desenvolvimento de projetos mecânicos, máquinas e dispositivos"],
+  [
+    "mechanical_design",
+    "Desenvolvimento de projetos mecânicos, máquinas e dispositivos",
+  ],
   ["modeling_detailing", "Modelagem 3D e detalhamento técnico para fabricação"],
-  ["components_assemblies", "Desenvolvimento de componentes e conjuntos mecânicos"],
+  [
+    "components_assemblies",
+    "Desenvolvimento de componentes e conjuntos mecânicos",
+  ],
   ["steel_structures", "Projetos e documentação de estruturas metálicas"],
-  ["bom_documentation", "Elaboração de listas de materiais e documentação técnica"],
-  ["technical_support", "Apoio técnico às equipes de engenharia e manutenção industrial"],
+  [
+    "bom_documentation",
+    "Elaboração de listas de materiais e documentação técnica",
+  ],
+  [
+    "technical_support",
+    "Apoio técnico às equipes de engenharia e manutenção industrial",
+  ],
 ];
 
 const DEADLINES: Array<[string, string]> = [
@@ -90,7 +106,10 @@ const REFERRALS: Array<[string, string]> = [
 
 const DRAFT_KEY = "lead-draft";
 
-
+/**
+ * "Seja um cliente" page (RF-10): lead form with mirrored validation, IBGE
+ * localities and a session draft, beside the WhatsApp aside.
+ */
 export default function BecomeClient() {
   const [values, setValues] = useState<LeadValues>(() => {
     try {
@@ -102,14 +121,16 @@ export default function BecomeClient() {
     return EMPTY;
   });
   const [errors, setErrors] = useState<LeadErrors>({});
-  const [status, setStatus] = useState<{ kind: "success" | "error" | "sending" | null; text: string }>({
+  const [status, setStatus] = useState<{
+    kind: "success" | "error" | "sending" | null;
+    text: string;
+  }>({
     kind: null,
     text: "",
   });
   const formRef = useRef<HTMLFormElement>(null);
   const [states, setStates] = useState<StateOption[]>(STATES_FALLBACK);
 
-  // UF list from IBGE (same-origin proxy); the static list covers failures.
   useEffect(() => {
     let current = true;
     loadStates().then((list) => {
@@ -120,11 +141,12 @@ export default function BecomeClient() {
     };
   }, []);
 
-  // Draft in sessionStorage (RF-10): survives opening the privacy policy in
-  // the same tab; removed after a successful send (form is blank again).
   useEffect(() => {
     const isBlank =
-      !values.cnpj && !values.contact_name && !values.email && !values.description;
+      !values.cnpj &&
+      !values.contact_name &&
+      !values.email &&
+      !values.description;
     try {
       if (isBlank) sessionStorage.removeItem(DRAFT_KEY);
       else sessionStorage.setItem(DRAFT_KEY, JSON.stringify(values));
@@ -133,7 +155,10 @@ export default function BecomeClient() {
     }
   }, [values]);
 
-  const setField = <K extends keyof LeadValues>(name: K, value: LeadValues[K]) => {
+  const setField = <K extends keyof LeadValues>(
+    name: K,
+    value: LeadValues[K],
+  ) => {
     setValues((current) => ({ ...current, [name]: value }));
     setErrors((current) => {
       if (!current[name]) return current;
@@ -150,7 +175,9 @@ export default function BecomeClient() {
     const firstInvalid = (Object.keys(found) as Array<keyof LeadValues>)[0];
     if (firstInvalid) {
       setStatus({ kind: "error", text: "Verifique os campos destacados." });
-      formRef.current?.querySelector<HTMLElement>(`#lead-${firstInvalid}`)?.focus();
+      formRef.current
+        ?.querySelector<HTMLElement>(`#lead-${firstInvalid}`)
+        ?.focus();
       return;
     }
     setStatus({ kind: "sending", text: "Enviando…" });
@@ -206,7 +233,16 @@ export default function BecomeClient() {
   ) => (
     <div className="field">
       <label htmlFor={`lead-${name}`}>
-        {label} <span className="req">{options.type === "email" || name === "cnpj" || name === "phone" ? "*" : name === "trade_name" || name === "job_title" || name === "referral_source" ? "" : "*"}</span>
+        {label}{" "}
+        <span className="req">
+          {options.type === "email" || name === "cnpj" || name === "phone"
+            ? "*"
+            : name === "trade_name" ||
+                name === "job_title" ||
+                name === "referral_source"
+              ? ""
+              : "*"}
+        </span>
       </label>
       <input
         type={options.type ?? "text"}
@@ -216,7 +252,8 @@ export default function BecomeClient() {
         onChange={(event: ChangeEvent<HTMLInputElement>) =>
           setField(
             name,
-            (options.onBeforeChange?.(event.target.value) ?? event.target.value) as never,
+            (options.onBeforeChange?.(event.target.value) ??
+              event.target.value) as never,
           )
         }
         maxLength={options.maxLength}
@@ -263,266 +300,345 @@ export default function BecomeClient() {
 
   return (
     <>
-    <PageHeader title="Seja um cliente">
-      Formulário para indústrias, fabricantes, equipes de engenharia e
-      manutenção e parceiros de fabricação. Respondemos em até 1 dia útil.
-    </PageHeader>
-    <section className="shell grid gap-12 py-14 lg:grid-cols-[1fr_22rem] lg:gap-16 lg:py-20">
-      <form ref={formRef} className="contact-form max-w-3xl gap-10" onSubmit={handleSubmit} noValidate>
-        <p className="form-notice">
-          Os dados preenchidos abaixo servem para facilitar o nosso contato e
-          identificar a sua necessidade com precisão.
-        </p>
-        {/* Honeypot (RF-10): hidden from real users; empty on legitimate sends. */}
-        <div aria-hidden="true" className="hp-field">
-          <label htmlFor="lead-website">Website</label>
-          <input type="text" id="lead-website" name="website" tabIndex={-1} autoComplete="off" value="" onChange={() => undefined} readOnly />
-        </div>
-
-        <fieldset className="form-group">
-        <legend>Empresa</legend>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {textField("cnpj", "CNPJ", { maxLength: 18, autoComplete: "off", placeholder: "00.000.000/0000-00", onBeforeChange: maskCnpj })}
-          {textField("legal_name", "Razão social", { maxLength: LEGAL_NAME_MAX, autoComplete: "organization" })}
-        </div>
-        {textField("trade_name", "Nome fantasia", { maxLength: TRADE_NAME_MAX })}
-        </fieldset>
-
-        <fieldset className="form-group">
-        <legend>Contato</legend>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {textField("contact_name", "Nome do responsável", { maxLength: CONTACT_NAME_MAX, autoComplete: "name" })}
-          {textField("job_title", "Cargo", { maxLength: JOB_TITLE_MAX })}
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {textField("email", "E-mail corporativo", { type: "email", maxLength: 254, autoComplete: "email" })}
-          {textField("phone", "Telefone / WhatsApp", { type: "tel", maxLength: 16, autoComplete: "tel", placeholder: "(31) 9 1234-1234", onBeforeChange: maskPhone })}
-        </div>
-        {/* UF first: the city list (IBGE) depends on it. */}
-        <div className="grid gap-4 sm:grid-cols-[14rem_1fr]">
-          <div className="field">
-            <label htmlFor="lead-state">
-              UF <span className="req">*</span>
-            </label>
-            <select
-              id="lead-state"
-              name="state"
-              value={values.state}
-              onChange={(event) => {
-                const next = event.target.value;
-                // A city typed for another UF no longer applies.
-                if (next !== values.state) setField("city", "");
-                setField("state", next);
-              }}
-              aria-describedby="lead-state-error"
-              aria-invalid={errors.state ? true : undefined}
-            >
-              <option value="">Selecione…</option>
-              {states.map((state) => (
-                <option key={state.sigla} value={state.sigla}>
-                  {state.nome} ({state.sigla})
-                </option>
-              ))}
-            </select>
-            <span className="field-error" id="lead-state-error" role="alert">
-              {errors.state ?? ""}
-            </span>
-          </div>
-          <div className="field">
-            <label htmlFor="lead-city">
-              Cidade <span className="req">*</span>
-            </label>
-            <CityCombobox
-              uf={values.state}
-              value={values.city}
-              onChange={(city) => setField("city", city)}
-              maxLength={CITY_MAX}
-              invalid={Boolean(errors.city)}
-            />
-            <span className="field-error" id="lead-city-error" role="alert">
-              {errors.city ?? ""}
-            </span>
-          </div>
-        </div>
-        </fieldset>
-
-        <fieldset className="form-group">
-        <legend>Demanda</legend>
-        {selectField("segment", "Segmento de atuação", SEGMENTS)}
-        {values.segment === "other" && (
-          <div className="field">
-            <label htmlFor="lead-segment_other">
-              Qual segmento? <span className="req">*</span>
-            </label>
+      <PageHeader title="Seja um cliente">
+        Formulário para indústrias, fabricantes, equipes de engenharia e
+        manutenção e parceiros de fabricação. Respondemos em até 1 dia útil.
+      </PageHeader>
+      <section className="shell lead-page">
+        <form
+          ref={formRef}
+          className="form lead-form"
+          onSubmit={handleSubmit}
+          noValidate
+        >
+          <p className="form-notice">
+            Os dados preenchidos abaixo servem para facilitar o nosso contato e
+            identificar a sua necessidade com precisão.
+          </p>
+          {/* Honeypot (RF-10): hidden from real users; empty on legitimate sends. */}
+          <div aria-hidden="true" className="hp-field">
+            <label htmlFor="lead-website">Website</label>
             <input
               type="text"
-              id="lead-segment_other"
-              name="segment_other"
-              value={values.segment_other}
-              onChange={(event) => setField("segment_other", event.target.value)}
-              maxLength={SEGMENT_OTHER_MAX}
-              aria-describedby="lead-segment_other-error"
-              aria-invalid={errors.segment_other ? true : undefined}
+              id="lead-website"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              value=""
+              onChange={() => undefined}
+              readOnly
             />
-            <span className="field-error" id="lead-segment_other-error" role="alert">
-              {errors.segment_other ?? ""}
-            </span>
           </div>
-        )}
-        <fieldset className="field">
-          <legend>
-            Serviços de interesse <span className="req">*</span>
-          </legend>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {SERVICES.map(([code, label]) => (
-              <label key={code} className="choice">
+
+          <fieldset className="form-group">
+            <legend>Empresa</legend>
+            <div className="form__row">
+              {textField("cnpj", "CNPJ", {
+                maxLength: 18,
+                autoComplete: "off",
+                placeholder: "00.000.000/0000-00",
+                onBeforeChange: maskCnpj,
+              })}
+              {textField("legal_name", "Razão social", {
+                maxLength: LEGAL_NAME_MAX,
+                autoComplete: "organization",
+              })}
+            </div>
+            {textField("trade_name", "Nome fantasia", {
+              maxLength: TRADE_NAME_MAX,
+            })}
+          </fieldset>
+
+          <fieldset className="form-group">
+            <legend>Contato</legend>
+            <div className="form__row">
+              {textField("contact_name", "Nome do responsável", {
+                maxLength: CONTACT_NAME_MAX,
+                autoComplete: "name",
+              })}
+              {textField("job_title", "Cargo", { maxLength: JOB_TITLE_MAX })}
+            </div>
+            <div className="form__row">
+              {textField("email", "E-mail corporativo", {
+                type: "email",
+                maxLength: 254,
+                autoComplete: "email",
+              })}
+              {textField("phone", "Telefone / WhatsApp", {
+                type: "tel",
+                maxLength: 16,
+                autoComplete: "tel",
+                placeholder: "(31) 9 1234-1234",
+                onBeforeChange: maskPhone,
+              })}
+            </div>
+            {/* UF first: the city list (IBGE) depends on it. */}
+            <div className="form__row form__row--location">
+              <div className="field">
+                <label htmlFor="lead-state">
+                  UF <span className="req">*</span>
+                </label>
+                <select
+                  id="lead-state"
+                  name="state"
+                  value={values.state}
+                  onChange={(event) => {
+                    const next = event.target.value;
+                    if (next !== values.state) setField("city", "");
+                    setField("state", next);
+                  }}
+                  aria-describedby="lead-state-error"
+                  aria-invalid={errors.state ? true : undefined}
+                >
+                  <option value="">Selecione…</option>
+                  {states.map((state) => (
+                    <option key={state.sigla} value={state.sigla}>
+                      {state.nome} ({state.sigla})
+                    </option>
+                  ))}
+                </select>
+                <span
+                  className="field-error"
+                  id="lead-state-error"
+                  role="alert"
+                >
+                  {errors.state ?? ""}
+                </span>
+              </div>
+              <div className="field">
+                <label htmlFor="lead-city">
+                  Cidade <span className="req">*</span>
+                </label>
+                <CityCombobox
+                  uf={values.state}
+                  value={values.city}
+                  onChange={(city) => setField("city", city)}
+                  maxLength={CITY_MAX}
+                  invalid={Boolean(errors.city)}
+                />
+                <span className="field-error" id="lead-city-error" role="alert">
+                  {errors.city ?? ""}
+                </span>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset className="form-group">
+            <legend>Demanda</legend>
+            {selectField("segment", "Segmento de atuação", SEGMENTS)}
+            {values.segment === "other" && (
+              <div className="field">
+                <label htmlFor="lead-segment_other">
+                  Qual segmento? <span className="req">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="lead-segment_other"
+                  name="segment_other"
+                  value={values.segment_other}
+                  onChange={(event) =>
+                    setField("segment_other", event.target.value)
+                  }
+                  maxLength={SEGMENT_OTHER_MAX}
+                  aria-describedby="lead-segment_other-error"
+                  aria-invalid={errors.segment_other ? true : undefined}
+                />
+                <span
+                  className="field-error"
+                  id="lead-segment_other-error"
+                  role="alert"
+                >
+                  {errors.segment_other ?? ""}
+                </span>
+              </div>
+            )}
+            <fieldset className="field">
+              <legend>
+                Serviços de interesse <span className="req">*</span>
+              </legend>
+              <div className="form__choices">
+                {SERVICES.map(([code, label]) => (
+                  <label key={code} className="choice">
+                    <input
+                      type="checkbox"
+                      name="services"
+                      value={code}
+                      checked={values.services.includes(code)}
+                      onChange={(event) =>
+                        setField(
+                          "services",
+                          event.target.checked
+                            ? [...values.services, code]
+                            : values.services.filter((code_) => code_ !== code),
+                        )
+                      }
+                    />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+              <span
+                className="field-error"
+                id="lead-services-error"
+                role="alert"
+              >
+                {errors.services ?? ""}
+              </span>
+            </fieldset>
+
+            <fieldset className="field">
+              <legend>
+                Tipo de demanda <span className="req">*</span>
+              </legend>
+              <span className="field-hint" id="lead-demand_type-hint">
+                Toque de novo na opção marcada para desmarcá-la.
+              </span>
+              <div className="form__choices form__choices--compact">
+                {[
+                  ["one_off", "Pontual"],
+                  ["recurring", "Recorrente"],
+                ].map(([code, label]) => (
+                  <label key={code} className="choice choice--center">
+                    <input
+                      type="radio"
+                      name="demand_type"
+                      value={code}
+                      checked={values.demand_type === code}
+                      aria-describedby="lead-demand_type-hint"
+                      onChange={() => setField("demand_type", code)}
+                      onClick={() => {
+                        if (values.demand_type === code)
+                          setField("demand_type", "");
+                      }}
+                    />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+              <span
+                className="field-error"
+                id="lead-demand_type-error"
+                role="alert"
+              >
+                {errors.demand_type ?? ""}
+              </span>
+            </fieldset>
+
+            {selectField("desired_deadline", "Prazo desejado", DEADLINES)}
+
+            <div className="field">
+              <label htmlFor="lead-description">
+                Descrição da necessidade <span className="req">*</span>
+              </label>
+              <textarea
+                id="lead-description"
+                name="description"
+                value={values.description}
+                onChange={(event) =>
+                  setField("description", event.target.value)
+                }
+                maxLength={DESCRIPTION_MAX}
+                rows={6}
+                aria-describedby="lead-description-counter lead-description-error"
+                aria-invalid={errors.description ? true : undefined}
+              />
+              <span
+                className="field-counter"
+                id="lead-description-counter"
+                aria-live="polite"
+              >
+                {descriptionCount} / {DESCRIPTION_MAX}
+              </span>
+              <span
+                className="field-error"
+                id="lead-description-error"
+                role="alert"
+              >
+                {errors.description ?? ""}
+              </span>
+            </div>
+          </fieldset>
+
+          <fieldset className="form-group">
+            <legend>Confirmação</legend>
+            <div className="field">
+              <label htmlFor="lead-referral_source">
+                Como conheceu a Engendrar
+              </label>
+              <select
+                id="lead-referral_source"
+                name="referral_source"
+                value={values.referral_source}
+                onChange={(event) =>
+                  setField("referral_source", event.target.value)
+                }
+                aria-describedby="lead-referral_source-error"
+              >
+                <option value="">Selecione…</option>
+                {REFERRALS.map(([code, label]) => (
+                  <option key={code} value={code}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="field">
+              <label className="choice" htmlFor="lead-privacy_consent">
                 <input
                   type="checkbox"
-                  name="services"
-                  value={code}
-                  checked={values.services.includes(code)}
+                  id="lead-privacy_consent"
+                  name="privacy_consent"
+                  checked={values.privacy_consent}
                   onChange={(event) =>
-                    setField(
-                      "services",
-                      event.target.checked
-                        ? [...values.services, code]
-                        : values.services.filter((code_) => code_ !== code),
-                    )
+                    setField("privacy_consent", event.target.checked)
                   }
+                  aria-describedby="lead-privacy_consent-error"
+                  aria-invalid={errors.privacy_consent ? true : undefined}
                 />
-                <span>{label}</span>
+                <span>
+                  Li e concordo com a{" "}
+                  <Link to="/politica-de-privacidade" className="form__link">
+                    Política de Privacidade
+                  </Link>{" "}
+                  e autorizo o contato da Engendrar sobre esta solicitação.
+                </span>
               </label>
-            ))}
-          </div>
-          <span className="field-error" id="lead-services-error" role="alert">
-            {errors.services ?? ""}
-          </span>
-        </fieldset>
+              <span
+                className="field-error"
+                id="lead-privacy_consent-error"
+                role="alert"
+              >
+                {errors.privacy_consent ?? ""}
+              </span>
+            </div>
+          </fieldset>
 
-        <fieldset className="field">
-          <legend>
-            Tipo de demanda <span className="req">*</span>
-          </legend>
-          <span className="field-hint" id="lead-demand_type-hint">
-            Toque de novo na opção marcada para desmarcá-la.
-          </span>
-          <div className="grid grid-cols-2 gap-2 sm:max-w-sm">
-            {[
-              ["one_off", "Pontual"],
-              ["recurring", "Recorrente"],
-            ].map(([code, label]) => (
-              <label key={code} className="choice items-center">
-                <input
-                  type="radio"
-                  name="demand_type"
-                  value={code}
-                  checked={values.demand_type === code}
-                  aria-describedby="lead-demand_type-hint"
-                  onChange={() => setField("demand_type", code)}
-                  // Radios can't be unchecked natively: clicking (or Space on)
-                  // the checked option clears it; the field stays required.
-                  onClick={() => {
-                    if (values.demand_type === code) setField("demand_type", "");
-                  }}
-                />
-                <span>{label}</span>
-              </label>
-            ))}
-          </div>
-          <span className="field-error" id="lead-demand_type-error" role="alert">
-            {errors.demand_type ?? ""}
-          </span>
-        </fieldset>
-
-        {selectField("desired_deadline", "Prazo desejado", DEADLINES)}
-
-        <div className="field">
-          <label htmlFor="lead-description">
-            Descrição da necessidade <span className="req">*</span>
-          </label>
-          <textarea
-            id="lead-description"
-            name="description"
-            value={values.description}
-            onChange={(event) => setField("description", event.target.value)}
-            maxLength={DESCRIPTION_MAX}
-            rows={6}
-            aria-describedby="lead-description-counter lead-description-error"
-            aria-invalid={errors.description ? true : undefined}
-          />
-          <span className="field-counter" id="lead-description-counter" aria-live="polite">
-            {descriptionCount} / {DESCRIPTION_MAX}
-          </span>
-          <span className="field-error" id="lead-description-error" role="alert">
-            {errors.description ?? ""}
-          </span>
-        </div>
-
-        </fieldset>
-
-        <fieldset className="form-group">
-        <legend>Confirmação</legend>
-        <div className="field">
-          <label htmlFor="lead-referral_source">Como conheceu a Engendrar</label>
-          <select
-            id="lead-referral_source"
-            name="referral_source"
-            value={values.referral_source}
-            onChange={(event) => setField("referral_source", event.target.value)}
-            aria-describedby="lead-referral_source-error"
+          <button
+            type="submit"
+            className="btn-primary form__submit"
+            disabled={sending}
           >
-            <option value="">Selecione…</option>
-            {REFERRALS.map(([code, label]) => (
-              <option key={code} value={code}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="field">
-          <label className="choice" htmlFor="lead-privacy_consent">
-            <input
-              type="checkbox"
-              id="lead-privacy_consent"
-              name="privacy_consent"
-              checked={values.privacy_consent}
-              onChange={(event) => setField("privacy_consent", event.target.checked)}
-              aria-describedby="lead-privacy_consent-error"
-              aria-invalid={errors.privacy_consent ? true : undefined}
-            />
-            <span>
-              Li e concordo com a{" "}
-              <Link to="/politica-de-privacidade" className="underline">
-                Política de Privacidade
-              </Link>{" "}
-              e autorizo o contato da Engendrar sobre esta solicitação.
-            </span>
-          </label>
-          <span className="field-error" id="lead-privacy_consent-error" role="alert">
-            {errors.privacy_consent ?? ""}
-          </span>
-        </div>
-
-        </fieldset>
-
-        <button type="submit" className="btn-primary justify-self-start" disabled={sending}>
-          {sending ? "Enviando…" : "Enviar solicitação"}
-        </button>
-        <p
-          className="form-status"
-          id="lead-status"
-          role="status"
-          aria-live="polite"
-          data-kind={status.kind ?? undefined}
-        >
-          {/* While sending, the button already shows "Enviando…": announce it
+            {sending ? "Enviando…" : "Enviar solicitação"}
+          </button>
+          <p
+            className="form-status"
+            id="lead-status"
+            role="status"
+            aria-live="polite"
+            data-kind={status.kind ?? undefined}
+          >
+            {/* While sending, the button already shows "Enviando…": announce it
               to screen readers only, so it is not shown twice. */}
-          {status.kind === "sending" ? <span className="sr-only">{status.text}</span> : status.text}
-        </p>
-      </form>
-      <ContactAside origin="seja-cliente" />
-    </section>
+            {status.kind === "sending" ? (
+              <span className="visually-hidden">{status.text}</span>
+            ) : (
+              status.text
+            )}
+          </p>
+        </form>
+        <ContactAside origin="seja-cliente" />
+      </section>
     </>
   );
 }

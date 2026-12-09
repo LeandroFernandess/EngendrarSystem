@@ -13,17 +13,15 @@ export default function ContactAside({
   origin: "contato" | "seja-cliente";
 }) {
   return (
-    <aside className="order-first lg:order-none lg:sticky lg:top-[calc(var(--spacing-header)+2rem)] lg:self-start">
-      <div className="on-dark rounded-[var(--radius-md)] bg-ink-900 p-6 text-hero-text lg:p-7">
-        <h2 className="font-display text-2xl font-bold leading-tight">
-          Prefere conversar agora?
-        </h2>
-        <p className="mt-3 text-hero-text-muted">
+    <aside className="contact-aside">
+      <div className="on-dark contact-aside__panel">
+        <h2 className="contact-aside__title">Prefere conversar agora?</h2>
+        <p className="contact-aside__text">
           Conte sua demanda pelo WhatsApp e siga a conversa por lá.
         </p>
         <a
           href={`/api/whatsapp/?origem=${origin}`}
-          className="btn-whatsapp mt-6 w-full"
+          className="btn-whatsapp contact-aside__cta"
         >
           <WhatsAppIcon size={20} />
           Conversar pelo WhatsApp

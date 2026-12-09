@@ -16,6 +16,7 @@ export const LEGACY_HASH_ROUTES: Record<string, string> = {
   "#servicos": "/",
 };
 
+/** Maps a legacy portfolio anchor (case-insensitive) to its route, or null. */
 export function routeFromLegacyHash(hash: string): string | null {
   return LEGACY_HASH_ROUTES[hash.toLowerCase()] ?? null;
 }

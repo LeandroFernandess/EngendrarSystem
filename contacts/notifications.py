@@ -13,24 +13,21 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils import timezone
 
-from base.mail import (  # noqa: F401 (re-export)
-    _sent_at_display,  # noqa: F401 (re-export)
-    format_phone_for_display,
-    sanitize_subject,
-)
+from base.mail import format_phone_for_display, sanitize_subject, sent_at_display
+from contacts.models import ContactMessage
 
 logger = logging.getLogger("contacts.notifications")
 
 SUBJECT_MAX_LENGTH = 120
 
 
-def build_contact_email(msg) -> EmailMultiAlternatives:
+def build_contact_email(msg: ContactMessage) -> EmailMultiAlternatives:
     """Build the text+HTML contact e-mail (subject sanitized, body escaped)."""
     subject = sanitize_subject(f"Novo contato — {msg.company}")
     admin_url = f"{settings.SITE_URL}/{settings.ADMIN_URL}"
     context = {
         "message": msg,
-        "sent_at": _sent_at_display(msg.created_at),
+        "sent_at": sent_at_display(msg.created_at),
         "admin_url": admin_url,
         "phone_display": format_phone_for_display(msg.phone),
     }
@@ -47,15 +44,18 @@ def build_contact_email(msg) -> EmailMultiAlternatives:
     return email
 
 
-def send_notification(msg) -> bool:
-    """Send one notification and stamp ``notified_at`` on success (RF-11)."""
+def send_notification(msg: ContactMessage) -> bool:
+    """Send one notification and stamp ``notified_at`` on success (RF-11).
+
+    Returns:
+        True when the message is (or already was) notified, False on failure.
+    """
     if msg.notified_at is not None:
         return True
     try:
         email = build_contact_email(msg)
         email.send(fail_silently=False)
-    except Exception:  # noqa: BLE001 — any provider failure must not lose the message
-        # Log without personal data (RNF-08): only the primary key.
+    except Exception:
         logger.exception("Contact notification failed for message %s", msg.pk)
         return False
     msg.notified_at = timezone.now()

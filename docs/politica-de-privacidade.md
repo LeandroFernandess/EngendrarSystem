@@ -1,6 +1,6 @@
 # Política de Privacidade
 
-> **Status:** rascunho v1.0 para revisão jurídica (DP-08 do `PRD.md`). Antes de publicar: (1) preencher os campos marcados com `[PREENCHER]`; (2) obter a revisão de um advogado; (3) definir a data de vigência; (4) atualizar `PRIVACY_POLICY_VERSION` com a versão publicada. Os campos em PREENCHER serão preenchidos posteriormente.
+> **Status:** rascunho v1.0 para revisão jurídica (DP-08). Antes de publicar: (1) preencher os campos marcados com `[PREENCHER]`; (2) obter a revisão de um advogado; (3) definir a data de vigência; (4) atualizar `PRIVACY_POLICY_VERSION` com a versão publicada. Os campos em PREENCHER serão preenchidos posteriormente.
 > **Fonte da página:** `/politica-de-privacidade` (RF-13). O texto abaixo da linha horizontal é o conteúdo público.
 
 ---

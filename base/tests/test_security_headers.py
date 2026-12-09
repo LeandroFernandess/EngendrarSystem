@@ -17,6 +17,7 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 
 
 def run_with_env(env_extra: dict[str, str], args: list[str]) -> str:
+    """Run a management command in a subprocess with extra environment variables."""
     env = {**os.environ, "DJANGO_SETTINGS_MODULE": "core.settings", **env_extra}
     return subprocess.run(
         [sys.executable, "manage.py", *args],
@@ -29,7 +30,10 @@ def run_with_env(env_extra: dict[str, str], args: list[str]) -> str:
 
 
 class SecurityHeaderTests(TestCase):
-    def assert_headers(self, path):
+    """Security headers on every kind of response (RNF-05, D-10)."""
+
+    def assert_headers(self, path: str):
+        """Assert the security headers shared by every response."""
         response = self.client.get(path)
         self.assertIn("Permissions-Policy", response.headers)
         self.assertEqual(response.headers["Referrer-Policy"], "strict-origin-when-cross-origin")
@@ -39,40 +43,42 @@ class SecurityHeaderTests(TestCase):
         return response
 
     def test_headers_on_the_spa_shell(self):
+        """The SPA shell carries the security headers."""
         self.assert_headers("/")
 
     def test_headers_on_the_api(self):
+        """The JSON API carries the security headers."""
         self.assert_headers("/api/services/")
 
     def test_headers_on_the_whatsapp_redirect(self):
+        """The WhatsApp redirect carries the security headers."""
         response = self.client.get("/api/whatsapp/")
         self.assertIn("Permissions-Policy", response.headers)
 
     def test_csp_report_only_by_default(self):
-        # Default CSP_MODE is report_only: the live middleware behaviour is
-        # asserted by the response headers (below) using the current server.
+        """By default the CSP is sent as Report-Only, never blocking."""
         response = self.client.get("/")
         csp_only = response.headers.get("Content-Security-Policy-Report-Only")
         csp_block = response.headers.get("Content-Security-Policy")
         mode = os.environ.get("CSP_MODE", "report_only")
         if mode == "report_only":
-            self.assertIsNotNone(csp_only)
+            assert csp_only is not None
             self.assertIsNone(csp_block)
             self.assertIn(CSP_TARGET, csp_only)
-            self.assertIn("'wasm-unsafe-eval'", csp_only)  # Draco (D-10)
+            self.assertIn("'wasm-unsafe-eval'", csp_only)
             self.assertIn("blob:", csp_only)
             self.assertIn("object-src 'none'", csp_only)
             self.assertIn("frame-ancestors 'none'", csp_only)
 
     def test_csp_modes_via_subprocess(self):
-        # report_only: only the Report-Only header appears.
+        """The report_only and enforce modes load without settings errors."""
         run_with_env({"CSP_MODE": "report_only"}, ["test", "base.tests.test_settings", "--noinput"])
         enforce = run_with_env({"CSP_MODE": "enforce"}, ["check", "security.E026"])
 
-        # The settings module parses both modes without raising (E026 absent).
         self.assertNotIn("E026", enforce)
 
     def test_settings_accept_all_csp_modes(self):
+        """Every documented CSP_MODE value is accepted."""
         for mode in ("report_only", "enforce", "off"):
             env = {
                 "DEBUG": "False",

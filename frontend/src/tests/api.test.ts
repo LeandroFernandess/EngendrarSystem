@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { postJson, resetCsrfToken } from "../lib/api";
 
+/** Sets the csrftoken cookie the API client reads. */
 function setCsrfCookie() {
   Object.defineProperty(document, "cookie", {
     writable: true,
@@ -49,9 +50,11 @@ describe("lib/api (RF-08, section 7.5)", () => {
       }),
     );
 
-    // Second post reuses the cached token (no extra /api/csrf/ call).
     const second = await postJson("/api/contact/", { company: "Y" });
-    expect(second).toEqual({ ok: true, data: { ok: true, message: "criado 2" } });
+    expect(second).toEqual({
+      ok: true,
+      data: { ok: true, message: "criado 2" },
+    });
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
@@ -66,7 +69,9 @@ describe("lib/api (RF-08, section 7.5)", () => {
           new Response(
             JSON.stringify({
               error: "Verifique os campos do formulário.",
-              fields: { phone: ["Telefone inválido. Use o formato (31) 9 1234-1234."] },
+              fields: {
+                phone: ["Telefone inválido. Use o formato (31) 9 1234-1234."],
+              },
             }),
             { status: 400 },
           ),

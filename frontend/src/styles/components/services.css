@@ -1,0 +1,34 @@
+/* =============================================================================
+   Services section of the home page (RF-02): the six official services as a
+   typographic list with rules (no identical cards, PRD 8.1).
+   ========================================================================== */
+
+@layer components {
+  .services {
+    @apply border-b border-border bg-surface;
+  }
+
+  .services__intro {
+    @apply grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-end lg:gap-20;
+  }
+
+  .services__lede {
+    @apply max-w-xl text-lg leading-relaxed text-fg-soft;
+  }
+
+  .services__list {
+    @apply mt-14 grid border-t border-fg/80 md:grid-cols-2 md:gap-x-12;
+  }
+
+  .services__item {
+    @apply border-b border-border py-6;
+  }
+
+  .services__name {
+    @apply max-w-md font-display text-xl font-bold leading-snug sm:text-[1.375rem];
+  }
+
+  .services__description {
+    @apply mt-2 max-w-md leading-relaxed text-fg-soft;
+  }
+}

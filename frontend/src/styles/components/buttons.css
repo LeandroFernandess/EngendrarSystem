@@ -1,0 +1,91 @@
+/* =============================================================================
+   Buttons: the solid and outline variants and the press feedback shared by
+   every pressable control. The WhatsApp buttons live in whatsapp.css.
+   ========================================================================== */
+
+@layer components {
+  /* --- Shared shape ---------------------------------------------------------- */
+  .btn-primary,
+  .btn-outline,
+  .btn-dark {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0 1.5rem;
+    border: 2px solid transparent;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease-standard),
+      border-color 0.2s var(--ease-standard),
+      color 0.2s var(--ease-standard),
+      transform 0.16s var(--ease-out);
+  }
+
+  /* --- Press feedback ---------------------------------------------------------
+     Immediate sign that the click was heard (touch included). */
+  .btn-primary:active:not(:disabled),
+  .btn-outline:active,
+  .btn-dark:active,
+  .press:active {
+    transform: scale(0.97);
+  }
+
+  .press {
+    transition:
+      background-color 0.2s var(--ease-standard),
+      border-color 0.2s var(--ease-standard),
+      color 0.2s var(--ease-standard),
+      transform 0.16s var(--ease-out);
+  }
+
+  /* --- Variants ---------------------------------------------------------------- */
+  .btn-primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .btn-primary:hover {
+    background: var(--color-accent-strong);
+  }
+
+  .btn-primary:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+
+  .btn-outline {
+    border-color: var(--color-fg);
+    color: var(--color-fg);
+  }
+
+  .btn-outline:hover {
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+
+  .btn-dark {
+    background: var(--color-ink-900);
+    color: var(--color-hero-text);
+  }
+
+  .btn-dark:hover {
+    background: var(--color-ink-800);
+  }
+
+  /* --- Focus ------------------------------------------------------------------ */
+  /* Dark bands (.on-dark) switch the outline to the light text color. */
+  .on-dark :focus-visible {
+    outline-color: var(--color-hero-text);
+  }
+
+  .btn-outline:focus-visible,
+  .btn-primary:focus-visible {
+    outline: 2px solid var(--color-fg);
+    outline-offset: 2px;
+  }
+}

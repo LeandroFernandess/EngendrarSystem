@@ -1,23 +1,29 @@
+/* =============================================================================
+   Design tokens: Tailwind and the @theme variables (colors, typography,
+   spacing, radii, motion). The only source of colors of the SPA (RNF-02);
+   every other file references these tokens.
+   ========================================================================== */
+
 @import "tailwindcss";
 
 @theme {
   /* Colors, from PortfólioEngendrar/assets/css/theme.css (PRD section 8.2).
      Only color source of the front-end (RNF-02): no other literal color in src/. */
-  --color-bg: #f3efe9;            /* --bg */
-  --color-surface: #ffffff;       /* --bg-elev */
-  --color-surface-soft: #ece5da;  /* --bg-soft */
-  --color-ink-900: #11161b;       /* --bg-dark (dark backgrounds, hero) */
-  --color-ink-800: #1a2026;       /* --bg-dark-soft */
-  --color-fg: #111111;            /* --fg (body text) */
-  --color-fg-soft: #46423c;       /* --fg-soft (secondary text, footer) */
-  --color-muted: #726b61;         /* --muted (large or non-essential text only) */
-  --color-border: #d8d1c6;        /* --border */
-  --color-accent: #cdb38a;        /* --accent (primary button background) */
+  --color-bg: #f3efe9; /* --bg */
+  --color-surface: #ffffff; /* --bg-elev */
+  --color-surface-soft: #ece5da; /* --bg-soft */
+  --color-ink-900: #11161b; /* --bg-dark (dark backgrounds, hero) */
+  --color-ink-800: #1a2026; /* --bg-dark-soft */
+  --color-fg: #111111; /* --fg (body text) */
+  --color-fg-soft: #46423c; /* --fg-soft (secondary text, footer) */
+  --color-muted: #726b61; /* --muted (large or non-essential text only) */
+  --color-border: #d8d1c6; /* --border */
+  --color-accent: #cdb38a; /* --accent (primary button background) */
   --color-accent-strong: #b99c73; /* --accent-strong (primary hover/focus) */
-  --color-on-accent: #171717;     /* --on-accent (text over accent) */
-  --color-danger: #b6453a;        /* --danger */
-  --color-success: #2e7a47;       /* --success */
-  --color-hero-text: #f4f4f2;     /* --hero-text */
+  --color-on-accent: #171717; /* --on-accent (text over accent) */
+  --color-danger: #b6453a; /* --danger */
+  --color-success: #2e7a47; /* --success */
+  --color-hero-text: #f4f4f2; /* --hero-text */
   --color-hero-text-muted: #d3cdc2; /* --hero-text-muted */
   /* WhatsApp brand (2026-12-08): official app green, WhatsApp buttons only.
      Text over it uses --color-fg (contrast ~10:1); the white glyph of the
@@ -30,22 +36,23 @@
   --font-mono: "Martian Mono", "Courier New", monospace;
   /* Display slab from the system stack (DP-09a, 0 KiB): echoes the official
      logo wordmark (slab serif). Titles and brand only; body text in sans. */
-  --font-display: "SuperClarendon", "Rockwell", "Rockwell Nova", "Roboto Slab", Georgia, serif;
+  --font-display:
+    "SuperClarendon", "Rockwell", "Rockwell Nova", "Roboto Slab", Georgia, serif;
 
   /* Radii and shadows, from base.css / theme.css */
-  --radius-md: 12px;              /* --radius */
-  --radius-sm: 8px;               /* --radius-sm */
+  --radius-md: 12px; /* --radius */
+  --radius-sm: 8px; /* --radius-sm */
   --shadow-lg: 0 20px 48px rgba(17, 22, 27, 0.12); /* --shadow */
   --shadow-sm: 0 10px 24px rgba(17, 22, 27, 0.08); /* --shadow-sm */
   --shadow-md: 0 14px 32px rgba(17, 22, 27, 0.18); /* floating button */
 
   /* Layout */
-  --container-site: 1220px;       /* --maxw */
-  --spacing-header: 100px;        /* --header-h */
+  --container-site: 1220px; /* --maxw */
+  --spacing-header: 100px; /* --header-h */
   --breakpoint-3xl: 1920px;
 
   /* Motion, from --transition: 0.25s ease */
-  --ease-standard: ease;          /* hover and color change */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);     /* entrances, press, exits */
+  --ease-standard: ease; /* hover and color change */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* entrances, press, exits */
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* on-screen movement */
 }

@@ -2,12 +2,18 @@
 
 import uuid
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from django.core.files.base import ContentFile, File
 from django.db import models
+from django.db.models.fields.files import FieldFile
 from django.db.models.functions import Lower
+from PIL import Image
 
 from base.models import TimeStampedModel
+
+if TYPE_CHECKING:
+    from django.db.models.fields.related_descriptors import RelatedManager
 
 from .validators import (
     MAX_IMAGE_UPLOAD_BYTES,
@@ -17,12 +23,20 @@ from .validators import (
 )
 
 
-def project_media_path(instance, filename) -> str:
-    """Store media under ``media/projects/{project id}/`` with a uuid4 name
-    (RF-05: stable, cacheable URLs).
+def project_media_path(instance: models.Model, filename: str) -> str:
+    """Build the upload path ``media/projects/{project id}/{uuid4}{ext}`` (RF-05).
+
+    A random name per upload gives stable, cacheable URLs.
 
     New objects do not have a pk yet, so the file lands in ``projects/tmp/``
     and is moved by ``save()`` after the INSERT.
+
+    Args:
+        instance: The project or project image being saved.
+        filename: Original name of the upload, used for its extension.
+
+    Returns:
+        The storage path, relative to ``MEDIA_ROOT``.
     """
     pk = getattr(instance, "project_id", None) or getattr(instance, "pk", None)
     suffix = Path(filename).suffix.lower() or ".bin"
@@ -31,11 +45,11 @@ def project_media_path(instance, filename) -> str:
     return f"projects/{pk}/{uuid.uuid4().hex}{suffix}"
 
 
-def image_dimensions(image_field) -> tuple[int | None, int | None]:
-    """Width/height of a stored image, without failing on missing files."""
-    from PIL import Image
-
+def image_dimensions(image_field: FieldFile) -> tuple[int | None, int | None]:
+    """Read the width/height of a stored image, without failing on missing files."""
     try:
+        if not image_field.name:
+            return (None, None)
         with image_field.storage.open(image_field.name, "rb") as fh:
             with Image.open(fh) as img:
                 return img.size
@@ -43,9 +57,14 @@ def image_dimensions(image_field) -> tuple[int | None, int | None]:
         return (None, None)
 
 
-def _replace_with_webp(file_field) -> bool:
-    """Convert a stored image to the WebP variant (<= 1600 px wide) in place;
-    delete the original file. Returns True when the field was replaced."""
+def _replace_with_webp(file_field: FieldFile) -> bool:
+    """Convert a stored image to its WebP variant (<= 1600 px wide) in place.
+
+    The original file is deleted.
+
+    Returns:
+        True when the field now points to the WebP file.
+    """
     if not file_field or not file_field.name:
         return False
     if file_field.size > MAX_IMAGE_UPLOAD_BYTES:
@@ -62,9 +81,15 @@ def _replace_with_webp(file_field) -> bool:
     return True
 
 
-def _relocate_tmp_file(file_field) -> bool:
-    """Move a file uploaded before the INSERT from projects/tmp/ to
-    projects/{pk}/ (RF-05: media path uses the project id)."""
+def _relocate_tmp_file(file_field: FieldFile) -> bool:
+    """Move a file uploaded before the INSERT into the project folder.
+
+    Files land in ``projects/tmp/`` while the object has no pk; after the
+    INSERT they move to ``projects/{pk}/`` (RF-05: the path uses the project id).
+
+    Returns:
+        True when the file was moved.
+    """
     if not file_field or not file_field.name:
         return False
     if not file_field.name.startswith("projects/tmp/"):
@@ -78,6 +103,8 @@ def _relocate_tmp_file(file_field) -> bool:
 
 
 class Project(TimeStampedModel):
+    """A portfolio project: technical texts, cover, gallery and optional 3D model."""
+
     title = models.CharField("título", max_length=120)
     slug = models.SlugField("slug", max_length=140, unique=True)
     summary = models.CharField("resumo", max_length=200)
@@ -97,16 +124,22 @@ class Project(TimeStampedModel):
     is_published = models.BooleanField("publicado", default=False)
     display_order = models.PositiveIntegerField("ordem de exibição", default=0)
 
-    class Meta:
+    images: RelatedManager[ProjectImage]
+
+    class Meta(TimeStampedModel.Meta):
+        """Display order, then title (case-insensitive)."""
+
         ordering = ("display_order", Lower("title").asc())
         indexes = [models.Index(fields=["is_published", "display_order"])]
         verbose_name = "projeto"
         verbose_name_plural = "projetos"
 
     def __str__(self) -> str:
+        """Return the project title."""
         return self.title
 
-    def save(self, *args, **kwargs):
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        """Save, then move new uploads to the project folder and convert the cover to WebP."""
         is_new = self._state.adding
         super().save(*args, **kwargs)
 
@@ -121,10 +154,13 @@ class Project(TimeStampedModel):
 
     @property
     def model_url(self) -> str | None:
+        """Public URL of the .glb model, or None when the project has none."""
         return self.model_file.url if self.model_file else None
 
 
 class ProjectImage(TimeStampedModel):
+    """One gallery image of a project, with its alternative text and order."""
+
     project = models.ForeignKey(
         Project,
         on_delete=models.CASCADE,
@@ -137,16 +173,20 @@ class ProjectImage(TimeStampedModel):
     alt_text = models.CharField("texto alternativo", max_length=160)
     display_order = models.PositiveIntegerField("ordem de exibição", default=0)
 
-    class Meta:
+    class Meta(TimeStampedModel.Meta):
+        """Grouped by project, in gallery order."""
+
         ordering = ("project", "display_order")
         indexes = [models.Index(fields=["project", "display_order"])]
         verbose_name = "imagem do projeto"
         verbose_name_plural = "imagens do projeto"
 
     def __str__(self) -> str:
+        """Return the project title and the image description."""
         return f"{self.project.title} — {self.alt_text}"
 
-    def save(self, *args, **kwargs):
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        """Save, then move a new upload to the project folder and convert it to WebP."""
         is_new = self._state.adding
         super().save(*args, **kwargs)
 

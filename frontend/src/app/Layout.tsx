@@ -6,7 +6,9 @@ import WhatsAppButton from "../components/WhatsAppButton";
 import { routeFromLegacyHash } from "../lib/legacyAnchors";
 import { animate } from "../lib/motion";
 
-/** First path segment: /projetos and /projetos/:slug are the same page. */
+/**
+ * Returns the first path segment: /projetos and /projetos/:slug are one page.
+ */
 function routeGroup(pathname: string): string {
   return pathname.split("/")[1] ?? "";
 }
@@ -25,7 +27,6 @@ export default function Layout() {
   const group = routeGroup(pathname);
   const lastGroup = useRef(group);
 
-  // Legacy anchors from the static portfolio (#contact, #projects, ...).
   useEffect(() => {
     if (hash) {
       const target = routeFromLegacyHash(hash);
@@ -35,7 +36,6 @@ export default function Layout() {
     }
   }, [hash, navigate]);
 
-  // Move focus to <main> on route change (visible focus stays on controls).
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
@@ -44,9 +44,6 @@ export default function Layout() {
     mainRef.current?.focus();
   }, [pathname]);
 
-  // Page change: start at the top and fade the new page in (prevents a
-  // jarring swap). Skipped on the initial load so the hero (LCP) is
-  // never animated, and inside a page (/projetos ↔ /projetos/:slug).
   useEffect(() => {
     if (lastGroup.current === group) return;
     lastGroup.current = group;
@@ -68,18 +65,10 @@ export default function Layout() {
         Pular para o conteúdo
       </a>
       <Header />
-      {/* Content + WhatsApp dock: the dock is sticky inside this wrapper, so
-          the floating button never goes past the footer (2026-12-08). */}
       <div>
-        <main
-          id="conteudo"
-          ref={mainRef}
-          tabIndex={-1}
-          className="min-h-[calc(100vh-var(--spacing-header))] pt-[var(--spacing-header)]"
-        >
+        <main id="conteudo" ref={mainRef} tabIndex={-1} className="site-main">
           <Outlet />
         </main>
-        {/* /seja-cliente already has its own WhatsApp panel: one is enough. */}
         {pathname !== "/seja-cliente" && (
           <div className="whatsapp-dock">
             <WhatsAppButton />

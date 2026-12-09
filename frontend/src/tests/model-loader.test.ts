@@ -10,7 +10,11 @@ describe("loadModel (RF-03)", () => {
     container.innerHTML =
       '<div class="project-loading"><div class="project-loading__text"></div></div>';
     const loader: LoaderShape = {
-      load: (_url: string, onLoad: (gltf: { scene: THREE.Object3D }) => void, onProgress?: (e: ProgressEvent) => void) => {
+      load: (
+        _url: string,
+        onLoad: (gltf: { scene: THREE.Object3D }) => void,
+        onProgress?: (e: ProgressEvent) => void,
+      ) => {
         onProgress?.({ loaded: 25, total: 100 } as ProgressEvent);
         onLoad({ scene: new THREE.Object3D() });
       },
@@ -30,13 +34,15 @@ describe("loadModel (RF-03)", () => {
     parent.add(mesh);
 
     const loader: LoaderShape = {
-      load: (_url: string, onLoad: (gltf: { scene: THREE.Object3D }) => void) => {
+      load: (
+        _url: string,
+        onLoad: (gltf: { scene: THREE.Object3D }) => void,
+      ) => {
         onLoad({ scene: parent });
       },
     };
     const container = document.createElement("div");
     const model = await loadModel(loader, "/media/model.glb", 2.5, container);
-    // Bounding box of the 2-unit cube at (1,1,1): size 2 -> scale 2.5/2.
     expect(model.scale.x).toBeCloseTo(2.5 / 2);
   });
 
@@ -52,6 +58,8 @@ describe("loadModel (RF-03)", () => {
       },
     };
     const container = document.createElement("div");
-    await expect(loadModel(loader, "/media/missing.glb", 2.5, container)).rejects.toThrow();
+    await expect(
+      loadModel(loader, "/media/missing.glb", 2.5, container),
+    ).rejects.toThrow();
   });
 });

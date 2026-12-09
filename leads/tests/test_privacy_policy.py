@@ -5,7 +5,10 @@ from django.test import TestCase
 
 
 class PrivacyPolicyApiTests(TestCase):
+    """GET /api/privacy-policy/ (RF-13)."""
+
     def test_returns_version_and_html(self):
+        """Answers the policy version and the rendered HTML."""
         response = self.client.get("/api/privacy-policy/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Content-Type"], "application/json")
@@ -19,10 +22,12 @@ class PrivacyPolicyApiTests(TestCase):
         self.assertIn("Seus direitos", data["html"])
 
     def test_only_public_content_is_served(self):
+        """The internal draft header is never served."""
         data = self.client.get("/api/privacy-policy/").json()
         self.assertNotIn("Status:", data["html"])
         self.assertNotIn("Fonte da página:", data["html"])
 
     def test_other_methods_are_not_allowed(self):
+        """Methods other than GET return 405."""
         response = self.client.post("/api/privacy-policy/")
         self.assertEqual(response.status_code, 405)

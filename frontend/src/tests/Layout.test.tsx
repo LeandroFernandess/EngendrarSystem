@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { describe, expect, it } from "vitest";
 import Layout from "../app/Layout";
 
+/** Renders the layout and its routes starting at `initialEntry`. */
 function renderAt(initialEntry: string) {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
@@ -22,7 +23,9 @@ function renderAt(initialEntry: string) {
 describe("Layout (RF-01)", () => {
   it("renders the skip link before the header, targeting <main>", () => {
     renderAt("/");
-    const skipLink = screen.getByRole("link", { name: "Pular para o conteúdo" });
+    const skipLink = screen.getByRole("link", {
+      name: "Pular para o conteúdo",
+    });
     const allLinks = document.querySelectorAll("a");
     expect(allLinks[0]).toBe(skipLink);
     expect(skipLink).toHaveAttribute("href", "#conteudo");

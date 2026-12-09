@@ -1,9 +1,9 @@
 """Project security middleware (RNF-05)."""
 
+from collections.abc import Callable
+
 from django.http import HttpRequest, HttpResponse
 
-# Restrictive Permissions-Policy (RNF-05): the site uses no browser
-# capabilities beyond the default; deny everything with a top-level fallback.
 PERMISSIONS_POLICY = (
     "accelerometer=(), camera=(), gyroscope=(), magnetometer=(), "
     "microphone=(), payment=(), usb=(), xr-spatial-tracking=()"
@@ -13,10 +13,16 @@ PERMISSIONS_POLICY = (
 class PermissionsPolicyMiddleware:
     """Adds ``Permissions-Policy`` to every response (RNF-05)."""
 
-    def __init__(self, get_response):
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
+        """Keep the next handler of the middleware chain.
+
+        Args:
+            get_response: The next middleware or the view.
+        """
         self.get_response = get_response
 
     def __call__(self, request: HttpRequest) -> HttpResponse:
+        """Add the header unless the view already set one."""
         response = self.get_response(request)
         response.headers.setdefault("Permissions-Policy", PERMISSIONS_POLICY)
         return response

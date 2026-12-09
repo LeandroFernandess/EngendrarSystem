@@ -8,7 +8,9 @@ afterEach(() => {
 describe("loadServices (RF-02)", () => {
   it("returns the API list on success", async () => {
     const api = [{ code: "x", name: "Serviço X", description: "d" }];
-    const fetchFn = vi.fn().mockResolvedValue(new Response(JSON.stringify(api), { status: 200 }));
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(api), { status: 200 }));
     await expect(loadServices(fetchFn)).resolves.toEqual(api);
     expect(fetchFn).toHaveBeenCalledWith("/api/services/");
   });
@@ -19,12 +21,16 @@ describe("loadServices (RF-02)", () => {
   });
 
   it("returns the fallback on a non-OK status", async () => {
-    const fetchFn = vi.fn().mockResolvedValue(new Response("{}", { status: 500 }));
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValue(new Response("{}", { status: 500 }));
     await expect(loadServices(fetchFn)).resolves.toEqual(SERVICES_FALLBACK);
   });
 
   it("returns the fallback when the body is not a non-empty array", async () => {
-    const fetchFn = vi.fn().mockResolvedValue(new Response(JSON.stringify([]), { status: 200 }));
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify([]), { status: 200 }));
     await expect(loadServices(fetchFn)).resolves.toEqual(SERVICES_FALLBACK);
   });
 

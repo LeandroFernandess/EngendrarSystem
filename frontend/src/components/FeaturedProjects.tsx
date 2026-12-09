@@ -18,7 +18,11 @@ export default function FeaturedProjects() {
     fetchProjects()
       .then((items) => {
         if (!active || !Array.isArray(items)) return;
-        setProjects(items.filter((item) => item?.slug && item?.cover?.url).slice(0, LIMIT));
+        setProjects(
+          items
+            .filter((item) => item?.slug && item?.cover?.url)
+            .slice(0, LIMIT),
+        );
       })
       .catch(() => undefined);
     return () => {
@@ -29,19 +33,20 @@ export default function FeaturedProjects() {
   if (projects.length === 0) return null;
 
   return (
-    <div className="mt-20">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <h3 className="scroll-text font-display text-2xl font-bold sm:text-[1.75rem]">Projetos desenvolvidos</h3>
-        <Link to="/projetos" className="text-link inline-flex min-h-11 items-center font-semibold">
+    <div className="featured-projects">
+      <div className="featured-projects__head">
+        <h3 className="scroll-text featured-projects__title">
+          Projetos desenvolvidos
+        </h3>
+        <Link to="/projetos" className="text-link featured-projects__all">
           Ver todos os projetos
         </Link>
       </div>
-      <ul className="mt-8 grid gap-6 md:grid-cols-3">
+      <ul className="featured-projects__list">
         {projects.map((project) => (
           <li key={project.slug}>
-            <Link to={`/projetos/${project.slug}`} className="group block rounded-[var(--radius-md)]">
-              <div className="aspect-[4/3] overflow-hidden rounded-[var(--radius-md)] bg-surface-soft">
-                {/* Decorative: the title next to it already names the link. */}
+            <Link to={`/projetos/${project.slug}`} className="featured-project">
+              <div className="featured-project__media">
                 <img
                   src={project.cover.url}
                   alt=""
@@ -49,10 +54,10 @@ export default function FeaturedProjects() {
                   height={project.cover.height ?? 600}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                  className="featured-project__cover"
                 />
               </div>
-              <p className="mt-4 font-display text-lg font-bold leading-snug">
+              <p className="featured-project__title">
                 <span className="text-link">{project.title}</span>
               </p>
             </Link>

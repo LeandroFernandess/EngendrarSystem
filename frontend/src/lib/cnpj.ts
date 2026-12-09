@@ -8,12 +8,12 @@ const CNPJ_LENGTH = 14;
 const DV1_WEIGHTS = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
 const DV2_WEIGHTS = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
 
-/** Uppercase and strip ``.`` ``/`` ``-`` and spaces (RF-10). */
+/** Uppercases a CNPJ and strips `.`, `/`, `-` and spaces (RF-10). */
 export function normalizeCnpj(value: string): string {
   return (value || "").toUpperCase().replace(CNPJ_MASK_CHARS, "");
 }
 
-/** Progressive `AA.AAA.AAA/AAAA-DV` mask while typing (RF-10). */
+/** Applies the progressive `AA.AAA.AAA/AAAA-DV` mask while typing (RF-10). */
 export function maskCnpj(value: string): string {
   const chars = normalizeCnpj(value).slice(0, CNPJ_LENGTH);
   const parts = [
@@ -35,6 +35,10 @@ export function maskCnpj(value: string): string {
   return masked;
 }
 
+/**
+ * Computes one CNPJ check digit (module 11) over `body` with the official
+ * weights; each character counts as its ASCII code minus 48.
+ */
 function checkDigit(body: string, weights: readonly number[]): string {
   let value = 0;
   for (let i = 0; i < weights.length; i += 1) {

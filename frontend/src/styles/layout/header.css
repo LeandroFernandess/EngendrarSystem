@@ -1,0 +1,47 @@
+/* =============================================================================
+   Site header (RF-01): fixed bar with the brand, the desktop navigation and
+   the "Solicitar orçamento" call to action. Below 1024 px the navigation
+   collapses into the mobile menu (mobile-nav.css).
+   ========================================================================== */
+
+@layer components {
+  /* --- Bar --------------------------------------------------------------------------- */
+  .site-header {
+    @apply fixed inset-x-0 top-0 z-40 h-[var(--spacing-header)] border-b border-border bg-bg/90 backdrop-blur-md;
+  }
+
+  .site-header__bar {
+    @apply flex h-full items-center justify-between gap-6;
+  }
+
+  .site-header__brand {
+    @apply text-ink-900;
+  }
+
+  .site-header__cta {
+    @apply hidden text-sm lg:inline-flex;
+  }
+
+  /* --- Desktop navigation -------------------------------------------------------------
+     The current page (aria-current) keeps its underline; the others draw it
+     on hover. */
+  .site-nav {
+    @apply hidden lg:block;
+  }
+
+  .site-nav__list {
+    @apply flex items-center gap-5 xl:gap-7;
+  }
+
+  .site-nav__link {
+    @apply relative inline-flex min-h-11 items-center px-1 text-[0.9375rem] after:absolute after:inset-x-1 after:bottom-1.5 after:h-0.5 after:origin-left after:rounded-full after:bg-fg after:transition-transform after:duration-200 after:ease-out;
+  }
+
+  .site-nav__link[aria-current="page"] {
+    @apply font-semibold text-fg after:scale-x-100;
+  }
+
+  .site-nav__link:not([aria-current="page"]) {
+    @apply text-fg-soft transition-colors after:scale-x-0 hover:text-fg hover:after:scale-x-100;
+  }
+}

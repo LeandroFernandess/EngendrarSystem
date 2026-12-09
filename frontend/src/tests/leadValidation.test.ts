@@ -33,8 +33,12 @@ describe("leadValidation (RF-10) — mirrors leads/forms.py", () => {
   });
 
   it("rejects invalid CNPJ", () => {
-    expect(validateLead({ ...VALID, cnpj: "11.222.333/0001-82" }).cnpj).toBeDefined();
-    expect(validateLead({ ...VALID, cnpj: "00000000000000" }).cnpj).toBeDefined();
+    expect(
+      validateLead({ ...VALID, cnpj: "11.222.333/0001-82" }).cnpj,
+    ).toBeDefined();
+    expect(
+      validateLead({ ...VALID, cnpj: "00000000000000" }).cnpj,
+    ).toBeDefined();
     expect(
       validateLead({ ...VALID, cnpj: "12.ABC.345/01DE-35" }).cnpj,
     ).toBeUndefined();
@@ -60,16 +64,21 @@ describe("leadValidation (RF-10) — mirrors leads/forms.py", () => {
   });
 
   it("applies the phone DDD and mobile rules", () => {
-    expect(validateLead({ ...VALID, phone: "(31) 1234-12345" }).phone).toBeDefined();
+    expect(
+      validateLead({ ...VALID, phone: "(31) 1234-12345" }).phone,
+    ).toBeDefined();
     expect(validateLead({ ...VALID, phone: "(01) 9 1234-1234" }).phone).toBe(
       "DDD inválido.",
     );
   });
 
   it("validates description bounds", () => {
-    expect(validateLead({ ...VALID, description: "curta" }).description).toBeDefined();
     expect(
-      validateLead({ ...VALID, description: "x".repeat(DESCRIPTION_MAX) }).description,
+      validateLead({ ...VALID, description: "curta" }).description,
+    ).toBeDefined();
+    expect(
+      validateLead({ ...VALID, description: "x".repeat(DESCRIPTION_MAX) })
+        .description,
     ).toBeUndefined();
     expect(
       validateLead({

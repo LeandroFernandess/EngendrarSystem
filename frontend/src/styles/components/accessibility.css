@@ -1,0 +1,31 @@
+/* =============================================================================
+   Accessibility helpers: skip link and visually hidden text.
+   ========================================================================== */
+
+@layer components {
+  /* --- Skip link (RF-01) -------------------------------------------------------
+     "Pular para o conteúdo": off screen until it receives focus. */
+  .skip-link {
+    position: fixed;
+    top: 12px;
+    transform: translateY(calc(-100% - 24px));
+    left: 16px;
+    z-index: 100;
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    background: var(--color-ink-900);
+    color: var(--color-hero-text);
+    font-size: 0.9375rem;
+    transition: transform 0.2s var(--ease-out);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+
+  /* --- Visually hidden ----------------------------------------------------------
+     Read by screen readers, not shown on screen (status messages, captions). */
+  .visually-hidden {
+    @apply sr-only;
+  }
+}

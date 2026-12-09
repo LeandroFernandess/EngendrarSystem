@@ -9,7 +9,9 @@ Retries every ``ContactMessage`` (and, from Sprint 6, every ``Lead``) whose
 so the cron log records it.
 """
 
-from django.core.management.base import BaseCommand
+from typing import Any
+
+from django.core.management.base import BaseCommand, CommandParser
 
 from contacts import notifications as contact_notifications
 from contacts.models import ContactMessage
@@ -18,16 +20,28 @@ from leads.models import Lead
 
 
 class Command(BaseCommand):
+    """Retries every notification that has not been delivered yet."""
+
     help = "Re-envia notificações pendentes (RF-11) para a caixa da equipe."
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser) -> None:
+        """Declare the command options.
+
+        Args:
+            parser: Argument parser of the command.
+        """
         parser.add_argument(
             "--dry-run",
             action="store_true",
             help="Mostra quantos registros pendentes existem sem enviar.",
         )
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
+        """Send the pending contact and lead notifications.
+
+        Raises:
+            SystemExit: At least one notification still failed (exit code 1).
+        """
         pending_contacts = ContactMessage.objects.filter(notified_at__isnull=True)
         pending_leads = Lead.objects.filter(notified_at__isnull=True)
         if options["dry_run"]:

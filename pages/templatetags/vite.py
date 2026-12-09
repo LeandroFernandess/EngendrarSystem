@@ -14,6 +14,7 @@ Two modes (controlled by ``VITE_DEV_MODE``):
 
 import json
 from pathlib import Path
+from typing import NotRequired, TypedDict
 
 from django import template
 from django.conf import settings
@@ -24,16 +25,30 @@ register = template.Library()
 ENTRY = "index.html"
 
 
-def _entry_and_css(manifest: dict) -> tuple[dict | None, list[str], list[dict]]:
+class ManifestChunk(TypedDict):
+    """One chunk of the Vite manifest (only the keys this tag reads)."""
+
+    file: str
+    css: NotRequired[list[str]]
+    imports: NotRequired[list[str]]
+
+
+Manifest = dict[str, ManifestChunk]
+
+
+def _entry_and_css(
+    manifest: Manifest,
+) -> tuple[ManifestChunk | None, list[str], list[ManifestChunk]]:
     """Resolve the entry chunk, its CSS files and its imported chunks."""
     entry = manifest.get(ENTRY)
     if not entry:
         return None, [], []
 
     css_files: list[str] = list(entry.get("css", []))
-    chunks: list[dict] = []
+    chunks: list[ManifestChunk] = []
 
     def visit(chunk_key: str) -> None:
+        """Collect a chunk once, with its CSS and the chunks it imports."""
         chunk = manifest.get(chunk_key)
         if not chunk or any(c["file"] == chunk["file"] for c in chunks):
             return
@@ -49,10 +64,12 @@ def _entry_and_css(manifest: dict) -> tuple[dict | None, list[str], list[dict]]:
 
 
 def _static_url(path: str) -> str:
+    """Return the URL of a built asset under ``STATIC_URL``."""
     return f"{settings.STATIC_URL}{path}"
 
 
-def _render_manifest_assets(manifest: dict) -> str:
+def _render_manifest_assets(manifest: Manifest) -> str:
+    """Render the preload, stylesheet and script tags of a Vite manifest entry."""
     entry, css_files, chunks = _entry_and_css(manifest)
     if entry is None:
         return mark_safe(f'<!-- vite manifest: no "{ENTRY}" entry -->')
@@ -69,6 +86,14 @@ def _render_manifest_assets(manifest: dict) -> str:
 
 @register.simple_tag
 def vite_assets() -> str:
+    """Render the script and stylesheet tags of the SPA entry.
+
+    Loads from the Vite dev server (HMR) when ``VITE_DEV_MODE`` and ``DEBUG``
+    are on; otherwise from the built manifest, with hashed static URLs.
+
+    Returns:
+        The ``<script>`` and ``<link>`` tags, marked safe for the template.
+    """
     if settings.VITE_DEV_MODE and settings.DEBUG:
         base = settings.VITE_DEV_SERVER_URL.rstrip("/")
         return mark_safe(
@@ -82,4 +107,5 @@ def vite_assets() -> str:
             "<!-- vite build not found: run `npm --prefix frontend run build` "
             "and restart the app container (collectstatic) -->"
         )
-    return _render_manifest_assets(json.loads(manifest_path.read_text()))
+    manifest: Manifest = json.loads(manifest_path.read_text())
+    return _render_manifest_assets(manifest)

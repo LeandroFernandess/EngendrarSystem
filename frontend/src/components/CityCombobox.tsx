@@ -3,7 +3,6 @@ import type { KeyboardEvent } from "react";
 import { filterCities, loadCities } from "../lib/localities";
 
 interface Props {
-  /** Selected UF code; the list loads when it changes. */
   uf: string;
   value: string;
   onChange: (value: string) => void;
@@ -18,7 +17,13 @@ interface Props {
  * a UF, or when the list is unavailable, it stays a plain text field — the
  * server validates the city as free text either way.
  */
-export default function CityCombobox({ uf, value, onChange, maxLength, invalid }: Props) {
+export default function CityCombobox({
+  uf,
+  value,
+  onChange,
+  maxLength,
+  invalid,
+}: Props) {
   const listId = useId();
   const [cities, setCities] = useState<string[]>([]);
   const [loadedUf, setLoadedUf] = useState("");
@@ -39,10 +44,12 @@ export default function CityCombobox({ uf, value, onChange, maxLength, invalid }
   }, [uf]);
 
   const ready = uf !== "" && loadedUf === uf && cities.length > 0;
-  const options = useMemo(() => (ready ? filterCities(cities, value) : []), [ready, cities, value]);
+  const options = useMemo(
+    () => (ready ? filterCities(cities, value) : []),
+    [ready, cities, value],
+  );
   const expanded = open && options.length > 0;
 
-  // Keep the active option in view while navigating with the keyboard.
   useEffect(() => {
     if (active < 0) return;
     listRef.current?.children[active]?.scrollIntoView?.({ block: "nearest" });
@@ -75,12 +82,13 @@ export default function CityCombobox({ uf, value, onChange, maxLength, invalid }
 
   let hint = "Selecione a UF para ver a lista de cidades.";
   if (uf && loadedUf !== uf) hint = "Carregando cidades…";
-  else if (uf && cities.length === 0) hint = "Lista indisponível: digite o nome da cidade.";
+  else if (uf && cities.length === 0)
+    hint = "Lista indisponível: digite o nome da cidade.";
   else if (uf) hint = "Digite para filtrar as cidades da UF.";
 
   return (
     <>
-      <div className="relative">
+      <div className="combobox">
         <input
           type="text"
           id="lead-city"
@@ -89,7 +97,9 @@ export default function CityCombobox({ uf, value, onChange, maxLength, invalid }
           aria-autocomplete="list"
           aria-expanded={expanded}
           aria-controls={listId}
-          aria-activedescendant={expanded && active >= 0 ? `${listId}-${active}` : undefined}
+          aria-activedescendant={
+            expanded && active >= 0 ? `${listId}-${active}` : undefined
+          }
           aria-describedby="lead-city-hint lead-city-error"
           aria-invalid={invalid ? true : undefined}
           autoComplete="off"
@@ -118,7 +128,6 @@ export default function CityCombobox({ uf, value, onChange, maxLength, invalid }
               id={`${listId}-${index}`}
               role="option"
               aria-selected={index === active}
-              // mousedown (not click) so the input keeps focus until we choose.
               onMouseDown={(event) => {
                 event.preventDefault();
                 choose(city);

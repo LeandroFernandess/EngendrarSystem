@@ -1,12 +1,15 @@
-"""Leads app views: services API (RF-02), lead creation (RF-10) and the
-privacy policy content (RF-13)."""
+"""Leads app views.
+
+Services API (RF-02), lead creation (RF-10) and the
+privacy policy content (RF-13).
+"""
 
 from pathlib import Path
 
 import markdown as md_lib
 from django.conf import settings
 from django.db import transaction
-from django.http import JsonResponse
+from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.utils import timezone
 from django.views.decorators.cache import cache_page
 from django.views.decorators.http import require_GET, require_http_methods
@@ -25,8 +28,8 @@ POLICY_SOURCE = Path(settings.BASE_DIR) / "docs" / "politica-de-privacidade.md"
 
 
 @require_GET
-def services_list(request):
-    """GET /api/services/ — active services, ordered by display_order."""
+def services_list(request: HttpRequest) -> JsonResponse:
+    """Handle GET /api/services/: the active services, ordered by display_order."""
     services = Service.objects.filter(is_active=True).order_by("display_order", "name")
     data = [
         {"code": service.code, "name": service.name, "description": service.description}
@@ -36,30 +39,35 @@ def services_list(request):
 
 
 @require_GET
-def states_list(request):
-    """GET /api/localidades/ufs/ — the 27 states (IBGE, static fallback)."""
+def states_list(request: HttpRequest) -> JsonResponse:
+    """Handle GET /api/localidades/ufs/: the 27 states (IBGE, static fallback)."""
     return JsonResponse(localities.list_states(), safe=False)
 
 
 @require_GET
-def municipalities_list(request, state: str):
-    """GET /api/localidades/ufs/<UF>/municipios/ — city names of a state.
+def municipalities_list(request: HttpRequest, state: str) -> JsonResponse:
+    """Handle GET /api/localidades/ufs/<UF>/municipios/: the cities of a state.
 
-    404 for an unknown UF; 503 when IBGE is unavailable (the form then keeps
-    the city as free text).
+    Args:
+        request: The incoming request.
+        state: UF code from the URL, in any case.
+
+    Returns:
+        The city names; 404 for an unknown UF and 503 when IBGE is
+        unavailable (the form then keeps the city as free text).
     """
     try:
         names = localities.list_municipalities(state)
     except ValueError:
         return JsonResponse({"error": "UF inválida."}, status=404)
-    except localities.LocalitiesUnavailable:
+    except localities.LocalitiesUnavailableError:
         return JsonResponse({"error": "Lista de cidades indisponível no momento."}, status=503)
     return JsonResponse(names, safe=False)
 
 
 @require_http_methods(["POST"])
-def lead_create(request):
-    """POST /api/leads/ — validate, persist, then notify (RF-10, RF-11)."""
+def lead_create(request: HttpRequest) -> HttpResponse:
+    """Handle POST /api/leads/: validate, persist, then notify (RF-10, RF-11)."""
     data, error_response = parse_json_body(request)
     if error_response is not None:
         return error_response
@@ -82,7 +90,9 @@ def lead_create(request):
         return json_error(
             400,
             "Verifique os campos do formulário.",
-            fields={field: list(errors) for field, errors in form.errors.items()},
+            fields={
+                field: [str(error) for error in errors] for field, errors in form.errors.items()
+            },
         )
 
     cleaned = form.cleaned_data
@@ -115,12 +125,18 @@ def lead_create(request):
 
 @require_GET
 @cache_page(300)
-def privacy_policy(request):
-    """GET /api/privacy-policy/ — the policy page content (RF-13).
+def privacy_policy(request: HttpRequest) -> JsonResponse:
+    """Handle GET /api/privacy-policy/: the policy page content (RF-13).
 
     The Markdown file in ``docs/`` is the single source of the text; the
     response carries the published version stamp and the raw rendered HTML
     for the SPA page.
+
+    Args:
+        request: The incoming request.
+
+    Returns:
+        The version and HTML, or 500 when the policy file cannot be read.
     """
     try:
         source = POLICY_SOURCE.read_text(encoding="utf-8")
