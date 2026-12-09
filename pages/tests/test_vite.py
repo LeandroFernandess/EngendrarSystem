@@ -35,6 +35,17 @@ class ViteAssetsTagTests(SimpleTestCase):
         self.assertIn('src="http://localhost:5173/@vite/client"', html)
         self.assertIn('src="http://localhost:5173/src/main.tsx"', html)
 
+    def test_dev_mode_installs_the_react_refresh_preamble_first(self):
+        """Dev mode installs the React Refresh preamble before the entry."""
+        with override_settings(DEBUG=True, VITE_DEV_MODE=True):
+            html = Template("{% load vite %}{% vite_assets %}").render(
+                Context({"csp_nonce": "abc123"})
+            )
+        self.assertIn('<script type="module" nonce="abc123">', html)
+        self.assertIn('from "http://localhost:5173/@react-refresh"', html)
+        self.assertIn("__vite_plugin_react_preamble_installed__ = true", html)
+        self.assertLess(html.index("@react-refresh"), html.index("src/main.tsx"))
+
     def test_dev_mode_ignored_when_debug_false(self):
         """Dev mode is ignored when DEBUG is off."""
         with tempfile.TemporaryDirectory() as tmp:
