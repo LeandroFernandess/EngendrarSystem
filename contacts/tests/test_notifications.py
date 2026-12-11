@@ -4,12 +4,14 @@ Sanitized subject, escaped HTML, failures, the re-send action and the resend
 command.
 """
 
+import contextlib
+import io
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.core import mail
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -109,6 +111,48 @@ class SendNotificationTests(TestCase):
         self.assertNotIn(message.email, joined)
         self.assertNotIn(message.company, joined)
         self.assertIn(str(message.pk), joined)
+
+
+class NonDeliveringBackendTests(TestCase):
+    """The console and dummy backends never mark a message as notified (RF-11, D-20)."""
+
+    def send_with(self, backend: str, message: ContactMessage) -> tuple[bool, list[str]]:
+        """Send with a backend and return the result and the warnings logged."""
+        with (
+            override_settings(EMAIL_BACKEND=backend),
+            contextlib.redirect_stdout(io.StringIO()),
+            self.assertLogs("contacts.notifications", level="WARNING") as logs,
+        ):
+            return send_notification(message), logs.output
+
+    def test_console_backend_keeps_notified_at_null(self):
+        """The e-mail only printed: notified_at stays empty and the log has no personal data."""
+        message = make_message()
+        sent, output = self.send_with("django.core.mail.backends.console.EmailBackend", message)
+        self.assertFalse(sent)
+        message.refresh_from_db()
+        self.assertIsNone(message.notified_at)
+        joined = "\n".join(output)
+        self.assertIn(str(message.pk), joined)
+        self.assertNotIn(message.email, joined)
+        self.assertNotIn(message.company, joined)
+
+    def test_dummy_backend_keeps_notified_at_null(self):
+        """The dummy backend discards the e-mail: notified_at stays empty."""
+        message = make_message()
+        sent, _ = self.send_with("django.core.mail.backends.dummy.EmailBackend", message)
+        self.assertFalse(sent)
+        message.refresh_from_db()
+        self.assertIsNone(message.notified_at)
+
+    def test_pending_message_is_delivered_after_switching_to_a_delivering_backend(self):
+        """The message left pending by the console is sent later and then stamped."""
+        message = make_message()
+        self.send_with("django.core.mail.backends.console.EmailBackend", message)
+        call_command("resend_pending_notifications")
+        message.refresh_from_db()
+        self.assertIsNotNone(message.notified_at)
+        self.assertEqual(len(mail.outbox), 1)
 
 
 class ResendCommandTests(TestCase):

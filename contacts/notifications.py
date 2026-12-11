@@ -2,8 +2,8 @@
 
 Sent synchronously through Django's SMTP backend after the transaction
 commits (``transaction.on_commit``). ``notified_at`` is written only on a
-successful send; failures log **without personal data** and the HTTP
-response to the visitor stays 201.
+successful send (never with ``console`` or ``dummy``, D-20); failures log
+**without personal data** and the HTTP response to the visitor stays 201.
 """
 
 import logging
@@ -13,7 +13,12 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils import timezone
 
-from base.mail import format_phone_for_display, sanitize_subject, sent_at_display
+from base.mail import (
+    backend_delivers,
+    format_phone_for_display,
+    sanitize_subject,
+    sent_at_display,
+)
 from contacts.models import ContactMessage
 
 logger = logging.getLogger("contacts.notifications")
@@ -47,8 +52,13 @@ def build_contact_email(msg: ContactMessage) -> EmailMultiAlternatives:
 def send_notification(msg: ContactMessage) -> bool:
     """Send one notification and stamp ``notified_at`` on success (RF-11).
 
+    With a backend that does not deliver (``console``, ``dummy``) the e-mail is
+    handed over but ``notified_at`` stays empty, so the re-send delivers it
+    once a real backend is configured (D-20).
+
     Returns:
-        True when the message is (or already was) notified, False on failure.
+        True when the message is (or already was) notified, False on failure
+        or when the backend does not deliver.
     """
     if msg.notified_at is not None:
         return True
@@ -57,6 +67,14 @@ def send_notification(msg: ContactMessage) -> bool:
         email.send(fail_silently=False)
     except Exception:
         logger.exception("Contact notification failed for message %s", msg.pk)
+        return False
+    if not backend_delivers():
+        logger.warning(
+            "Contact message %s was not e-mailed: backend %s does not deliver; "
+            "notified_at kept empty",
+            msg.pk,
+            settings.EMAIL_BACKEND,
+        )
         return False
     msg.notified_at = timezone.now()
     msg.save(update_fields=["notified_at", "updated_at"])

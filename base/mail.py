@@ -3,9 +3,16 @@
 import re
 from datetime import datetime
 
+from django.conf import settings
 from django.utils.timezone import localtime
 
 SUBJECT_MAX_LENGTH = 120
+NON_DELIVERING_BACKENDS = frozenset(
+    {
+        "django.core.mail.backends.console.EmailBackend",
+        "django.core.mail.backends.dummy.EmailBackend",
+    }
+)
 _SUBJECT_STRIP_RE = re.compile(r"[\x00-\x1f\x7f\r\n\t]+")
 
 
@@ -28,3 +35,15 @@ def format_phone_for_display(digits: str) -> str:
     if len(d) == 10:
         return f"({d[0:2]}) {d[2:6]}-{d[6:10]}"
     return d
+
+
+def backend_delivers() -> bool:
+    """Tell whether the configured e-mail backend actually sends messages (RF-11, D-20).
+
+    The ``console`` and ``dummy`` backends accept a message without error but
+    never deliver it, so a notification sent through them must stay pending.
+
+    Returns:
+        False for ``console`` and ``dummy``; True for any other backend (SMTP, ``locmem``).
+    """
+    return settings.EMAIL_BACKEND not in NON_DELIVERING_BACKENDS

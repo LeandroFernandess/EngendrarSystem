@@ -17,19 +17,22 @@ substituição `${VAR}` do `docker-stack.yml`.
 | `BACKUP_DIR` / `BACKUP_KEEP_LOCAL` / `BACKUP_OFFSITE_REMOTE` | `/var/backups/engendrar` / `7` / *(remote rclone crypt)* | 12.6 |
 | `BACKUP_ALERT_EMAIL` | *(e-mail de alerta)* | Falha de backup/verificação |
 
-## E-mail (D-08, RF-11)
+## E-mail (D-08, D-20, RF-11)
 
 | Variável | Valor | Observações |
 |---|---|---|
-| `EMAIL_BACKEND` | `django.core.mail.backends.smtp.EmailBackend` | `console` apenas em desenvolvimento local; `locmem` nos testes (automático) |
-| `EMAIL_HOST` | `smtp.gmail.com` | Fase 1: Gmail SMTP |
+| `EMAIL_BACKEND` | `django.core.mail.backends.smtp.EmailBackend` | `console` e `dummy` não entregam: o e-mail só é impresso ou descartado, `notified_at` fica vazio e o lead ou contato espera o reenvio. `locmem` nos testes (automático). Com `RESEND_API_KEY` preenchida, tem que ser o SMTP (o `check` avisa) |
+| `RESEND_API_KEY` | *(chave da API da Resend)* ou vazia | **Secret.** Preenchida: o SMTP passa a ser `smtp.resend.com:587` (STARTTLS, usuário `resend`, a chave como senha) e `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` e `EMAIL_USE_TLS` são ignorados. Vazia: valem os `EMAIL_*` abaixo (Gmail). Criar em `resend.com/api-keys`. Nunca commitar; recriar o container depois de editar o `.env` |
+| `EMAIL_HOST` | `smtp.gmail.com` | Sem Resend: Gmail SMTP |
 | `EMAIL_PORT` | `587` | STARTTLS |
-| `EMAIL_HOST_USER` | `engendrarsolucoesmecanicas@gmail.com` | Conta de envio |
-| `EMAIL_HOST_PASSWORD` | *(senha de app do Google)* | **Secret.** Exige verificação em duas etapas na conta; gerar em `https://myaccount.google.com/apppasswords` (16 caracteres). Nunca commitar |
+| `EMAIL_HOST_USER` | `contato.engendrar@gmail.com` | Conta de envio. Só entra como destinatário dos leads quando é um endereço (tem `@`) |
+| `EMAIL_HOST_PASSWORD` | *(senha de app do Google)* | **Secret.** Ignorada com `RESEND_API_KEY`. Exige verificação em duas etapas na conta; gerar em `https://myaccount.google.com/apppasswords` (16 caracteres). Nunca commitar |
 | `EMAIL_USE_TLS` | `True` | STARTTLS obrigatório |
 | `EMAIL_TIMEOUT` | `10` | Segundos; falha do SMTP não perde a mensagem (RF-11) |
-| `DEFAULT_FROM_EMAIL` | `Engendrar Soluções Mecânicas <engendrarsolucoesmecanicas@gmail.com>` | Gmail exige que o remetente seja a conta autenticada |
-| `NOTIFICATION_RECIPIENTS` | `engendrarsolucoesmecanicas@gmail.com` | Separado por vírgulas se houver mais caixas |
+| `DEFAULT_FROM_EMAIL` | `Engendrar Soluções Mecânicas <nao-responda@engendrar.ind.br>` (Resend) ou `... <contato.engendrar@gmail.com>` (Gmail) | Gmail exige que o remetente seja a conta autenticada; a Resend exige um endereço do domínio verificado (`gmail.com`, `outlook.com`, `hotmail.com` e `yahoo.com` não são aceitos: o `check` avisa) |
+| `NOTIFICATION_RECIPIENTS` | `contato.engendrar@gmail.com` | Único destinatário (DP-20); separado por vírgulas se houver mais caixas |
+
+Conferir a entrega: `docker compose exec app python manage.py send_test_email contato.engendrar@gmail.com` (mostra o backend, o host e o resultado; a chave e a senha nunca aparecem). `python manage.py check` avisa quando a chave convive com um backend que não é SMTP ou com um remetente `@gmail.com`.
 
 ## WhatsApp (RF-09, DP-13)
 

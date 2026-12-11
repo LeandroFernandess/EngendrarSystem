@@ -58,5 +58,5 @@ class ValidatorsTests(SimpleTestCase):
 
     def test_free_providers_are_accepted(self):
         """Free providers (Gmail, Outlook) are accepted."""
-        valid, _ = validators.validate_contact_email("engendrarsolucoesmecanicas@gmail.com")
+        valid, _ = validators.validate_contact_email("econtato.engendrar@gmail.com")
         self.assertTrue(valid)

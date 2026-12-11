@@ -11,4 +11,4 @@ Mensagem:
 
 ---
 Mensagem #{{ message.pk }} · Respondida no Admin: {{ admin_url }}
-Este e-mail foi enviado automaticamente pelo site engendrarsolucoesmecanicas.com.
+Este e-mail foi enviado automaticamente pelo site contato.engendrar@gmail.com.

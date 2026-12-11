@@ -81,6 +81,9 @@ services:
       # precedence over the mounted file. deploy.sh sets RUNTIME_* from the
       # host .env with the container-network host names (db instead of
       # localhost); the rest comes from the mounted .env (12.4).
+      # RESEND_API_KEY (D-20) is read from the mounted .env too: it is a
+      # secret, so it stays out of this file and out of `docker service
+      # inspect`. Empty => the EMAIL_* of the .env (Gmail).
       DJANGO_SETTINGS_MODULE: core.settings
       DATABASE_URL: ${RUNTIME_DATABASE_URL:?RUNTIME_DATABASE_URL required}
       SITE_URL: https://${DOMAIN}

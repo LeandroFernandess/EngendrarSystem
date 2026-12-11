@@ -7,7 +7,12 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils import timezone
 
-from base.mail import format_phone_for_display, sanitize_subject, sent_at_display
+from base.mail import (
+    backend_delivers,
+    format_phone_for_display,
+    sanitize_subject,
+    sent_at_display,
+)
 from leads.models import Lead
 
 logger = logging.getLogger("leads.notifications")
@@ -17,12 +22,14 @@ def lead_recipients() -> list[str]:
     """List the recipients of the lead e-mail, without duplicates or blanks.
 
     ``EMAIL_HOST_USER`` (the mailbox that validates incoming leads, 2026-12-08)
-    comes first, followed by ``NOTIFICATION_RECIPIENTS``.
+    comes first, but only when it is an e-mail address: with the Resend the SMTP
+    user is ``resend`` (D-20). ``NOTIFICATION_RECIPIENTS`` follows.
 
     Returns:
         The e-mail addresses, in that order.
     """
-    candidates = [settings.EMAIL_HOST_USER, *settings.NOTIFICATION_RECIPIENTS]
+    host_user = settings.EMAIL_HOST_USER.strip()
+    candidates = [host_user if "@" in host_user else "", *settings.NOTIFICATION_RECIPIENTS]
     cleaned = (address.strip() for address in candidates if address and address.strip())
     return list(dict.fromkeys(cleaned))
 
@@ -56,8 +63,13 @@ def build_lead_email(lead: Lead) -> EmailMultiAlternatives:
 def send_notification(lead: Lead) -> bool:
     """Send one lead notification and stamp ``notified_at`` on success (RF-11).
 
+    With a backend that does not deliver (``console``, ``dummy``) the e-mail is
+    handed over but ``notified_at`` stays empty, so the re-send delivers it
+    once a real backend is configured (D-20).
+
     Returns:
-        True when the lead is (or already was) notified, False on failure.
+        True when the lead is (or already was) notified, False on failure or
+        when the backend does not deliver.
     """
     if lead.notified_at is not None:
         return True
@@ -68,6 +80,13 @@ def send_notification(lead: Lead) -> bool:
         # Any provider failure must not lose the lead (it stays pending for
         # the re-send). Log without personal data (RNF-08): only the key.
         logger.exception("Lead notification failed for lead %s", lead.pk)
+        return False
+    if not backend_delivers():
+        logger.warning(
+            "Lead %s was not e-mailed: backend %s does not deliver; notified_at kept empty",
+            lead.pk,
+            settings.EMAIL_BACKEND,
+        )
         return False
     lead.notified_at = timezone.now()
     lead.save(update_fields=["notified_at", "updated_at"])
