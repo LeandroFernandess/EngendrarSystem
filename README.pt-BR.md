@@ -12,17 +12,28 @@ mensagens de commit são em inglês.
 
 ## Funcionalidades
 
-- **Home:** hero com uma montagem isométrica 2.5D que o visitante monta etapa
-  por etapa, além de serviços, público atendido, parcerias, diferenciais e
-  chamadas para ação.
-- **Projetos:** grade do portfólio com prévias 3D sob demanda (Three.js e
-  decoder Draco próprio, no máximo dois modelos carregando ao mesmo tempo) e
-  um modal com o modelo ampliado, a ficha técnica e a galeria de imagens.
+- **Início:** hero com a foto de um desenho técnico ao fundo (recortes AVIF/WebP
+  responsivos, pré-carregados pelo shell do Django), além de serviços, público
+  atendido, parcerias, diferenciais e chamadas para ação.
+- **Projetos:** uma montagem isométrica 2.5D no cabeçalho da página, que o
+  visitante monta etapa por etapa, a grade do portfólio com prévias 3D sob
+  demanda (Three.js e decoder Draco próprio, no máximo dois modelos carregando
+  ao mesmo tempo) e um modal com o modelo ampliado, a ficha técnica e a galeria
+  de imagens.
 - **Seja um cliente (`/seja-cliente`):** formulário de lead com validação no
   servidor espelhada no navegador: CNPJ alfanumérico, regras de telefone, e UF
   e cidade pela API do IBGE, via proxy na mesma origem e com lista estática de
   reserva. Também tem honeypot, CSRF, limite de requisições e consentimento
-  LGPD.
+  LGPD. Uma cena 2.5D ao lado do texto de abertura conta a história em quatro
+  etapas: um cliente com um problema no processo conhece a Engendrar, conversa
+  com a equipe e tem o problema resolvido. Os controles ficam acima do card e o
+  texto da etapa preenche a coluna do texto.
+- **Movimento:** o GSAP cuida do hover dos botões (um preenchimento que entra
+  pelo lado do cursor e um rótulo que rola, também nos botões de WhatsApp e nos
+  controles das cenas), do sublinhado dos links do cabeçalho, da transição
+  animada entre as páginas e do modal de projeto (abertura, fechamento, troca de
+  aba e botão de fechar). Tudo fica desligado ou instantâneo com
+  `prefers-reduced-motion`, e o hover só existe com ponteiro preciso.
 - **Contato:** redirecionamento para o WhatsApp que mantém o número só no
   servidor, e notificações por e-mail para a equipe com reenvio automático.
 - **Admin:** gestão de projetos com galeria e upload de modelos 3D, funil de
@@ -57,7 +68,8 @@ contacts/      mensagens de contato, redirecionamento do WhatsApp, CSRF, notific
 templates/     shell da SPA e e-mails de notificação (CSS dos e-mails em emails/css/)
 frontend/      SPA React
   src/app/         rotas e layout global
-  src/components/  componentes de interface (hero/ guarda a montagem isométrica)
+  src/components/  componentes de interface (scenes/ guarda as cenas 2.5D)
+  src/hooks/       movimento do hover e a transição animada entre rotas
   src/features/    visualizador 3D e carregador das prévias dos projetos
   src/pages/       um componente por rota
   src/lib/         cliente da API, validação, localidades, utilitários de movimento
@@ -87,6 +99,32 @@ Preencha os valores. O `.env` nunca é versionado; o `.env.example` tem só
 valores de exemplo. `ADMIN_URL` deve ser um caminho não padrão terminado em
 `/` (ex.: `engendrar-admin/`). Todas as variáveis estão descritas em
 [`docs/env-vars.md`](docs/env-vars.md).
+
+### E-mail (Resend)
+
+As notificações de lead e de contato saem pelo backend SMTP do Django. Com
+`RESEND_API_KEY` preenchida no `.env`, o SMTP é o da Resend (`smtp.resend.com`,
+porta 587, usuário `resend`) e os `EMAIL_HOST*` são ignorados. Para a entrega
+real, três coisas precisam valer:
+
+- `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`. O backend
+  `console` só imprime a mensagem: o lead fica pendente (`notified_at` vazio) e
+  o `resend_pending_notifications` o entrega quando o SMTP estiver ligado.
+- `DEFAULT_FROM_EMAIL` no domínio verificado em `resend.com/domains`
+  (`nao-responda@engendrar.ind.br`); `gmail.com` e afins são recusados.
+- O container precisa ser recriado depois de editar o `.env`:
+  `docker compose up -d --force-recreate app`.
+
+```bash
+docker compose exec app python manage.py check                # avisa de combinação errada
+docker compose exec app python manage.py send_test_email contato.engendrar@gmail.com
+docker compose exec app python manage.py resend_pending_notifications
+```
+
+O `send_test_email` mostra o backend, o host e o remetente e, em falha, sai com
+código diferente de zero e o erro do provedor. A chave e a senha SMTP nunca
+aparecem na saída nem nos logs. Os registros DNS e a verificação da entrega
+estão em [`docs/adr/0006-email-resend.md`](docs/adr/0006-email-resend.md).
 
 ### 2. Subir o ambiente
 
@@ -151,7 +189,9 @@ WhiteNoise com cache imutável.
 | `npm --prefix frontend run lint` | ESLint, incluindo as regras TSDoc |
 | `npm --prefix frontend run typecheck` | Verificação de tipos do TypeScript |
 | `npm --prefix frontend run test` | Testes unitários com Vitest |
-| `npm --prefix frontend run test:e2e` | Playwright contra o app em `:8000` |
+| `npm --prefix frontend run test:e2e` | Playwright contra o app em `:8000` (Chromium desktop mais os dois projetos móveis) |
+| `npm --prefix frontend exec playwright install webkit` | Uma vez: o navegador WebKit do projeto "iPhone 13" |
+| `npm --prefix frontend exec playwright test -- --project "iPhone 13" --project "Pixel 7"` | Só os fluxos de toque (`e2e/mobile.spec.ts`) em WebKit e Chromium com emulação de toque e de celular |
 
 ## Convenções de código
 
@@ -176,6 +216,54 @@ WhiteNoise com cache imutável.
   quando acrescentam algo.
 - **Folhas de estilo:** os componentes usam apenas classes semânticas (ver
   abaixo), sem utilitários do Tailwind nem estilos inline na marcação.
+
+### Movimento e a imagem do hero
+
+O movimento usa o GSAP (`gsap` e `@gsap/react`, só o núcleo, versões fixadas).
+As regras que o código segue:
+
+- Durações e curvas vêm dos tokens `--duration-*` e `--ease-*` (o
+  `lib/gsapMotion.ts` os lê); as cores ficam no CSS, nunca no TypeScript.
+- Só `transform`, `opacity` e `clip-path` são animados. As cores do hover são
+  trocadas por camadas (o `ButtonFace` renderiza o preenchimento e o rótulo
+  rolante), então todo controle `.btn-*` envolve o rótulo em `ButtonFace`; um
+  teste garante isso.
+- Os efeitos são registrados com `gsap.matchMedia`, só para ponteiro preciso e
+  sem pedido de movimento reduzido, e acompanham a mudança de qualquer um dos
+  dois. Animações criadas em eventos passam pelo `contextSafe`.
+- Sem o GSAP ativo, o `<html data-fx>` fica sem valor e o CSS puro troca as
+  cores na hora.
+- A cor do hover de um botão nunca é a cor da superfície onde ele está. As
+  superfícies coloridas declaram o contexto (`.on-dark`, `.on-accent`) e cada
+  variante define o seu par (`buttons.css`, `whatsapp.css`); uma varredura E2E
+  falha se um preenchimento for igual ao fundo do botão ou do contêiner.
+- Os controles redondos (os passos numerados e o botão de fechar do modal) usam
+  `DotFace` e `.dot-btn`: um círculo cresce do centro e o glifo troca de cor. A
+  classe e o componente são verificados como no `ButtonFace`.
+- Todo controle habilitado mostra o cursor de clique e todo desabilitado
+  `not-allowed` (regra global em `styles/base/base.css`); uma varredura E2E
+  confere cada rota e o modal aberto.
+- Nenhum ancestral de um elemento `position: fixed` pode usar `backdrop-filter`,
+  `filter` ou `transform`: ele viraria o bloco de contenção. O vidro do
+  cabeçalho é um `::before` por isso (o menu mobile aparecia cortado).
+
+### CSP em desenvolvimento
+
+Em produção a Content-Security-Policy é estrita (só a mesma origem, sem script
+nem estilo inline). Com o servidor do Vite (`DEBUG=True` e `VITE_DEV_MODE=True`)
+a política também aceita a origem do servidor, o websocket e um nonce por
+requisição, e o console do navegador fica limpo enquanto você desenvolve;
+`'unsafe-inline'` nunca entra. Quem monta a política é `build_csp_policy`, em
+`core/settings.py`, e o [ADR-0005](docs/adr/0005-dev-csp.md) explica a decisão.
+
+A foto do hero da home não está no repositório (só as variantes). Para trocá-la,
+aponte o script para o novo original; ele grava os recortes AVIF/WebP e o
+`manifest.json` em `pages/static/pages/hero/` e falha se alguma variante passar
+do limite de peso (150 KiB, ou 70 KiB no recorte mobile de 720 px):
+
+```bash
+.venv/bin/python scripts/build_hero_images.py caminho/do/original.jpeg
+```
 
 ### Folhas de estilo
 
@@ -247,7 +335,13 @@ Toda regra de negócio tem ao menos um teste automatizado:
 - **Vitest:** componentes, validação, cliente da API, ciclo de vida do
   visualizador e uma varredura que mantém todas as cores nos tokens de design.
 - **Playwright:** responsividade de 320 a 1920 px, navegação por teclado,
-  acessibilidade com axe-core, zero violações de CSP e a jornada do lead.
+  acessibilidade com axe-core, zero violações de CSP, a jornada do lead, o hero
+  (preload, variante única baixada, elemento LCP, contraste do texto), as cenas
+  2.5D, hover e transição de rota com e sem movimento reduzido, toque, console
+  limpo (sem erro, aviso nem violação de CSP), o modal de projeto animado, a
+  caixa do menu mobile, a folga do botão flutuante de WhatsApp e uma checagem de
+  INP de laboratório com a CPU 4x mais lenta. As checagens de tempo dependem
+  de uma CPU livre: se alguma oscilar, rode `npx playwright test --workers=2`.
 
 ## Integração contínua
 

@@ -247,6 +247,13 @@ Medianas de 5 execuções válidas por linha; nenhuma excluída.
 - Gate RNF-03 para `/projetos` mobile: **não atendido** no laboratório local;
   manter bloqueado até a medição em homologação ou exceção aprovada.
 
+> **Atualização (2026-12-10): superado.** As séries das Sprints 10, 11 e 12
+> mediram `/projetos` mobile com Performance 100 e LCP de 1,062 s, 1,060 s e
+> 1,212 s (CLS 0,001), no mesmo laboratório local. A meta de LCP ≤ 2,5 s está
+> atendida no laboratório; o texto acima é o registro histórico de 2026-12-07.
+> Continua valendo a medição em homologação e em produção (S8 Fase 2 e S9) e os
+> dados de campo, que ainda não existem.
+
 # Revisão do front-end — 2026-12-08 (laboratório local)
 
 Hero com montagem isométrica em SVG inline (sem foto e sem preload),
@@ -264,3 +271,417 @@ série). Bundle (gzip): JS inicial 104,0 KiB ≤ 170; CSS 10,2 KiB ≤ 50.
 Medianas de 5 execuções válidas; nenhuma excluída. `/projetos` não foi
 re-medido nesta rodada (o carregamento inicial não mudou; o modal só carrega
 o GLB ao abrir). Permanece a pendência de `/projetos` mobile (seção anterior).
+
+# Sprint 10 — Início com foto, montagem em `/projetos`, GSAP e cena da parceria (laboratório local)
+
+**Data:** 2026-12-09 · **Classificação:** laboratório local, não é produção
+nem dado de campo.
+
+## Linha de base de referência (antes da Sprint 10)
+
+Última medição de cada rota antes desta sprint, no mesmo ambiente (seções
+acima): a série consolidada da Sprint 7 e as rodadas de 2026-12-08.
+
+| Rota | Perfil | Performance | LCP (s) | CLS | TBT (ms) | Origem | Elemento LCP |
+|---|---|---|---|---|---|---|---|
+| `/` | mobile | 100 | 1,057 | 0,002 | 0 | Revisão 2026-12-08 | texto da pílula da montagem |
+| `/` | desktop | 100 | 0,285 | 0 | 0 | Revisão 2026-12-08 | texto da pílula da montagem |
+| `/projetos` | mobile | 95 | 2,861 | 0 | 0 | Redesign 2026-12-08 | capa do 1º card |
+| `/projetos` | desktop | 100 | 0,572 | 0 | 0 | Redesign 2026-12-08 | capa do 1º card |
+| `/seja-cliente` | mobile | 100 | 1,056 | 0 | 0 | Revisão 2026-12-08 | lede do cabeçalho |
+| `/seja-cliente` | desktop | 100 | 0,246 | 0 | 0 | Sprint 7 | lede do cabeçalho |
+
+JS inicial de referência: 104,0 KiB gzip (revisão 2026-12-08).
+
+## Condições da medição
+
+| Item | Valor |
+|---|---|
+| Ferramenta | Lighthouse **13.8.0** (`npx lighthouse`); as séries anteriores usaram a 13.7.0 |
+| Navegador | HeadlessChrome 158 (`--headless=new`), macOS arm64 |
+| Servidor | Django `runserver` em container Docker com `docker-compose.e2e.yml` (`VITE_DEV_MODE=False`), bundle Vite de produção por WhiteNoise. O `runserver` não comprime: o JS (410 KB) e o CSS (69 KB) trafegam sem compressão neste laboratório; em produção o WhiteNoise comprime |
+| Rede/CPU | Emulação padrão do Lighthouse (mobile: 4G simulado e CPU 4×; desktop: preset desktop) |
+| Comando | `CHROME_PATH=… scripts/measure_lighthouse_home.sh <pasta> http://localhost:8000<rota>`, uma pasta por rota |
+| Revisão medida | HEAD `3659be7` mais as alterações não commitadas da Sprint 10 (a série foi executada depois da última alteração de código que afeta a página; mudanças posteriores foram só de testes e documentação; o build final difere do medido em menos de 0,1 kB gzip, pelas classes que o Tailwind encontra nos arquivos de teste) |
+| Cache | Vazio em cada execução |
+
+## Resultados (medianas de 5 execuções válidas por linha)
+
+| Rota | Perfil | Performance | LCP (s) | CLS | TBT (ms) | SEO | A11y | Boas práticas | Transferência |
+|---|---|---|---|---|---|---|---|---|---|
+| `/` | mobile | 100 | 1,657 | 0,000 | 0 | 100 | 100 | 100 | 646 KiB |
+| `/` | desktop | 100 | 0,408 | 0,000 | 0 | 100 | 100 | 100 | 661 KiB |
+| `/projetos` | mobile | 100 | 1,062 | 0,001 | 0 | 100 | 100 | 100 | 674 KiB |
+| `/projetos` | desktop | 100 | 0,292 | 0,000 | 0 | 100 | 100 | 100 | 674 KiB |
+| `/seja-cliente` | mobile | 100 | 1,056 | 0,000 | 0 | 100 | 100 | 100 | 495 KiB |
+| `/seja-cliente` | desktop | 100 | 0,286 | 0,000 | 0 | 100 | 100 | 100 | 495 KiB |
+
+Metas de RNF-03: Performance ≥ 91, LCP ≤ 2,5 s mobile e ≤ 1,0 s desktop,
+CLS ≤ 0,05, TBT ≤ 150 ms, transferência mobile ≤ 1.000 KiB — **todas
+atendidas nas três rotas**; SEO e Acessibilidade = 100.
+
+Execuções individuais de LCP (s), em ordem:
+
+| Rota e perfil | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| `/` mobile | 1,662 | **3,461** | 1,656 | 1,657 | 1,582 |
+| `/` desktop | 0,468 | 0,408 | 0,406 | 0,410 | 0,408 |
+| `/projetos` mobile | **3,336** | 1,062 | 1,061 | 1,063 | 1,061 |
+| `/projetos` desktop | 0,351 | 0,293 | 0,291 | 0,291 | 0,292 |
+| `/seja-cliente` mobile | 1,057 | 1,056 | 1,055 | 1,057 | 1,056 |
+| `/seja-cliente` desktop | 0,285 | 0,286 | 0,286 | 0,286 | 0,286 |
+
+Execuções excluídas: nenhuma. Duas execuções mobile ficaram isoladas
+(`/` execução 2: Performance 84, LCP 3,461 s; `/projetos` execução 1:
+Performance 85, LCP 3,336 s). Ambas são a primeira execução depois de uma
+pausa do servidor (arranque a frio) e não se repetiram nas quatro execuções
+seguintes; ficam na série e não alteram a mediana. A cena da parceria só
+foi medida por inteiro em `/seja-cliente` (a rota carrega o chunk dela).
+
+## Elemento LCP de `/`
+
+O LCP de `/` é a **imagem do hero** (`section.on-dark > div.home-hero__media >
+picture > img`), confirmado de duas formas: no insight `lcp-breakdown-insight`
+do Lighthouse (nó `…PICTURE,4,IMG`) e no teste E2E, que lê
+`PerformanceObserver` de `largest-contentful-paint` em 360 e 1280 px.
+Decomposição no mobile (execução 3): tempo até o primeiro byte 3 ms, atraso
+de início do recurso 7 ms, download 7 ms, atraso de renderização 64 ms. O
+recurso começa cedo porque o shell o pré-carrega (`<link rel="preload"
+imagesrcset media fetchpriority="high">`) e o `<img>` repete o mesmo
+`srcset`: uma única variante é baixada por carregamento.
+
+No emulador mobile do Lighthouse (412 px × DPR 1,75), o navegador escolheu
+`hero-mobile-960.avif` (57,4 KiB); em 360 px com DPR 1 escolhe a de 480 px
+(20,4 KiB).
+
+## Orçamento de bundle (`vite build`, comprimido)
+
+| Item | Medido | Limite |
+|---|---|---|
+| JS inicial (`index-*.js`) | 133,0 KiB gzip (136,24 kB no relatório do Vite) | 170 KiB |
+| CSS | 11,9 KiB gzip | 50 KiB |
+| Fontes | 0 KiB | 100 KiB |
+| Imagem do hero | de 20,4 a 106,3 KiB em AVIF; de 26,7 a 148,7 KiB em WebP | 150 KiB por variante (70 KiB a de 720 px mobile: 38,0 KiB AVIF, 52,2 KiB WebP) |
+| Chunk `PartnershipScene` | 3,6 KiB gzip | 15 KiB |
+| GSAP (`gsap` + `CustomEase` + `@gsap/react`) | ≈ 32,4 KiB gzip | 35 KiB |
+| Chunk `viewer` e GLB | fora do carregamento inicial | — |
+
+O JS inicial passou de 104,0 KiB (referência) para 133,0 KiB gzip; o aumento é
+o GSAP, que o hover e a transição de rota usam em todas as páginas.
+
+## INP e transição em laboratório
+
+- **INP (Event Timing, CPU 4× mais lenta, teste E2E `sprint-10.spec.ts`):** a
+  maior duração entre 142 eventos de hover, clique, troca de etapa e
+  navegação foi **88 ms** na primeira execução e 56 ms na última (sempre o
+  primeiro hover de um botão, que cria as curvas e o estado das camadas),
+  contra o limite de 200 ms.
+- **Transição de rota (Chrome real, CPU sem limite):** primeira faixa
+  coberta (> 90%) em 100 ms, troca da página em ≈ 235 ms, fim em **633 ms** (limite de 700 ms);
+  rolagem no topo e foco no `<main>` ao final.
+
+## Comparação com a linha de base
+
+| Rota e perfil | Antes | Depois | Observação |
+|---|---|---|---|
+| `/` mobile | LCP 1,057 s | 1,657 s | Elemento LCP passou de texto para a foto (20 a 57 KiB); dentro da meta de 2,5 s, sem acionar a contingência de R-15 |
+| `/` desktop | 0,285 s | 0,408 s | Idem; meta de 1,0 s atendida |
+| `/projetos` mobile | 2,861 s (Perf. 95) | 1,062 s (Perf. 100) | A mudança não toca o LCP da rota (capa do 1º card). A diferença vem do ambiente: a medição de 2026-12-08 já havia sido atribuída à deriva do laboratório (stack Swarm na mesma máquina); não é um ganho atribuível a esta sprint |
+| `/projetos` desktop | 0,572 s | 0,292 s | Idem |
+| `/seja-cliente` | 1,056 s mobile / 0,246 s desktop | 1,056 s / 0,286 s | Praticamente igual; o chunk da cena não atrasa o LCP |
+
+Uma série de cinco execuções não prova qual mudança causou cada variação; as
+comparações acima descrevem o que foi medido.
+
+## Limitações
+
+- Laboratório local com `runserver` sem compressão; produção (WhiteNoise
+  comprimido) tende a melhorar os números de transferência e de JS.
+- Sem dados de campo (CrUX/RUM): o INP de campo (p75 ≤ 200 ms) depende do
+  go-live.
+- A foto do hero depende da confirmação do direito de uso (DP-18).
+
+# Sprint 11 — revisão da Sprint 10: console, hover, modal, cenas em paisagem e mobile (laboratório local)
+
+**Data:** 2026-12-09 · **Classificação:** laboratório local, não é produção
+nem dado de campo.
+
+## Condições da medição
+
+| Item | Valor |
+|---|---|
+| Ferramenta | Lighthouse **13.8.0** (`npx lighthouse`), HeadlessChrome 158 (`--headless=new`), macOS arm64 |
+| Servidor | Django `runserver` em container Docker com `docker-compose.e2e.yml` (`VITE_DEV_MODE=False`), bundle Vite de produção por WhiteNoise, sem compressão (como na Sprint 10) |
+| Rede/CPU | Emulação padrão do Lighthouse (mobile: 4G simulado e CPU 4×; desktop: preset desktop) |
+| Comando | `CHROME_PATH=… scripts/measure_lighthouse_home.sh <pasta> http://localhost:8000<rota>`, uma pasta por rota |
+| Revisão medida | HEAD `3659be7` mais as alterações não commitadas das Sprints 10 e 11. A série canônica (C) é do build final: depois dela só mudaram testes, documentação e o PRD |
+| Cache | Vazio em cada execução |
+
+## Resultados (medianas de 5 execuções válidas por linha, série C)
+
+A série **C** é a canônica: foi medida no build final, sem nenhuma alteração de
+código depois dela (só testes, documentação e o PRD). Duas séries anteriores
+estão listadas mais abaixo, com as suas condições.
+
+| Rota | Perfil | Performance | LCP (s) | CLS | TBT (ms) | SEO | A11y | Boas práticas | Transferência |
+|---|---|---|---|---|---|---|---|---|---|
+| `/` | mobile | 100 | 1,661 | 0,000 | 0 | 100 | 100 | 100 | 653 KiB |
+| `/` | desktop | 100 | 0,408 | 0,000 | 0 | 100 | 100 | 100 | 669 KiB |
+| `/projetos` | mobile | 100 | 1,060 | 0,001 | 0 | 100 | 100 | 100 | 681 KiB |
+| `/projetos` | desktop | 100 | 0,633 | 0,000 | 0 | 100 | 100 | 100 | 681 KiB |
+| `/seja-cliente` | mobile | 100 | 1,056 | 0,000 | 0 | 100 | 100 | 100 | 506 KiB |
+| `/seja-cliente` | desktop | 100 | 0,606 | 0,000 | 0 | 100 | 100 | 100 | 506 KiB |
+
+Metas de RNF-03: Performance ≥ 91, LCP ≤ 2,5 s mobile e ≤ 1,0 s desktop,
+CLS ≤ 0,05, TBT ≤ 150 ms, transferência mobile ≤ 1.000 KiB — **todas
+atendidas nas três rotas** (SEO e Acessibilidade = 100 nas 30 execuções).
+
+Execuções individuais de LCP (s), em ordem, na série C:
+
+| Rota e perfil | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| `/` mobile | 1,659 | 1,666 | 1,659 | **3,465** | 1,661 |
+| `/` desktop | 0,410 | 0,390 | 0,408 | 0,410 | 0,406 |
+| `/projetos` mobile | 1,058 | 1,060 | 1,065 | 1,077 | 1,060 |
+| `/projetos` desktop | 0,634 | 0,633 | 0,614 | 0,620 | 0,636 |
+| `/seja-cliente` mobile | 1,057 | 1,056 | **3,307** | 1,056 | 1,056 |
+| `/seja-cliente` desktop | 0,606 | 0,645 | 0,285 | 0,646 | 0,288 |
+
+Execuções excluídas: nenhuma. Duas execuções mobile ficaram isoladas (`/`
+execução 4: Performance 84, LCP 3,465 s; `/seja-cliente` execução 3:
+Performance 85, LCP 3,307 s), no mesmo padrão da Sprint 10: oscilações isoladas
+de laboratório que não se repetiram nas execuções vizinhas; ficam na série e não
+alteram a mediana. O LCP desktop de `/seja-cliente` é bimodal (≈ 0,29 s ou
+≈ 0,61–0,65 s) e só a mediana (0,606 s) fica no lado mais lento desta vez.
+
+### As três séries da Sprint 11
+
+A máquina de medição não estava quieta durante a sessão (indexadores do macOS,
+navegadores abertos, carga entre 6 e 22 no `uptime`), e o Docker Desktop
+reiniciou duas vezes. Por isso foram feitas três séries completas de 30
+execuções; **nenhuma foi descartada por resultado**:
+
+| Série | Build | Condição | `/` mobile (LCP) | `/projetos` desktop (LCP) | `/seja-cliente` desktop (LCP) |
+|---|---|---|---|---|---|
+| A | anterior ao último ajuste do CSS da montagem | máquina mais quieta | 1,659 s | 0,632 s | 0,290 s |
+| B | final | máquina carregada | **2,715 s** (Perf. 96) | 0,639 s | 0,291 s |
+| **C** | **final** | carga moderada | 1,661 s | 0,633 s | 0,606 s |
+
+- A diferença entre os builds de A e do final é um único valor de CSS
+  (`transform` de um grupo SVG da montagem de `/projetos`); `/` e `/seja-cliente`
+  não têm a montagem.
+- Na série B, três das cinco execuções mobile de `/` (84, 84 e 96) e duas de
+  `/seja-cliente` (85 e 85) saíram lentas, e a mediana de `/` mobile ficou em
+  2,715 s, **acima** dos 2,5 s da meta. Minha inferência é competição de CPU
+  na máquina (o mesmo build repetiu 1,661 s na série C e 1,659 s na A), não uma
+  regressão do código, mas não há prova disso. O resultado fica registrado aqui
+  em vez de omitido; o gate usa a série C por ser a medição completa mais
+  recente do build final, e a decisão de aceitá-la fica com o responsável.
+- Uma variação entre séries não prova qual mudança a causou; a faixa de ruído
+  deste laboratório (≈ 2× no LCP desktop e ≈ 2 s nas execuções frias do mobile)
+  é maior que qualquer efeito esperado desta sprint.
+
+Capturas que **falharam** e foram refeitas (nenhuma tem resultado):
+
+- uma `NO_NAVSTART` na primeira tentativa da série A, que rodou sem
+  `CHROME_PATH`; a série foi descartada e repetida inteira com o Chrome
+  indicado;
+- duas `CHROME_INTERSTITIAL_ERROR` na série A (`/projetos` desktop, execução 3, e
+  `/seja-cliente` mobile, execução 1): o Docker Desktop reiniciou no meio da
+  série e o container ficou fora do ar; o ambiente foi subido de novo e as
+  execuções que faltavam foram repetidas com o mesmo comando.
+
+## Elemento LCP
+
+- `/`: a imagem do hero, como na Sprint 10 (a mudança de folga do hero não
+  alterou o candidato).
+- `/projetos` desktop: a **capa do primeiro card** (`img.project-card__cover`,
+  confirmada no insight `lcp-breakdown-insight`). Na Sprint 10 o candidato era
+  o texto da pílula da montagem, e o card ficava abaixo da primeira dobra; com o
+  cabeçalho em paisagem, mais baixo, a capa passa a aparecer na primeira dobra.
+  O LCP de 0,29 s subiu para 0,633 s, dentro do limite de 1,0 s do desktop, e é
+  o mesmo comportamento esperado de uma página com imagem de capa pré-carregada.
+- `/seja-cliente`: o texto de abertura, sem mudança.
+
+## Orçamento de bundle (`vite build`, comprimido)
+
+| Item | Medido | Limite | Sprint 10 |
+|---|---|---|---|
+| JS inicial (`index-*.js`) | 137,3 KiB gzip | 170 KiB | 133,0 KiB |
+| CSS | 13,0 KiB gzip | 50 KiB | 11,9 KiB |
+| Chunk `PartnershipScene` | 4,9 KiB gzip | 15 KiB | 3,6 KiB |
+| GSAP (`gsap` + `CustomEase` + `@gsap/react`) | ≈ 32,4 KiB gzip | 35 KiB | ≈ 32,4 KiB |
+
+O JS inicial cresceu 4,3 KiB: o modal passou de WAAPI para GSAP, e entraram o
+`DotFace`, o hover dos controles redondos e o reposicionamento da cena. O chunk
+da cena cresceu 1,3 KiB (gear, selos, balões e o novo roteiro).
+
+## INP e animações em laboratório (CPU 4× mais lenta, Event Timing)
+
+| Teste | Maior duração | Eventos |
+|---|---|---|
+| `sprint-10.spec.ts` (hover, clique, etapa, vista explodida, navegação) | **72 ms** | 170 |
+| `sprint-11.spec.ts` (abrir e fechar o modal, trocar de aba, hover do "X", hover do WhatsApp flutuante, etapas da parceria, navegação) | **64 ms** | 212 |
+
+Limite: 200 ms. Nas duas séries o maior valor é o primeiro `pointerenter` de um
+botão (cria as curvas e o estado das camadas).
+
+**Ressalva sobre o viewer 3D.** O teste do modal bloqueia o download dos `.glb`
+(`route.abort`) para medir só as animações. Com o GLB carregando, a CPU 4× e a
+renderização por software do Chromium headless, a criação do viewer (importar o
+Three.js, decodificar o Draco, compilar os shaders) bloqueou a thread principal
+por até **4,4 s**, e os eventos de ponteiro que chegaram nesse intervalo
+registraram essa duração. É o custo do viewer, anterior a esta sprint (S4), e
+não de uma interação. O que a Sprint 11 fez a respeito: o viewer só é criado
+**depois** que o card termina de entrar, e é pausado quando a saída começa.
+Reduzir o custo da criação do viewer (por exemplo, com `requestIdleCallback`
+fatiado ou um worker) fica como melhoria futura; em aparelho real, com GPU, o
+custo é bem menor, mas isso não foi medido.
+
+## Correção descoberta na medição: suavização de quadros do GSAP
+
+Com o viewer rodando, o fechamento do modal levava de 0,5 s a mais de 5 s, em
+vez de 200 ms. A causa é a suavização de quadros padrão do GSAP (um quadro
+maior que 500 ms avança só 33 ms), que estica uma animação curta depois de um
+quadro longo. `gsap.ticker.lagSmoothing(0)` (em `lib/gsapMotion.ts`) faz a
+animação terminar no tempo certo, pulando em vez de se arrastar. Depois disso o
+E2E de console limpo, que fecha o modal com o viewer ativo, deixou de ficar
+preso (antes o modal permanecia mais de 5 s), e no Chrome com GPU o
+fechamento com o viewer ativo levou ≈ 220 ms. O tempo de 200 ms do fechamento
+só foi medido com precisão sem o viewer (E2E "abre subindo em ≤ 400 ms e fecha
+em ≤ 250 ms", com o GLB bloqueado).
+
+## Console no modo de desenvolvimento (RNF-05)
+
+Roteiro: as cinco rotas, hover em botões, abrir o modal, trocar de aba, fechar,
+trocar de rota. Antes (Sprint 10): cerca de 80 violações de CSP por
+carregamento. Depois: **zero erro, zero aviso e zero `securitypolicyviolation`**,
+tanto contra o servidor do Vite (modo de desenvolvimento) quanto no build de
+produção. Só resta a linha informativa do React DevTools.
+
+## Limitações
+
+- Laboratório local com `runserver` sem compressão; produção (WhiteNoise
+  comprimido) tende a melhorar os números de transferência e de JS.
+- Sem dados de campo (CrUX/RUM): o INP de campo (p75 ≤ 200 ms) depende do
+  go-live.
+- Os testes de toque e de menu mobile usam emulação do Chromium; o que só
+  aparece em hardware (hover preso, barra de endereço, teclado virtual,
+  `safe-area`) precisa ser confirmado num celular real.
+
+---
+
+# Sprint 12 — revisão da S11
+
+Medido em 2026-12-10 sobre o build final desta sprint (alterações ainda não
+commitadas sobre o HEAD `3659be7`).
+
+## Condições da medição
+
+Mesmas da Sprint 11: Lighthouse 13.8.0 (`npx lighthouse`), HeadlessChrome 158
+(`--headless=new`), Django `runserver` em container com `docker-compose.e2e.yml`
+(`VITE_DEV_MODE=False`), bundle de produção por WhiteNoise sem compressão, cache
+vazio em cada execução, `scripts/measure_lighthouse_home.sh <pasta> <url>`. Antes
+da série foram encerrados os Chromium órfãos de sondas anteriores, que ocupavam
+a CPU.
+
+## Resultados (medianas de 5 execuções por linha)
+
+| Rota | Perfil | Performance | LCP (s) | CLS | TBT (ms) | SEO | A11y | Boas práticas | Transferência |
+|---|---|---|---|---|---|---|---|---|---|
+| `/` | mobile | 100 | 1,659 | 0,000 | 0 | 100 | 100 | 100 | 655 KiB |
+| `/` | desktop | 100 | 0,410 | 0,000 | 0 | 100 | 100 | 100 | 671 KiB |
+| `/projetos` | mobile | 100 | 1,212 | 0,001 | 0 | 100 | 100 | 100 | 683 KiB |
+| `/projetos` | desktop | 100 | 0,635 | 0,000 | 0 | 100 | 100 | 100 | 683 KiB |
+
+Metas de RNF-03 (Performance ≥ 91, LCP ≤ 2,5 s mobile e ≤ 1,0 s desktop, CLS ≤ 0,05,
+TBT ≤ 150 ms): **atendidas**. Execuções individuais de Performance: `/` mobile
+100, 100, 99, 100, 100; as demais linhas, 100 nas cinco. LCP de `/` mobile: 1,659,
+1,658, 1,884, 1,660, 1,657 s. Execuções excluídas: nenhuma. O LCP mobile de
+`/projetos` (1,212 s) é maior que o da S11 (1,060 s) em todas as cinco execuções,
+com variação de 3 ms entre elas; não investiguei a causa, e a meta de 2,5 s tem
+folga.
+
+## Orçamento de bundle
+
+| Item | Medido | Limite | Sprint 11 |
+|---|---|---|---|
+| JS inicial (`index-*.js`) | 137,5 KiB gzip | 170 KiB | 137,3 KiB |
+| CSS | 13,1 KiB gzip | 50 KiB | 13,0 KiB |
+| Chunk `PartnershipScene` | 4,9 KiB gzip | 15 KiB | 4,9 KiB |
+
+## INP e animações em laboratório (CPU 4× mais lenta, Event Timing)
+
+| Teste | Maior duração | Eventos |
+|---|---|---|
+| `sprint-12.spec.ts`: toque num projeto de "Início" (390×844) até o modal completo, e fechar | **64 ms** (toque até o modal com as faixas em `idle`: 992 ms) | 78 |
+| `sprint-12.spec.ts`: hover em todos os botões de `/` (1440×900) | **24 ms** | 70 |
+
+Limite: 200 ms. Na rodada final completa (2 workers em paralelo) o INP de
+laboratório do teste da S10 mediu **200 ms** (72 ms na S10; o primeiro
+`pointerenter` do dia com a CPU 4×), exatamente no limite, e os testes da S11 e da
+S12 mediram 96, 56 e 24 ms. Não investiguei a oscilação; as durações do Event
+Timing são arredondadas a 8 ms. O teste bloqueia os `.glb` (`route.abort`), como os das sprints
+anteriores, para medir só as interações; a ressalva sobre o custo de criação do
+viewer da S11 continua valendo.
+
+## Carga 3D com o modal aberto
+
+Antes, os previews dos cards continuavam a carregar GLBs de até ~17 MB atrás do
+modal (o `setPaused` só pausava os já montados, e o laço de render de um viewer
+pausado continuava agendando `requestAnimationFrame`, voltando a desenhar quando o
+observador de visibilidade disparava). Agora o carregador não inicia nenhum card
+enquanto pausado, e o laço pausado cancela o quadro agendado. O E2E móvel
+confirma: com o modal aberto a partir de "Início", nenhum card passa de `queued`,
+nenhum `<canvas>` de card existe e há no máximo uma requisição `.glb` (a do
+modal). Isso reduz a pressão de memória e de contextos WebGL (até 3 antes) que é
+a hipótese H1 do relatório do responsável; **se H1 é a causa não foi confirmado**
+(ver `docs/ACCESSIBILITY_REPORT.md`, pendências).
+
+## Limitações
+
+- Laboratório local com `runserver` sem compressão e sem GPU real.
+- Sem aparelho real: nada do fluxo móvel foi medido num iPhone ou num Android.
+- Sem dados de campo (CrUX/RUM).
+
+# Sprint 13 — alinhamento de UF e Cidade em `/seja-cliente`
+
+Medido em 2026-12-10 sobre o build desta sprint (alterações ainda não
+commitadas sobre o HEAD `3659be7`).
+
+## Condições da medição
+
+As da Sprint 12: Lighthouse 13.8.0 (`npx lighthouse`), `--headless=new`, Django
+`runserver` em container com `docker-compose.e2e.yml` (`VITE_DEV_MODE=False`),
+bundle de produção por WhiteNoise sem compressão, cache vazio em cada execução,
+`scripts/measure_lighthouse_home.sh /tmp/lh-s13 http://localhost:8000/seja-cliente`.
+
+## Resultados (medianas de 5 execuções por linha)
+
+| Rota | Perfil | Performance | LCP (s) | CLS | TBT (ms) | SEO | A11y | Boas práticas | Transferência |
+|---|---|---|---|---|---|---|---|---|---|
+| `/seja-cliente` | mobile | 100 | 1,212 | 0,000 | 27 | 100 | 100 | 100 | 508 KiB |
+| `/seja-cliente` | desktop | 100 | 0,289 | 0,0001 | 0 | 100 | 100 | 100 | 508 KiB |
+
+Metas de RNF-03 e RNF-04 (CLS ≤ 0,05, Accessibility = 100): **atendidas**. As
+cinco execuções de cada perfil tiveram Performance, Accessibility, SEO e Boas
+práticas em 100; TBT mobile de 25 a 72 ms (a de 72 ms foi a primeira da série).
+Execuções excluídas: nenhuma. A medição inclui a cena da parceria (chunk
+separado).
+
+## Orçamento de bundle
+
+| Item | Medido | Limite | Sprint 12 |
+|---|---|---|---|
+| JS inicial (`index-*.js`) | 132,4 KiB gzip (135.602 bytes) | 170 KiB | 137,5 KiB |
+| CSS | 12,8 KiB gzip (13.109 bytes) | 50 KiB | 13,1 KiB |
+
+Medido com `gzip -9` sobre `frontend/dist`. A sprint não mudou código de JS
+(só 8 linhas de CSS e specs); a queda de 5 KiB no JS em relação à S12 vem de
+outras alterações da árvore ou do método de medição, e **não foi investigada**.
+
+## Limitações
+
+- Laboratório local com `runserver` sem compressão e sem GPU real.
+- Só `/seja-cliente` foi medida nesta sprint, como pede o roteiro.
+- Sem dados de campo (CrUX/RUM).
