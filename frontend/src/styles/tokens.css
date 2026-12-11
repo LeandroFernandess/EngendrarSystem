@@ -56,3 +56,19 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* entrances, press, exits */
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* on-screen movement */
 }
+
+/* Motion durations (Sprint 10, RF-14, RF-15). `static` keeps them in the CSS
+   even though only the TypeScript motion helper reads them
+   (lib/gsapMotion.ts). The route durations are totals that leave headroom
+   under the 250/450 ms limits and the 700 ms limit of the whole transition. */
+@theme static {
+  --duration-press: 160ms; /* press feedback */
+  --duration-hover-in: 350ms; /* hover fill, entering */
+  --duration-hover-out: 250ms; /* hover fill, leaving */
+  --duration-route-out: 220ms; /* route bands cover the page */
+  --duration-route-in: 400ms; /* route bands reveal the page */
+  --duration-scene-step: 2400ms; /* one step of the 2.5D scene autoplay */
+  --duration-modal-in: 320ms; /* project modal, opening */
+  --duration-modal-out: 200ms; /* project modal, closing */
+  --duration-tab: 240ms; /* project modal, switching the media tab */
+}

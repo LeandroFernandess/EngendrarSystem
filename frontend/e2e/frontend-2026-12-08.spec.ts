@@ -101,7 +101,7 @@ test("Enviando… aparece uma única vez durante o envio", async ({ page }) => {
         (el) =>
           el.childElementCount === 0 &&
           el.textContent?.trim() === "Enviando…" &&
-          !el.closest(".visually-hidden"),
+          !el.closest(".visually-hidden, [aria-hidden='true']"),
       ).length,
   );
   expect(shown).toBe(1);

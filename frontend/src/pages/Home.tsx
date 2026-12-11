@@ -1,5 +1,6 @@
 import { Link } from "react-router";
-import AssemblyHero from "../components/hero/AssemblyHero";
+import ButtonFace from "../components/ButtonFace";
+import HeroImage from "../components/HeroImage";
 import ServicesSection from "../components/ServicesSection";
 
 const DIFFERENTIALS = [
@@ -45,18 +46,23 @@ const PARTNERS = [
 ] as const;
 
 /**
- * Home page (RF-02): seven sections in the defined order. The hero is the
- * single orchestrated animation moment; everything is still with
+ * Home page, "Início" in the navigation (RF-02): seven sections in the
+ * defined order. The hero has the photo as background and the text entrance is
+ * its single orchestrated animation moment; everything is still with
  * `prefers-reduced-motion: reduce` (CSS base). Each section has its own
  * structure — no repeated card grids (PRD 8.1).
  */
-export default function About() {
+export default function Home() {
   return (
     <>
-      {/* 1. Hero: slogan + isometric assembly built step by step. */}
-      <section className="home-hero" aria-label="Apresentação Engendrar">
-        <div className="shell home-hero__grid">
-          <div className="hero-enter">
+      {/* 1. Hero: photo background, slogan and the two calls to action. */}
+      <section
+        className="on-dark home-hero"
+        aria-label="Apresentação Engendrar"
+      >
+        <HeroImage />
+        <div className="shell home-hero__content">
+          <div className="hero-enter home-hero__copy">
             <h1 className="home-hero__title">
               Projetos que conectam ideias à fabricação.
             </h1>
@@ -67,14 +73,13 @@ export default function About() {
             </p>
             <div className="home-hero__actions">
               <Link to="/seja-cliente" className="btn-primary">
-                Quero ser cliente
+                <ButtonFace>Quero ser cliente</ButtonFace>
               </Link>
               <Link to="/projetos" className="btn-outline">
-                Ver projetos
+                <ButtonFace>Ver projetos</ButtonFace>
               </Link>
             </div>
           </div>
-          <AssemblyHero />
         </div>
       </section>
 
@@ -113,7 +118,7 @@ export default function About() {
               materiais prontos para produzir.
             </p>
             <Link to="/seja-cliente" className="btn-outline partners__cta">
-              Propor uma parceria
+              <ButtonFace>Propor uma parceria</ButtonFace>
             </Link>
           </div>
           <ul aria-label="Perfis de parceiros" className="partners__list">
@@ -153,17 +158,17 @@ export default function About() {
 
       {/* 7. Final call to action */}
       <section className="shell section">
-        <div className="final-cta">
+        <div className="on-accent final-cta">
           <h2 className="scroll-text final-cta__title">
             Qual peça, máquina ou estrutura você precisa projetar?
           </h2>
           <div className="final-cta__actions">
             <Link to="/seja-cliente" className="btn-dark">
-              Quero ser cliente
+              <ButtonFace>Quero ser cliente</ButtonFace>
             </Link>
             {/* Contato left the navigation: direct conversation goes through WhatsApp. */}
             <a href="/api/whatsapp/?origem=geral" className="btn-outline">
-              Falar com a Engendrar
+              <ButtonFace>Falar com a Engendrar</ButtonFace>
             </a>
           </div>
         </div>

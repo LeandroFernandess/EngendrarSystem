@@ -5,9 +5,22 @@
    ========================================================================== */
 
 @layer components {
-  /* --- Bar --------------------------------------------------------------------------- */
+  /* --- Bar ---------------------------------------------------------------------------
+     The frosted glass is a layer behind the bar, not the header itself: a
+     `backdrop-filter` on the header would make it the containing block of the
+     fixed mobile menu panel, which would then fit inside the 100 px of the
+     bar instead of the viewport. */
   .site-header {
-    @apply fixed inset-x-0 top-0 z-40 h-[var(--spacing-header)] border-b border-border bg-bg/90 backdrop-blur-md;
+    @apply fixed inset-x-0 top-0 z-40 h-[var(--spacing-header)] border-b border-border;
+  }
+
+  .site-header::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--color-bg) 90%, transparent);
+    backdrop-filter: blur(12px);
+    content: "";
   }
 
   .site-header__bar {
@@ -23,8 +36,9 @@
   }
 
   /* --- Desktop navigation -------------------------------------------------------------
-     The current page (aria-current) keeps its underline; the others draw it
-     on hover. */
+     The current page (aria-current) keeps a fixed underline in the text color.
+     On the other links GSAP draws it in accent from the side the cursor came
+     through (hooks/useHoverMotion); without GSAP it appears with the hover. */
   .site-nav {
     @apply hidden lg:block;
   }
@@ -34,14 +48,34 @@
   }
 
   .site-nav__link {
-    @apply relative inline-flex min-h-11 items-center px-1 text-[0.9375rem] after:absolute after:inset-x-1 after:bottom-1.5 after:h-0.5 after:origin-left after:rounded-full after:bg-fg after:transition-transform after:duration-200 after:ease-out;
+    @apply relative inline-flex min-h-11 items-center px-1 text-[0.9375rem];
+  }
+
+  .site-nav__underline {
+    @apply absolute inset-x-1 bottom-1.5 h-0.5 rounded-full bg-accent;
+    transform: scaleX(0);
+    transform-origin: 0% 50%;
   }
 
   .site-nav__link[aria-current="page"] {
-    @apply font-semibold text-fg after:scale-x-100;
+    @apply font-semibold text-fg;
+  }
+
+  .site-nav__link[aria-current="page"] .site-nav__underline {
+    @apply bg-fg;
+    transform: scaleX(1) !important;
   }
 
   .site-nav__link:not([aria-current="page"]) {
-    @apply text-fg-soft transition-colors after:scale-x-0 hover:text-fg hover:after:scale-x-100;
+    @apply text-fg-soft transition-colors hover:text-fg;
+  }
+
+  html:not([data-fx])
+    .site-nav__link:not([aria-current="page"]):hover
+    .site-nav__underline,
+  html:not([data-fx])
+    .site-nav__link:not([aria-current="page"]):focus-visible
+    .site-nav__underline {
+    transform: scaleX(1);
   }
 }

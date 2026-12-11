@@ -1,6 +1,20 @@
 /* =============================================================================
-   Buttons: the solid and outline variants and the press feedback shared by
-   every pressable control. The WhatsApp buttons live in whatsapp.css.
+   Buttons: the solid and outline variants, the press feedback shared by every
+   pressable control and the hover with a color change (RF-14). The WhatsApp
+   buttons live in whatsapp.css and use the same pieces.
+
+   Hover: GSAP (hooks/useHoverMotion) brings a fill layer in from the edge the
+   cursor came through and rolls the label, so the colors are swapped by layers
+   (transform only, no repaint of colors). Each variant names its colors with
+   four custom properties:
+
+     --btn-bg        resting background
+     --btn-fg        resting text
+     --btn-fill      color of the fill layer on hover
+     --btn-fg-hover  text color on hover (the rolling copy of the label)
+
+   Without GSAP (no JavaScript, touch, reduced motion) the same colors swap at
+   once through the `html:not([data-fx])` rules at the end.
    ========================================================================== */
 
 @layer components {
@@ -8,22 +22,22 @@
   .btn-primary,
   .btn-outline,
   .btn-dark {
+    position: relative;
+    isolation: isolate;
     display: inline-flex;
     min-height: 48px;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0 1.5rem;
-    border: 2px solid transparent;
+    overflow: hidden;
+    padding: 0 1.625rem;
     border-radius: var(--radius-sm);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
     font-weight: 600;
     line-height: 1.2;
     cursor: pointer;
-    transition:
-      background-color 0.2s var(--ease-standard),
-      border-color 0.2s var(--ease-standard),
-      color 0.2s var(--ease-standard),
-      transform 0.16s var(--ease-out);
+    transition: transform var(--duration-press) var(--ease-out);
   }
 
   /* --- Press feedback ---------------------------------------------------------
@@ -40,17 +54,15 @@
       background-color 0.2s var(--ease-standard),
       border-color 0.2s var(--ease-standard),
       color 0.2s var(--ease-standard),
-      transform 0.16s var(--ease-out);
+      transform var(--duration-press) var(--ease-out);
   }
 
   /* --- Variants ---------------------------------------------------------------- */
   .btn-primary {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
-  }
-
-  .btn-primary:hover {
-    background: var(--color-accent-strong);
+    --btn-bg: var(--color-accent);
+    --btn-fg: var(--color-on-accent);
+    --btn-fill: var(--color-ink-900);
+    --btn-fg-hover: var(--color-hero-text);
   }
 
   .btn-primary:disabled {
@@ -58,23 +70,144 @@
     opacity: 0.7;
   }
 
+  /* The outline is an inset ring, so the fill layer covers it on hover. */
   .btn-outline {
-    border-color: var(--color-fg);
-    color: var(--color-fg);
-  }
-
-  .btn-outline:hover {
-    background: var(--color-fg);
-    color: var(--color-bg);
+    --btn-bg: transparent;
+    --btn-fg: var(--color-fg);
+    --btn-fill: var(--color-fg);
+    --btn-fg-hover: var(--color-bg);
+    box-shadow: inset 0 0 0 2px var(--color-fg);
   }
 
   .btn-dark {
-    background: var(--color-ink-900);
-    color: var(--color-hero-text);
+    --btn-bg: var(--color-ink-900);
+    --btn-fg: var(--color-hero-text);
+    --btn-fill: var(--color-accent);
+    --btn-fg-hover: var(--color-on-accent);
+    box-shadow: inset 0 0 0 2px var(--color-ink-900);
   }
 
-  .btn-dark:hover {
-    background: var(--color-ink-800);
+  /* On dark bands the hover goes light, so the button does not melt into the
+     background. */
+  .on-dark .btn-primary {
+    --btn-fill: var(--color-hero-text);
+    --btn-fg-hover: var(--color-ink-900);
+  }
+
+  .on-dark .btn-outline {
+    --btn-fg: var(--color-hero-text);
+    --btn-fill: var(--color-hero-text);
+    --btn-fg-hover: var(--color-ink-900);
+    box-shadow: inset 0 0 0 2px var(--color-hero-text);
+  }
+
+  /* On accent bands (.on-accent, like the final call to action) the dark
+     button cannot go to accent: it would vanish into the band. It goes to the
+     surface color with a dark ring (the ring separates it with 9:1; the
+     surface alone gives 2:1). The ring is a layer above the fill. */
+  .on-accent .btn-dark {
+    --btn-fill: var(--color-surface);
+    --btn-fg-hover: var(--color-fg);
+  }
+
+  .on-accent .btn-dark::after {
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--color-ink-900);
+    border-radius: inherit;
+    content: "";
+    pointer-events: none;
+  }
+
+  /* --- Hover layers -------------------------------------------------------------
+     The fill sits under the content (z-index -1 inside the button's own
+     stacking context) and starts collapsed. The label clips to the box of
+     its text, and its copy waits one box below. The room for descenders is
+     padding of the text itself, so the window and the text have the same
+     height: rolling the text out by 100% of its own box leaves no strip of
+     the resting label in view (RF-14, S12). GSAP sets the transforms. */
+  .btn-fx__fill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--btn-fill);
+    pointer-events: none;
+    transform: scaleX(0);
+    transform-origin: 0% 50%;
+  }
+
+  .btn-label {
+    position: relative;
+    display: inline-flex;
+    overflow: hidden;
+    margin-block: -0.15em;
+  }
+
+  .btn-label__text {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.15em;
+  }
+
+  .btn-label__clone {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    color: var(--btn-fg-hover);
+    pointer-events: none;
+    user-select: none;
+    transform: translateY(100%);
+  }
+
+  .btn-primary:disabled .btn-fx__fill,
+  .btn-primary:disabled .btn-label__clone {
+    display: none;
+  }
+
+  /* Once the fill is complete (data-filled, set by the hover hook) the button's
+     own background and ring take the fill color: the rounded corner is
+     antialiased on both layers, and with the resting color underneath it
+     would show as a hairline around the fill. */
+  :is(
+    .btn-primary,
+    .btn-outline,
+    .btn-dark,
+    .btn-whatsapp,
+    .whatsapp-float
+  )[data-filled] {
+    background: var(--btn-fill);
+  }
+
+  .btn-outline[data-filled],
+  .btn-dark[data-filled] {
+    box-shadow: inset 0 0 0 2px var(--btn-fill);
+  }
+
+  /* --- Fallback: color swap without motion ---------------------------------------
+     Applies while GSAP has not set `data-fx` on <html>: no JavaScript, touch
+     devices keep the plain pressed state, and reduced motion swaps at once. */
+  @media (hover: hover) and (pointer: fine) {
+    html:not([data-fx]) .btn-primary:hover:not(:disabled),
+    html:not([data-fx]) .btn-outline:hover,
+    html:not([data-fx]) .btn-dark:hover,
+    html:not([data-fx]) .btn-whatsapp:hover,
+    html:not([data-fx]) .whatsapp-float:hover {
+      background: var(--btn-fill);
+      color: var(--btn-fg-hover);
+    }
+  }
+
+  html:not([data-fx]) .btn-primary:focus-visible:not(:disabled),
+  html:not([data-fx]) .btn-outline:focus-visible,
+  html:not([data-fx]) .btn-dark:focus-visible,
+  html:not([data-fx]) .btn-whatsapp:focus-visible,
+  html:not([data-fx]) .whatsapp-float:focus-visible {
+    background: var(--btn-fill);
+    color: var(--btn-fg-hover);
   }
 
   /* --- Focus ------------------------------------------------------------------ */
@@ -84,8 +217,14 @@
   }
 
   .btn-outline:focus-visible,
-  .btn-primary:focus-visible {
+  .btn-primary:focus-visible,
+  .btn-dark:focus-visible {
     outline: 2px solid var(--color-fg);
     outline-offset: 2px;
+  }
+
+  .on-dark .btn-outline:focus-visible,
+  .on-dark .btn-primary:focus-visible {
+    outline-color: var(--color-hero-text);
   }
 }

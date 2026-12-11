@@ -1,0 +1,79 @@
+/* =============================================================================
+   Isometric faces: the face classes of the 2.5D scenes (assembly scene and
+   partnership scene) and the isometric grid. Thick ink outline and light
+   faces shaded per side. Tokens only (RNF-02).
+   ========================================================================== */
+
+@layer components {
+  .iso-grid-line {
+    fill: none;
+    stroke: var(--color-border);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* --- Faces -------------------------------------------------------------------------
+     One class per face orientation, from the generated geometry: t(op), l(eft),
+     r(ight), h(ole), s* (slab) and a* (accent part). The -soft variants are
+     inner faces drawn without an outline. */
+  .iso {
+    stroke: var(--color-ink-900);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .iso-t {
+    fill: var(--color-surface);
+  }
+  .iso-l {
+    fill: var(--color-surface-soft);
+  }
+  .iso-r,
+  .iso-r-soft {
+    fill: var(--color-border);
+  }
+  .iso-r-soft {
+    stroke: none;
+  }
+  .iso-h {
+    fill: var(--color-ink-800);
+  }
+  .iso-st {
+    fill: var(--color-bg);
+  }
+  .iso-sl {
+    fill: var(--color-surface-soft);
+  }
+  .iso-sr {
+    fill: var(--color-border);
+  }
+  .iso-at {
+    fill: var(--color-accent);
+  }
+  .iso-al {
+    fill: var(--color-accent-strong);
+  }
+  .iso-ar,
+  .iso-ar-soft {
+    fill: color-mix(
+      in srgb,
+      var(--color-accent-strong) 78%,
+      var(--color-ink-900)
+    );
+  }
+  .iso-ar-soft {
+    stroke: none;
+  }
+
+  /* Dark faces (k): machines and chimneys of the partnership scene. */
+  .iso-kt {
+    fill: var(--color-fg-soft);
+  }
+  .iso-kl {
+    fill: var(--color-ink-800);
+  }
+  .iso-kr {
+    fill: var(--color-ink-900);
+  }
+}

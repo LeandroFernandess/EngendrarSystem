@@ -195,6 +195,84 @@ describe("ProjectPreviewLoader (RF-03)", () => {
     expect(factory).toHaveBeenCalledTimes(1);
   });
 
+  it("starts no load while paused, and starts the queue when resumed (RF-04)", () => {
+    const root = document.createElement("div");
+    const cards = [1, 2].map(makeCard);
+    cards.forEach((card) => root.appendChild(card));
+    const factory = vi.fn(() => Promise.resolve(noopViewer()));
+    const loader = new ProjectPreviewLoader(factory, { root, concurrency: 2 });
+    loader.observe(root);
+    loader.release();
+    loader.setPaused(true);
+    const observer = MockIntersectionObserver.instances.at(-1)!;
+    cards.forEach((card) => observer.trigger(card, true));
+
+    expect(factory).not.toHaveBeenCalled();
+    expect(cards[0].dataset.viewerStatus).toBe("queued");
+
+    loader.setPaused(false);
+    expect(factory).toHaveBeenCalledTimes(2);
+    expect(cards[0].dataset.viewerStatus).toBe("loading");
+  });
+
+  it("a load that finishes while paused leaves the viewer paused and starts no other", async () => {
+    const root = document.createElement("div");
+    const cards = [1, 2, 3].map(makeCard);
+    cards.forEach((card) => root.appendChild(card));
+    const deferreds: DeferredViewer[] = [];
+    const factory = vi.fn(() => {
+      const d = deferredViewer();
+      deferreds.push(d);
+      return d.promise;
+    });
+    const loader = new ProjectPreviewLoader(factory, { root, concurrency: 1 });
+    loader.observe(root);
+    loader.release();
+    const observer = MockIntersectionObserver.instances.at(-1)!;
+    cards.forEach((card) => observer.trigger(card, true));
+    expect(factory).toHaveBeenCalledTimes(1);
+
+    loader.setPaused(true);
+    const viewer = noopViewer();
+    deferreds[0].resolve(viewer);
+    await vi.waitFor(() =>
+      expect(cards[0].dataset.viewerStatus).toBe("loaded"),
+    );
+    expect(viewer.pause).toHaveBeenCalledTimes(1);
+    expect(factory).toHaveBeenCalledTimes(1);
+    expect(cards[1].dataset.viewerStatus).toBe("queued");
+  });
+
+  it("sends a card back to its cover when the viewer loses the WebGL context", async () => {
+    const root = document.createElement("div");
+    const card = makeCard(1);
+    root.appendChild(card);
+    const viewer = noopViewer();
+    let lost: (() => void) | undefined;
+    const factory = vi.fn(
+      (
+        _container: HTMLElement,
+        _url: string,
+        options?: { onContextLost?: () => void },
+      ) => {
+        lost = options?.onContextLost;
+        return Promise.resolve(viewer);
+      },
+    );
+    const loader = new ProjectPreviewLoader(factory, { root, concurrency: 2 });
+    loader.observe(root);
+    loader.release();
+    MockIntersectionObserver.instances.at(-1)!.trigger(card, true);
+    await vi.waitFor(() => expect(card.dataset.viewerStatus).toBe("loaded"));
+
+    lost?.();
+    expect(card.dataset.viewerStatus).toBe("failed");
+    expect(viewer.dispose).toHaveBeenCalledTimes(1);
+    expect(card.querySelector(".project-loading")).toBeNull();
+    loader.dispose();
+    expect(viewer.dispose).toHaveBeenCalledTimes(1);
+  });
+
   it("disposes loaded viewers and disconnects the observer", async () => {
     const root = document.createElement("div");
     const card = makeCard(1);

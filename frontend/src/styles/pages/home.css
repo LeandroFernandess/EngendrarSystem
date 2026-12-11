@@ -5,13 +5,91 @@
    ========================================================================== */
 
 @layer components {
-  /* --- 1. Hero ------------------------------------------------------------------------- */
+  /* --- 1. Hero -------------------------------------------------------------------------
+     The photo fills the hero behind the text (RF-02). It is an <img>, never an
+     animated layer; a shade of ink-900 keeps the text legible: from the bottom
+     on mobile (text under the drawing) and from the left on desktop (the photo
+     is dark there). The height is reserved with min-height, so the image
+     arriving does not move anything (CLS). */
   .home-hero {
-    @apply overflow-hidden bg-bg;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    min-height: max(34rem, calc(100svh - var(--spacing-header)));
+    align-items: end;
+    overflow: hidden;
+    background: var(--color-ink-900);
+    color: var(--color-hero-text);
   }
 
-  .home-hero__grid {
-    @apply grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:py-20;
+  @media (min-width: 1024px) {
+    .home-hero {
+      min-height: max(36rem, min(46rem, calc(100svh - var(--spacing-header))));
+      align-items: center;
+    }
+  }
+
+  .home-hero__media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .home-hero__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 62% 40%;
+  }
+
+  .home-hero__shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      var(--color-ink-900) 0%,
+      color-mix(in srgb, var(--color-ink-900) 94%, transparent) 38%,
+      color-mix(in srgb, var(--color-ink-900) 60%, transparent) 66%,
+      color-mix(in srgb, var(--color-ink-900) 25%, transparent) 100%
+    );
+  }
+
+  @media (min-width: 1024px) {
+    .home-hero__shade {
+      background: linear-gradient(
+        to right,
+        var(--color-ink-900) 0%,
+        color-mix(in srgb, var(--color-ink-900) 94%, transparent) 30%,
+        color-mix(in srgb, var(--color-ink-900) 70%, transparent) 46%,
+        color-mix(in srgb, var(--color-ink-900) 10%, transparent) 72%,
+        transparent 100%
+      );
+    }
+  }
+
+  /* The bottom padding keeps the calls to action above the floating
+     WhatsApp button on the first screen (RF-01): its size, offset and a 1 rem
+     clearance. */
+  .home-hero__content {
+    position: relative;
+    padding-block: 3rem calc(5.5rem + env(safe-area-inset-bottom));
+  }
+
+  @media (min-width: 640px) {
+    .home-hero__content {
+      padding-block: 3rem calc(6rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .home-hero__content {
+      padding-block: 6rem;
+    }
+  }
+
+  .home-hero__copy {
+    max-width: 34rem;
   }
 
   .home-hero__title {
@@ -19,7 +97,7 @@
   }
 
   .home-hero__lede {
-    @apply mt-7 max-w-xl text-base leading-relaxed text-fg-soft sm:text-lg;
+    @apply mt-7 max-w-xl text-base leading-relaxed text-hero-text-muted sm:text-lg;
   }
 
   .home-hero__actions {

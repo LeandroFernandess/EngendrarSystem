@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import BrandMark from "../components/BrandMark";
+import ButtonFace from "../components/ButtonFace";
 
 /**
  * 404 page (RF-01): served with HTTP 404 by Django (spa_not_found) and
@@ -15,7 +16,7 @@ export default function NotFound() {
           O endereço acessado não existe ou foi movido.
         </p>
         <Link to="/" className="btn-primary not-found__cta">
-          Voltar para a página inicial
+          <ButtonFace>Voltar para a página inicial</ButtonFace>
         </Link>
       </div>
     </section>

@@ -27,6 +27,7 @@ export class ProjectPreviewLoader {
   private pendingLoads: CardElement[] = [];
   private paused = false;
   private held = true;
+  private readonly lost = new WeakSet<CardElement>();
 
   /**
    * @param createViewer - Factory that mounts a viewer in a card container.
@@ -90,9 +91,13 @@ export class ProjectPreviewLoader {
     this.flush();
   }
 
-  /** Starts queued loads up to the concurrency limit. */
+  /**
+   * Starts queued loads up to the concurrency limit. Nothing starts while the
+   * loader is held back (see `hold()`) or paused (modal open, hidden tab):
+   * the cards stay queued and no GLB is requested (RF-04).
+   */
   flush(): void {
-    if (this.held) return;
+    if (this.held || this.paused) return;
     while (
       this.activeLoads < this.concurrency &&
       this.pendingLoads.length > 0
@@ -105,8 +110,13 @@ export class ProjectPreviewLoader {
       this.createViewer(mediaEl, mediaEl.dataset.cardModel ?? "", {
         interactive: false,
         fitScale: 2.9,
+        onContextLost: () => this.backToCover(mediaEl),
       })
         .then((viewer) => {
+          if (this.lost.has(mediaEl)) {
+            viewer.dispose();
+            return;
+          }
           mediaEl._viewer = viewer;
           mediaEl.dataset.viewerStatus = "loaded";
           if (this.paused) viewer.pause();
@@ -121,7 +131,24 @@ export class ProjectPreviewLoader {
     }
   }
 
-  /** Pauses or resumes every loaded card viewer. */
+  /**
+   * Sends a card back to its cover when its viewer loses the WebGL context:
+   * the viewer is released, no empty canvas or spinner stays and the card is
+   * not loaded again (RF-04).
+   */
+  private backToCover(mediaEl: CardElement): void {
+    this.lost.add(mediaEl);
+    mediaEl._viewer?.dispose();
+    delete mediaEl._viewer;
+    mediaEl.querySelector("canvas")?.remove();
+    mediaEl.querySelector(".project-loading")?.remove();
+    mediaEl.dataset.viewerStatus = "failed";
+  }
+
+  /**
+   * Pauses or resumes every loaded card viewer. While paused no queued card
+   * starts loading; resuming starts the queue again.
+   */
   setPaused(paused: boolean): void {
     this.paused = paused;
     const nodes = Array.from(
@@ -133,6 +160,7 @@ export class ProjectPreviewLoader {
       if (paused) viewer.pause();
       else viewer.resume();
     });
+    if (!paused) this.flush();
   }
 
   /** Disconnects the observer and disposes loaded card viewers. */

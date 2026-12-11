@@ -143,7 +143,7 @@ describe("BecomeClient (RF-10)", () => {
       screen.getByRole("button", { name: "Enviar solicitação" }),
     );
 
-    expect(screen.getByRole("status").textContent).toContain(
+    expect(document.getElementById("lead-status")!.textContent).toContain(
       "Recebemos sua solicitação",
     );
     const payload = JSON.parse(leadCalls(fetchMock)[0]?.[1]?.body as string);
@@ -183,6 +183,32 @@ describe("BecomeClient (RF-10)", () => {
     expect(
       screen.getByRole("link", { name: "Conversar pelo WhatsApp" }),
     ).toHaveAttribute("href", "/api/whatsapp/?origem=seja-cliente");
+  });
+
+  it("keeps the header text, the step panel slot and the form link in the text column (RF-15)", () => {
+    renderPage();
+    const header = document.querySelector(".page-header--scene");
+    expect(header).not.toBeNull();
+    const text = header!.querySelector(".page-header__text");
+    expect(text?.querySelector("h1")).toHaveTextContent("Seja um cliente");
+    expect(text?.querySelector(".ps-panel-slot")).not.toBeNull();
+    expect(
+      within(text as HTMLElement).getByRole("link", {
+        name: "Ir para o formulário",
+      }),
+    ).toHaveAttribute("href", "#lead-cnpj");
+    expect(header!.querySelector(".page-header__scene")).not.toBeNull();
+  });
+
+  it("takes the focus to the CNPJ field from the form link", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const field = screen.getByLabelText(/^CNPJ/);
+    field.scrollIntoView = vi.fn();
+    await user.click(
+      screen.getByRole("link", { name: "Ir para o formulário" }),
+    );
+    expect(field).toHaveFocus();
   });
 
   it("shows a direct notice explaining what the data is for", () => {
@@ -252,7 +278,11 @@ describe("BecomeClient (RF-10)", () => {
     );
     const visible = screen
       .getAllByText("Enviando…")
-      .filter((node) => !node.classList.contains("visually-hidden"));
+      .filter(
+        (node) =>
+          !node.classList.contains("visually-hidden") &&
+          !node.closest('[aria-hidden="true"]'),
+      );
     expect(visible).toHaveLength(1);
     release(
       new Response(JSON.stringify({ ok: true, message: SUCCESS }), {
