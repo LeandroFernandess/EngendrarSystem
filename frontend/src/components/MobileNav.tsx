@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Link, NavLink } from "react-router";
 import { NAV_ITEMS } from "../app/navItems";
+import ButtonFace from "./ButtonFace";
 
 /**
  * Lists the links and buttons of the open panel, in tab order, for the focus
@@ -109,7 +110,7 @@ export default function MobileNav() {
             onClick={() => setOpen(false)}
             className="btn-primary mobile-nav__cta"
           >
-            Solicitar orçamento
+            <ButtonFace>Solicitar orçamento</ButtonFace>
           </Link>
         </div>
       )}

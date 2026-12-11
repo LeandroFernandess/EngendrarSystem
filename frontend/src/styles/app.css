@@ -24,6 +24,7 @@
 /* --- Components ------------------------------------------------------------ */
 @import "./components/typography.css";
 @import "./components/buttons.css";
+@import "./components/dot-button.css";
 @import "./components/accessibility.css";
 @import "./components/brand.css";
 @import "./components/forms.css";
@@ -33,7 +34,9 @@
 @import "./components/viewer.css";
 @import "./components/project-card.css";
 @import "./components/project-modal.css";
-@import "./components/hero-assembly.css";
+@import "./components/iso-faces.css";
+@import "./components/assembly-scene.css";
+@import "./components/partnership-scene.css";
 @import "./components/services.css";
 @import "./components/featured-projects.css";
 

@@ -15,4 +15,43 @@
   .page-header__title {
     @apply max-w-3xl font-display text-[2.6rem] font-bold leading-[1.04] sm:text-5xl lg:text-6xl;
   }
+
+  /* --- With a scene (RF-03, RF-15) ----------------------------------------------------
+     Text on the left, scene on the right from 1024 px, the text centered on
+     the height of the scene; the scene follows the text below that. The
+     optional extra block (the step panel of the partnership scene) sits under
+     the lede. */
+  .page-header--scene .page-header__inner {
+    @apply grid gap-x-14 lg:grid-cols-2 lg:items-center;
+  }
+
+  .page-header__scene {
+    @apply mt-10 min-w-0 lg:mt-0;
+  }
+
+  .page-header__extra {
+    @apply mt-6 lg:mt-8;
+  }
+
+  /* Below 1024 px the text and the extra block are not one column: the title
+     and the lede come first, then the scene, then the extra block (the step
+     panel), which is how the page reads on a phone. */
+  @media (max-width: 1023px) {
+    .page-header--scene .page-header__text {
+      display: contents;
+    }
+
+    .page-header--scene .page-header__title,
+    .page-header--scene .lede {
+      grid-column: 1;
+    }
+
+    .page-header--scene .page-header__scene {
+      order: 1;
+    }
+
+    .page-header--scene .page-header__extra {
+      order: 2;
+    }
+  }
 }

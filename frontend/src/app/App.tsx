@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from "react-router";
 import Layout from "./Layout";
-import About from "../pages/About";
+import Home from "../pages/Home";
 import Projects from "../pages/Projects";
 import TechnicalCenter from "../pages/TechnicalCenter";
 import BecomeClient from "../pages/BecomeClient";
@@ -15,7 +15,7 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<About />} />
+        <Route path="/" element={<Home />} />
         <Route path="/projetos" element={<Projects />} />
         <Route path="/projetos/:slug" element={<Projects />} />
         <Route path="/central-tecnica" element={<TechnicalCenter />} />

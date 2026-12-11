@@ -1,14 +1,13 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import About from "./About";
+import Home from "./Home";
 
 /** Renders the home page inside a memory router. */
-function renderAbout() {
+function renderHome() {
   return render(
     <MemoryRouter initialEntries={["/"]}>
-      <About />
+      <Home />
     </MemoryRouter>,
   );
 }
@@ -17,9 +16,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("About (RF-02)", () => {
+describe("Home (RF-02)", () => {
   it("renders the seven sections in the defined order", () => {
-    renderAbout();
+    renderHome();
     const h1 = screen.getByRole("heading", { level: 1 });
     expect(h1).toHaveTextContent("Projetos que conectam ideias à fabricação.");
 
@@ -39,7 +38,7 @@ describe("About (RF-02)", () => {
   });
 
   it("renders the hero CTAs to /seja-cliente and /projetos", () => {
-    renderAbout();
+    renderHome();
     expect(
       screen.getAllByRole("link", { name: "Quero ser cliente" })[0],
     ).toHaveAttribute("href", "/seja-cliente");
@@ -50,7 +49,7 @@ describe("About (RF-02)", () => {
   });
 
   it("renders the final section with both CTAs", () => {
-    renderAbout();
+    renderHome();
     const cta = screen.getAllByRole("link", { name: "Quero ser cliente" });
     expect(cta).toHaveLength(2);
     expect(
@@ -83,7 +82,7 @@ describe("About (RF-02)", () => {
         ),
       ),
     );
-    renderAbout();
+    renderHome();
     expect(
       await screen.findByRole("link", { name: "Projeto 1" }),
     ).toHaveAttribute("href", "/projetos/projeto-1");
@@ -95,54 +94,71 @@ describe("About (RF-02)", () => {
     ).toHaveAttribute("href", "/projetos");
   });
 
-  it("renders the hero assembly as one labelled illustration with step controls", () => {
-    renderAbout();
+  it("keeps the 2.5D assembly off the home page", () => {
+    renderHome();
+    expect(document.querySelector(".asm")).toBeNull();
     expect(
-      screen.getByRole("img", {
-        name: /Montagem ilustrativa de um conjunto mecânico/,
-      }),
-    ).toBeInTheDocument();
-    const steps = within(
-      screen.getByRole("list", { name: "Etapas da montagem" }),
-    ).getAllByRole("button");
-    expect(steps).toHaveLength(5);
-    expect(steps[0]).toHaveAccessibleName(/Etapa 1: Base/);
-    expect(document.querySelector('img[src*="hero-"]')).toBeNull();
+      screen.queryByRole("list", { name: "Etapas da montagem" }),
+    ).toBeNull();
   });
 
-  it("lets the visitor jump to a step and toggle the exploded view", async () => {
-    const user = userEvent.setup();
-    renderAbout();
-    const stage = document.querySelector(".asm-stage")!;
-    await user.click(screen.getByRole("button", { name: /Etapa 2: Mancal/ }));
-    expect(
-      screen.getByRole("button", { name: /Etapa 2: Mancal/ }),
-    ).toHaveAttribute("aria-current", "step");
-    expect(stage).toHaveAttribute("data-step", "2");
-    const toggle = screen.getByRole("button", { name: "Vista explodida" });
-    await user.click(toggle);
-    expect(stage).toHaveAttribute("data-exploded", "true");
-    expect(stage).toHaveAttribute("data-step", "5");
-    expect(
-      screen.getByRole("button", { name: "Montar conjunto" }),
-    ).toHaveAttribute("aria-pressed", "true");
+  it("shows no hero photo without the shell data", () => {
+    renderHome();
+    expect(document.querySelector(".home-hero__media")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
-  it("shows the assembly complete, without autoplay, with reduced motion", () => {
-    vi.stubGlobal(
-      "matchMedia",
-      vi.fn((query: string) => ({
-        matches: query.includes("reduce"),
-        media: query,
-        addEventListener() {},
-        removeEventListener() {},
-      })),
-    );
-    renderAbout();
-    expect(document.querySelector(".asm-stage")).toHaveAttribute(
-      "data-step",
-      "5",
-    );
+  it("renders the hero photo as a decorative picture built from the shell data", () => {
+    const data = {
+      crops: [
+        {
+          name: "mobile",
+          media: "(max-width: 640px)",
+          sizes: "100vw",
+          avif: "/static/m-480.avif 480w, /static/m-720.avif 720w",
+          webp: "/static/m-480.webp 480w, /static/m-720.webp 720w",
+        },
+        {
+          name: "desktop",
+          media: "(min-width: 641px)",
+          sizes: "100vw",
+          avif: "/static/d-1280.avif 1280w",
+          webp: "/static/d-1280.webp 1280w",
+        },
+      ],
+      src: "/static/d-1920.webp",
+      width: 2496,
+      height: 1664,
+    };
+    const script = document.createElement("script");
+    script.id = "hero-images";
+    script.type = "application/json";
+    script.textContent = JSON.stringify(data);
+    document.body.append(script);
+    try {
+      renderHome();
+      const sources = Array.from(document.querySelectorAll("picture source"));
+      expect(sources.map((node) => node.getAttribute("type"))).toEqual([
+        "image/avif",
+        "image/webp",
+        "image/avif",
+        "image/webp",
+      ]);
+      expect(sources[0]).toHaveAttribute("media", "(max-width: 640px)");
+      expect(sources[0]).toHaveAttribute("sizes", "100vw");
+      expect(sources[2]).toHaveAttribute("srcset", "/static/d-1280.avif 1280w");
+      const image =
+        document.querySelector<HTMLImageElement>(".home-hero__image")!;
+      expect(image).toHaveAttribute("alt", "");
+      expect(image).toHaveAttribute("width", "2496");
+      expect(image).toHaveAttribute("height", "1664");
+      expect(image).toHaveAttribute("fetchpriority", "high");
+      expect(image).toHaveAttribute("decoding", "async");
+      expect(image).not.toHaveAttribute("loading");
+      expect(screen.queryByRole("img")).toBeNull();
+    } finally {
+      script.remove();
+    }
   });
 
   it("shows the six services from the API when it succeeds", async () => {
@@ -180,7 +196,7 @@ describe("About (RF-02)", () => {
         ),
       ),
     );
-    renderAbout();
+    renderHome();
     await waitFor(() =>
       expect(screen.getByText("Apoio técnico")).toBeInTheDocument(),
     );
@@ -189,7 +205,7 @@ describe("About (RF-02)", () => {
 
   it("falls back to the embedded six services when the API fails", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
-    renderAbout();
+    renderHome();
     await waitFor(() =>
       expect(
         screen.getByText(

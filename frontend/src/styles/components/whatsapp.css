@@ -5,34 +5,54 @@
 
 @layer components {
   /* --- Floating button dock -------------------------------------------------------
-     Zero-height sticky dock at the end of the content: the button follows the
-     screen and stops above the footer, with no scroll listener. */
+     Sticky dock at the end of the content: the button follows the screen and
+     stops above the footer, with no scroll listener. The dock has the height
+     of the button plus its offset and a 1 rem clearance, so at the end of the
+     page the button rests below the last block instead of over it (RF-01). */
   .whatsapp-dock {
+    --float-size: 56px;
+    --float-offset: 1rem;
     position: sticky;
     bottom: 0;
     z-index: 90;
-    height: 0;
+    height: calc(
+      var(--float-offset) + var(--float-size) + 1rem +
+        env(safe-area-inset-bottom)
+    );
     pointer-events: none;
   }
 
-  /* --- Floating button ------------------------------------------------------------- */
+  @media (min-width: 640px) {
+    .whatsapp-dock {
+      --float-offset: 1.5rem;
+    }
+  }
+
+  /* --- Floating button ---------------------------------------------------------------
+     A circle with the same hover as the buttons (RF-14): the dark fill comes
+     in from the side the cursor entered, clipped by the circle, and the glyph
+     rolls to the green. */
   .whatsapp-float {
+    --btn-bg: var(--color-whatsapp);
+    --btn-fg: var(--color-surface);
+    --btn-fill: var(--color-ink-900);
+    --btn-fg-hover: var(--color-whatsapp);
     position: absolute;
     right: 1rem;
-    bottom: calc(1rem + env(safe-area-inset-bottom));
+    bottom: calc(var(--float-offset) + env(safe-area-inset-bottom));
+    isolation: isolate;
     display: flex;
-    width: 56px;
-    height: 56px;
+    width: var(--float-size);
+    height: var(--float-size);
     align-items: center;
     justify-content: center;
+    overflow: hidden;
     border-radius: 50%;
-    background: var(--color-whatsapp);
-    color: var(--color-surface);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
     box-shadow: var(--shadow-md);
     pointer-events: auto;
-    transition:
-      transform 0.16s var(--ease-out),
-      background-color 0.2s var(--ease-standard);
+    transition: transform var(--duration-press) var(--ease-out);
   }
 
   .whatsapp-float:active {
@@ -47,13 +67,11 @@
   @media (min-width: 640px) {
     .whatsapp-float {
       right: 1.5rem;
-      bottom: calc(1.5rem + env(safe-area-inset-bottom));
     }
   }
 
   @media (hover: hover) and (pointer: fine) {
     .whatsapp-float:hover {
-      background: var(--color-whatsapp-strong);
       transform: translateY(-2px);
     }
 
@@ -63,28 +81,46 @@
   }
 
   /* --- Inline button ----------------------------------------------------------------
-     Green with dark text (contrast ~10:1). */
+     Green with dark text (contrast ~10:1). The hover brings in ink with a
+     green label (9.17:1), the same fill and rolling label as the other
+     buttons (buttons.css); on dark bands it goes light, so it does not melt
+     into the band. */
   .btn-whatsapp {
+    --btn-bg: var(--color-whatsapp);
+    --btn-fg: var(--color-fg);
+    --btn-fill: var(--color-ink-900);
+    --btn-fg-hover: var(--color-whatsapp);
+    position: relative;
+    isolation: isolate;
     display: inline-flex;
     min-height: 48px;
     align-items: center;
     justify-content: center;
     gap: 0.625rem;
-    padding: 0 1.5rem;
+    overflow: hidden;
+    padding: 0 1.625rem;
     border-radius: var(--radius-sm);
-    background: var(--color-whatsapp);
-    color: var(--color-fg);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
     font-weight: 700;
-    transition:
-      background-color 0.2s var(--ease-standard),
-      transform 0.16s var(--ease-out);
-  }
-
-  .btn-whatsapp:hover {
-    background: var(--color-whatsapp-strong);
+    transition: transform var(--duration-press) var(--ease-out);
   }
 
   .btn-whatsapp:active {
     transform: scale(0.97);
+  }
+
+  .btn-whatsapp:focus-visible {
+    outline: 2px solid var(--color-fg);
+    outline-offset: 2px;
+  }
+
+  .on-dark .btn-whatsapp {
+    --btn-fill: var(--color-hero-text);
+    --btn-fg-hover: var(--color-fg);
+  }
+
+  .on-dark .btn-whatsapp:focus-visible {
+    outline-color: var(--color-hero-text);
   }
 }

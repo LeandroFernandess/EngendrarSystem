@@ -2,9 +2,10 @@ import { Link, NavLink } from "react-router";
 import { NAV_ITEMS } from "../app/navItems";
 import BrandLockup from "./BrandLockup";
 import MobileNav from "./MobileNav";
+import ButtonFace from "./ButtonFace";
 
 /**
- * Fixed global header (RF-01): brand, exactly five nav items with
+ * Fixed global header (RF-01): brand, exactly four nav items with
  * aria-current, and the "Solicitar orçamento" CTA to /seja-cliente.
  * Collapses to the accessible MobileNav below 1024 px.
  */
@@ -30,6 +31,7 @@ export default function Header() {
                   className="site-nav__link"
                 >
                   {item.label}
+                  <span className="site-nav__underline" aria-hidden="true" />
                 </NavLink>
               </li>
             ))}
@@ -37,7 +39,7 @@ export default function Header() {
         </nav>
 
         <Link to="/seja-cliente" className="btn-primary site-header__cta">
-          Solicitar orçamento
+          <ButtonFace>Solicitar orçamento</ButtonFace>
         </Link>
 
         <MobileNav />

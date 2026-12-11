@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import BrandMark from "../components/BrandMark";
 import PageHeader from "../components/PageHeader";
+import ButtonFace from "../components/ButtonFace";
 
 /**
  * Central técnica (RF-07): "Em desenvolvimento" inside the global layout,
@@ -25,7 +26,7 @@ export default function TechnicalCenter() {
             to="/seja-cliente"
             className="btn-primary technical-center__cta"
           >
-            Falar com a Engendrar
+            <ButtonFace>Falar com a Engendrar</ButtonFace>
           </Link>
         </div>
       </section>

@@ -1,0 +1,69 @@
+/* =============================================================================
+   Round controls (RF-14): the numbered steps of the 2.5D scenes and the close
+   button of the project modal. The hover grows a circle from the center and
+   the number (or the cross) takes the hover color; GSAP plays it
+   (hooks/useHoverMotion) with the layers made by components/DotFace.tsx. The
+   current step of a stepper has no hover. Without GSAP (no JavaScript, touch,
+   reduced motion) the same state shows at once, with no turn.
+
+     --dot-fill      color of the circle on hover (default: fg)
+     --dot-fg-hover  glyph color on hover (default: bg)
+   ========================================================================== */
+
+@layer components {
+  .dot-btn {
+    --dot-fill: var(--color-fg);
+    --dot-fg-hover: var(--color-bg);
+  }
+
+  .dot-fill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--dot-fill);
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.6);
+  }
+
+  .dot-glyph {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+
+  .dot-glyph__base,
+  .dot-glyph__on {
+    grid-area: 1 / 1;
+  }
+
+  .dot-glyph__on {
+    color: var(--dot-fg-hover);
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* The current step keeps its accent dot: the hover layers stay hidden. */
+  .dot-btn[aria-current="step"] .dot-fill,
+  .dot-btn[aria-current="step"] .dot-glyph__on {
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
+
+  /* --- Fallback: the hover state at once, no motion ---------------------------- */
+  @media (hover: hover) and (pointer: fine) {
+    html:not([data-fx]) .dot-btn:hover:not(:disabled) .dot-fill,
+    html:not([data-fx]) .dot-btn:hover:not(:disabled) .dot-glyph__on {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  html:not([data-fx]) .dot-btn:focus-visible .dot-fill,
+  html:not([data-fx]) .dot-btn:focus-visible .dot-glyph__on {
+    opacity: 1;
+    transform: none;
+  }
+}

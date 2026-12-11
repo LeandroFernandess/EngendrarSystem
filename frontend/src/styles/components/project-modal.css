@@ -1,35 +1,19 @@
 /* =============================================================================
    Project modal (RF-04): the enlarged 3D model (or the image gallery) beside
-   the technical sheet. Centered (no origin at the trigger); it enters in
-   240 ms and the exit (160 ms) runs through WAAPI before unmounting.
+   the technical sheet. Centered (no origin at the trigger). GSAP plays the
+   entrance, the exit, the tab switch and the close button (components/
+   ProjectModal.tsx, D-19), so there is no transition here.
    ========================================================================== */
 
 @layer components {
   /* --- Overlay ---------------------------------------------------------------------- */
   .project-modal {
-    @apply fixed inset-0 z-50 grid place-items-center bg-ink-900/80 p-0 overscroll-contain sm:p-4;
-    transition: opacity 0.24s var(--ease-out);
-  }
-
-  @starting-style {
-    .project-modal {
-      opacity: 0;
-    }
+    @apply fixed inset-0 z-[100] grid place-items-center bg-ink-900/80 p-0 overscroll-contain sm:p-4;
   }
 
   /* --- Card ------------------------------------------------------------------------- */
   .project-modal__card {
     @apply relative max-h-[100dvh] w-full max-w-[1200px] overflow-y-auto bg-surface shadow-[var(--shadow-lg)] sm:max-h-[92vh] sm:rounded-[var(--radius-md)] lg:grid lg:h-[min(88vh,820px)] lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:overflow-hidden;
-    transition:
-      opacity 0.24s var(--ease-out),
-      transform 0.24s var(--ease-out);
-  }
-
-  @starting-style {
-    .project-modal__card {
-      opacity: 0;
-      transform: scale(0.96) translateY(8px);
-    }
   }
 
   /* While the project detail loads. */
@@ -46,20 +30,41 @@
     @apply relative flex flex-col lg:h-full lg:min-h-0;
   }
 
+  /* The two tabs have the same width, so the indicator only has to slide
+     (transform): GSAP moves it under the selected tab. */
   .project-modal__tabs {
     @apply absolute left-4 top-4 z-10 flex gap-2 rounded-full bg-surface-soft/80 p-1 backdrop-blur;
+    isolation: isolate;
+  }
+
+  .project-modal__tab-indicator {
+    position: absolute;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    left: 0;
+    z-index: -1;
+    border-radius: 999px;
+    background: var(--color-ink-900);
+    pointer-events: none;
   }
 
   .project-modal__tab {
-    @apply min-h-11 rounded-full px-4 text-sm font-semibold;
+    @apply min-h-11 min-w-28 rounded-full px-4 text-sm font-semibold;
+    transition: color 0.2s var(--ease-standard);
   }
 
   .project-modal__tab[aria-selected="true"] {
-    @apply bg-ink-900 text-hero-text;
+    @apply text-hero-text;
   }
 
   .project-modal__tab:not([aria-selected="true"]) {
-    @apply bg-surface/90 text-fg hover:bg-surface;
+    @apply text-fg;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .project-modal__tab:not([aria-selected="true"]):hover {
+      @apply bg-surface/70;
+    }
   }
 
   .project-modal__panel {
@@ -68,6 +73,11 @@
 
   .project-modal__viewer {
     @apply relative aspect-[4/3] w-full lg:aspect-auto lg:min-h-0 lg:flex-1;
+  }
+
+  /* Where the tabs would be: tells why the 3D model is not shown (RF-04). */
+  .project-modal__notice {
+    @apply absolute left-4 right-4 top-4 z-10 rounded-[var(--radius-sm)] bg-surface-soft/90 px-4 py-2 text-sm text-fg backdrop-blur;
   }
 
   .project-modal__hint {
@@ -116,8 +126,15 @@
     @apply relative p-6 sm:p-8 lg:min-h-0 lg:overflow-y-auto;
   }
 
+  /* The close button: the circle and the turn of the cross are the hover
+     (dot-button.css); the press is a little deeper than the other controls. */
   .project-modal__close {
-    @apply absolute right-3 top-3 inline-flex min-h-12 min-w-12 items-center justify-center rounded-full text-xl font-semibold hover:bg-surface-soft;
+    @apply absolute right-3 top-3 inline-flex min-h-12 min-w-12 items-center justify-center rounded-full text-xl font-semibold;
+    isolation: isolate;
+  }
+
+  .project-modal__close:active {
+    transform: scale(0.92);
   }
 
   .project-modal__title {

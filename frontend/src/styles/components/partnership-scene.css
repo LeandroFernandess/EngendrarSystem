@@ -1,0 +1,318 @@
+/* =============================================================================
+   Partnership scene (RF-15): the 2.5D drawing, legend and controls in the
+   header of /seja-cliente, in landscape: the control bar and the legend sit
+   above the card, and the step panel lives in the text column (it is
+   portaled there). The isometric faces are in iso-faces.css. Tokens only
+   (RNF-02); the lines differ by color and by pattern, never by color alone
+   (PRD 8.3).
+   ========================================================================== */
+
+@layer components {
+  /* --- Layout -------------------------------------------------------------------------
+     The ratio of the stage reserves the space before the chunk loads (CLS):
+     16:10 from 1024 px, a bit taller below it. The drawing fills the card
+     (slice, centered): the world has room on the sides, so on a narrower card
+     the drawing grows instead of floating in white; the grid fades out before
+     the edges. */
+  .ps {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .ps-stage {
+    width: 100%;
+    border: 1px solid var(--color-border);
+    border-radius: calc(var(--radius-md) + 4px);
+    background: var(--color-surface);
+    aspect-ratio: 6 / 5;
+    overflow: hidden;
+  }
+
+  @media (min-width: 640px) {
+    .ps-stage {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ps-stage {
+      aspect-ratio: 16 / 10;
+    }
+  }
+
+  .ps-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* --- Drawing ------------------------------------------------------------------------ */
+  .ps-tag rect {
+    fill: var(--color-surface);
+    stroke: var(--color-ink-900);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .ps-tag text {
+    fill: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .ps-line {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .ps-line--solution {
+    stroke: var(--color-accent-strong);
+    stroke-width: 4;
+  }
+
+  .ps-line--contact {
+    stroke: var(--color-fg-soft);
+    stroke-width: 3;
+    stroke-dasharray: 1 7;
+  }
+
+  .ps-arrow {
+    fill: var(--color-accent-strong);
+  }
+
+  /* The mask path that "draws" a connector: pathLength is 1, so a dash of 1
+     with an offset from 1 to 0 reveals the whole line. */
+  .ps-draw {
+    fill: none;
+    stroke: var(--color-surface);
+    stroke-width: 12;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .ps-sheet {
+    fill: none;
+    stroke: var(--color-ink-900);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+  }
+
+  /* People are volumes with a round head, no face. */
+  .ps-head {
+    fill: var(--color-surface);
+    stroke: var(--color-ink-900);
+    stroke-width: 2.5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* The seals: a red cross for the problem, a green check once solved. The
+     glyph is white on the disc (5.4:1 and 5.3:1), and the shapes differ, so
+     the state never depends on the color alone. */
+  .ps-badge__disc {
+    stroke: var(--color-ink-900);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .ps-badge--problem .ps-badge__disc {
+    fill: var(--color-danger);
+  }
+
+  .ps-badge--solved .ps-badge__disc {
+    fill: var(--color-success);
+  }
+
+  .ps-badge__glyph {
+    fill: none;
+    stroke: var(--color-surface);
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ps-bubble rect,
+  .ps-bubble path {
+    fill: var(--color-surface);
+    stroke: var(--color-ink-900);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .ps-bubble circle {
+    fill: var(--color-ink-900);
+  }
+
+  /* --- Controls ----------------------------------------------------------------------
+     The bar above the card: the numbered steps on the left and the two
+     actions on the right. */
+  .ps-bar {
+    display: flex;
+    min-height: 44px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .ps-steps {
+    display: flex;
+    gap: 0.125rem;
+  }
+
+  .ps-step {
+    display: grid;
+    min-width: 44px;
+    min-height: 44px;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--color-fg-soft);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .ps-step__dot {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    width: 1.875rem;
+    height: 1.875rem;
+    place-items: center;
+    border: 2px solid var(--color-border);
+    border-radius: 50%;
+    background: var(--color-surface);
+    transition:
+      background-color 0.2s var(--ease-standard),
+      border-color 0.2s var(--ease-standard);
+  }
+
+  .ps-step[data-done="true"] .ps-step__dot {
+    border-color: var(--color-ink-900);
+  }
+
+  .ps-step[aria-current="step"] {
+    color: var(--color-fg);
+  }
+
+  .ps-step[aria-current="step"] .ps-step__dot {
+    border-color: var(--color-ink-900);
+    background: var(--color-accent);
+  }
+
+  .ps-actions {
+    @apply flex gap-2;
+  }
+
+  .btn-outline.ps-action {
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .btn-outline.ps-action:disabled {
+    --btn-fg: var(--color-muted);
+    box-shadow: inset 0 0 0 2px var(--color-border);
+    cursor: not-allowed;
+  }
+
+  /* Below 640 px the actions are just an icon (the text stays for assistive
+     technology); from 640 px, just the text. */
+  .ps-action__icon {
+    display: none;
+  }
+
+  @media (max-width: 639px) {
+    .ps-action__icon {
+      display: block;
+    }
+
+    .ps-action__text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .btn-outline.ps-action {
+      min-width: 44px;
+      padding: 0 0.75rem;
+    }
+  }
+
+  /* --- Legend ------------------------------------------------------------------------ */
+  .ps-legend {
+    display: flex;
+    min-height: 1.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.25rem;
+    color: var(--color-fg-soft);
+    font-size: 0.8125rem;
+  }
+
+  .ps-legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .ps-legend__item::before {
+    width: 2rem;
+    border-top: 3px solid var(--color-accent-strong);
+    content: "";
+  }
+
+  .ps-legend__item--contact::before {
+    border-top: 3px dotted var(--color-fg-soft);
+  }
+
+  /* --- Panel (in the text column) ----------------------------------------------------- */
+  .ps-panel {
+    padding-left: 1rem;
+    border-left: 3px solid var(--color-accent);
+  }
+
+  .ps-panel__count {
+    color: var(--color-fg-soft);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .ps-panel__title {
+    margin-top: 0.125rem;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .ps-panel__text {
+    margin-top: 0.5rem;
+    color: var(--color-fg-soft);
+    line-height: 1.5;
+  }
+
+  /* The slot reserves the panel's height before the chunk arrives and while
+     the text changes, so the column never moves (CLS). */
+  .ps-panel-slot {
+    min-height: 9rem;
+  }
+
+  @media (min-width: 1024px) {
+    .ps-panel-slot {
+      min-height: 7rem;
+    }
+  }
+
+  .ps-form-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    font-weight: 600;
+  }
+}

@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { FormEvent, ChangeEvent } from "react";
 import { Link } from "react-router";
 import CityCombobox from "../components/CityCombobox";
 import ContactAside from "../components/ContactAside";
 import PageHeader from "../components/PageHeader";
+import PartnershipPlaceholder from "../components/scenes/PartnershipPlaceholder";
 import { maskPhone } from "../lib/contactValidation";
 import { maskCnpj } from "../lib/cnpj";
 import { postJson } from "../lib/api";
@@ -24,6 +25,12 @@ import {
   type LeadErrors,
   type LeadValues,
 } from "../lib/leadValidation";
+import ButtonFace from "../components/ButtonFace";
+
+/** The partnership scene is its own chunk: loaded here, not with the app. */
+const PartnershipScene = lazy(
+  () => import("../components/scenes/PartnershipScene"),
+);
 
 /**
  * "Seja um cliente" (RF-10): lead form with mirrored validation, progress
@@ -129,6 +136,7 @@ export default function BecomeClient() {
     text: "",
   });
   const formRef = useRef<HTMLFormElement>(null);
+  const [panelSlot, setPanelSlot] = useState<HTMLElement | null>(null);
   const [states, setStates] = useState<StateOption[]>(STATES_FALLBACK);
 
   useEffect(() => {
@@ -300,7 +308,31 @@ export default function BecomeClient() {
 
   return (
     <>
-      <PageHeader title="Seja um cliente">
+      <PageHeader
+        title="Seja um cliente"
+        scene={
+          <Suspense fallback={<PartnershipPlaceholder />}>
+            <PartnershipScene panelSlot={panelSlot} />
+          </Suspense>
+        }
+        extra={
+          <>
+            <div ref={setPanelSlot} className="ps-panel-slot" />
+            <a
+              href="#lead-cnpj"
+              className="text-link ps-form-link"
+              onClick={(event) => {
+                event.preventDefault();
+                const field = document.getElementById("lead-cnpj");
+                field?.scrollIntoView({ block: "center" });
+                field?.focus();
+              }}
+            >
+              Ir para o formulário
+            </a>
+          </>
+        }
+      >
         Formulário para indústrias, fabricantes, equipes de engenharia e
         manutenção e parceiros de fabricação. Respondemos em até 1 dia útil.
       </PageHeader>
@@ -619,7 +651,9 @@ export default function BecomeClient() {
             className="btn-primary form__submit"
             disabled={sending}
           >
-            {sending ? "Enviando…" : "Enviar solicitação"}
+            <ButtonFace>
+              {sending ? "Enviando…" : "Enviar solicitação"}
+            </ButtonFace>
           </button>
           <p
             className="form-status"

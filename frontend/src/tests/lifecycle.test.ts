@@ -112,6 +112,69 @@ describe("createViewerLoop (RF-03, RF-04)", () => {
     expect(loop.isDisposed()).toBe(false);
   });
 
+  it("a paused loop schedules no frame at all and the observer does not wake it (RF-04)", () => {
+    const deps = makeDependencies();
+    const loop = createViewerLoop(deps);
+    loop.start();
+    const scheduled = rafCallbacks.length;
+    loop.pause();
+    expect(cancelledIds).toHaveLength(1);
+    rafCallbacks[rafCallbacks.length - 1](0);
+    expect(rafCallbacks).toHaveLength(scheduled);
+    MockIntersectionObserver.instances[0].trigger(true);
+    rafCallbacks[rafCallbacks.length - 1](0);
+    expect(rafCallbacks).toHaveLength(scheduled);
+    expect(deps.renderer.render).toHaveBeenCalledTimes(1);
+  });
+
+  it("resume() restarts one frame chain, however many times it is called", () => {
+    const deps = makeDependencies();
+    const loop = createViewerLoop(deps);
+    loop.start();
+    loop.pause();
+    const scheduled = rafCallbacks.length;
+    loop.resume();
+    loop.resume();
+    expect(rafCallbacks).toHaveLength(scheduled + 1);
+    rafCallbacks[rafCallbacks.length - 1](0);
+    expect(deps.renderer.render).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not resume a disposed loop", () => {
+    const deps = makeDependencies();
+    const loop = createViewerLoop(deps);
+    loop.start();
+    loop.pause();
+    loop.dispose();
+    const scheduled = rafCallbacks.length;
+    loop.resume();
+    expect(rafCallbacks).toHaveLength(scheduled);
+  });
+
+  it("tells the owner when the WebGL context is lost and tears down (RF-04)", () => {
+    const deps = makeDependencies();
+    const onContextLost = vi.fn();
+    const loop = createViewerLoop({ ...deps, onContextLost });
+    deps.container.appendChild(deps.renderer.domElement);
+    loop.start();
+    const event = new Event("webglcontextlost", { cancelable: true });
+    deps.renderer.domElement.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(onContextLost).toHaveBeenCalledTimes(1);
+    expect(loop.isDisposed()).toBe(true);
+    expect(deps.renderer.domElement.parentElement).toBeNull();
+  });
+
+  it("ignores a context loss after it was disposed on purpose", () => {
+    const deps = makeDependencies();
+    const onContextLost = vi.fn();
+    const loop = createViewerLoop({ ...deps, onContextLost });
+    loop.start();
+    loop.dispose();
+    deps.renderer.domElement.dispatchEvent(new Event("webglcontextlost"));
+    expect(onContextLost).not.toHaveBeenCalled();
+  });
+
   it("dispose() cancels the frame, releases resources and removes the canvas", () => {
     const deps = makeDependencies();
     const container = deps.container;

@@ -1,31 +1,35 @@
 import { useEffect, useRef } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate, useOutlet } from "react-router";
 import Footer from "../components/Footer";
 import Header from "../components/Header";
 import WhatsAppButton from "../components/WhatsAppButton";
+import { useHoverMotion } from "../hooks/useHoverMotion";
+import { useRouteTransition } from "../hooks/useRouteTransition";
 import { routeFromLegacyHash } from "../lib/legacyAnchors";
-import { animate } from "../lib/motion";
-
-/**
- * Returns the first path segment: /projetos and /projetos/:slug are one page.
- */
-function routeGroup(pathname: string): string {
-  return pathname.split("/")[1] ?? "";
-}
 
 /**
  * Global layout (RF-01): skip link, fixed header, <main> focus target and
- * footer. Redirects legacy portfolio anchors and moves focus to <main> on
- * route changes (not on the initial load, so the first Tab reaches the
- * skip link).
+ * footer. Redirects legacy portfolio anchors, runs the animated route
+ * transition (RF-14) and moves focus to <main> on route changes (not on the
+ * initial load, so the first Tab reaches the skip link).
  */
 export default function Layout() {
   const { pathname, hash } = useLocation();
   const navigate = useNavigate();
+  const outlet = useOutlet();
   const mainRef = useRef<HTMLElement>(null);
-  const isFirstRender = useRef(true);
-  const group = routeGroup(pathname);
-  const lastGroup = useRef(group);
+  const bandsRef = useRef<HTMLDivElement>(null);
+  const redirecting = Boolean(hash) && routeFromLegacyHash(hash) !== null;
+
+  useHoverMotion();
+  const content = useRouteTransition({
+    pathname,
+    hash,
+    redirecting,
+    outlet,
+    mainRef,
+    bandsRef,
+  });
 
   useEffect(() => {
     if (hash) {
@@ -36,38 +40,24 @@ export default function Layout() {
     }
   }, [hash, navigate]);
 
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-    mainRef.current?.focus();
-  }, [pathname]);
-
-  useEffect(() => {
-    if (lastGroup.current === group) return;
-    lastGroup.current = group;
-    if (!hash && window.scrollY > 0)
-      window.scrollTo({ top: 0, behavior: "instant" });
-    void animate(
-      mainRef.current,
-      [
-        { opacity: 0, transform: "translateY(10px)" },
-        { opacity: 1, transform: "none" },
-      ],
-      { duration: 260 },
-    );
-  }, [group, hash]);
-
   return (
     <>
       <a href="#conteudo" className="skip-link">
         Pular para o conteúdo
       </a>
       <Header />
-      <div>
+      <div className="site-body">
+        <div
+          ref={bandsRef}
+          className="route-bands"
+          data-phase="idle"
+          aria-hidden="true"
+        >
+          <span className="route-band route-band--accent" />
+          <span className="route-band route-band--ink" />
+        </div>
         <main id="conteudo" ref={mainRef} tabIndex={-1} className="site-main">
-          <Outlet />
+          {content}
         </main>
         {pathname !== "/seja-cliente" && (
           <div className="whatsapp-dock">

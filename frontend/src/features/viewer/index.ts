@@ -56,6 +56,11 @@ export async function initViewer3D(
     renderer,
     scene,
     camera,
+    onContextLost: () => {
+      releaseResources();
+      if (options.onContextLost) options.onContextLost();
+      else showFallback(container);
+    },
   });
   loop.start();
 
@@ -92,6 +97,11 @@ export async function initViewer3D(
   function dispose() {
     if (loop.isDisposed()) return;
     loop.dispose();
+    releaseResources();
+  }
+
+  /** Releases what the loop does not own: observers, listeners, decoder, scene. */
+  function releaseResources() {
     resizeObserver.disconnect();
     controlsBundle.removeMotionListener();
     dracoLoader.dispose();

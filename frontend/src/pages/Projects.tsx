@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import AssemblyScene from "../components/scenes/AssemblyScene";
 import ProjectCard from "../components/ProjectCard";
 import PageHeader from "../components/PageHeader";
 import ProjectModal from "../components/ProjectModal";
@@ -11,6 +12,7 @@ import {
   type ProjectDetail,
   type ProjectSummary,
 } from "../lib/projects";
+import ButtonFace from "../components/ButtonFace";
 
 /** Creates a 3D viewer through the lazy viewer module (dynamic import). */
 async function createViewer(
@@ -28,13 +30,13 @@ const EMPTY_STATE = (
       Novos projetos em breve. Enquanto isso, conte sua necessidade.
     </p>
     <Link to="/seja-cliente" className="btn-primary projects-empty__cta">
-      Quero ser cliente
+      <ButtonFace>Quero ser cliente</ButtonFace>
     </Link>
   </div>
 );
 
 const INTRO = (
-  <PageHeader title="Projetos">
+  <PageHeader title="Projetos" scene={<AssemblyScene />}>
     Projetos reais desenvolvidos pela Engendrar. Abra um projeto para ver a
     solução técnica, as imagens e o modelo 3D.
   </PageHeader>
@@ -57,6 +59,14 @@ export default function Projects() {
     detail?: ProjectDetail;
     error?: string;
   } | null>(null);
+  // The modal stays mounted while it plays its exit, after the route has left
+  // the project (any way of closing: Esc, the cross, the backdrop, "back").
+  const [shownSlug, setShownSlug] = useState<string | undefined>(slug);
+  if (slug && slug !== shownSlug) setShownSlug(slug);
+  const closing = !slug && shownSlug !== undefined;
+  // A page opened straight on a project shows the modal at once (RF-14: the
+  // first paint has no transition); later openings animate.
+  const [directOpen, setDirectOpen] = useState(slug !== undefined);
 
   useEffect(() => {
     const loader = new ProjectPreviewLoader(createViewer as ViewerFactory);
@@ -117,8 +127,16 @@ export default function Projects() {
     };
   }, [slug]);
 
+  /**
+   * Closes the modal and puts the focus back on the card that opened it. A
+   * modal opened from another page ("Início") has no such card: the focus goes
+   * to the first card, which also brings the grid into view (RF-04).
+   */
   const closeModal = useCallback(() => {
-    openerRef.current?.focus();
+    const target =
+      openerRef.current ??
+      gridRef.current?.querySelector<HTMLElement>("a.project-card__link");
+    target?.focus();
     navigate("/projetos", { replace: true });
   }, [navigate]);
 
@@ -160,7 +178,9 @@ export default function Projects() {
             ref={gridRef}
             className="projects__grid"
             onClickCapture={(event) => {
-              openerRef.current = event.target as HTMLElement;
+              openerRef.current = (event.target as HTMLElement).closest(
+                "a, button",
+              );
             }}
           >
             {projects.map((project, index) => (
@@ -172,15 +192,25 @@ export default function Projects() {
             ))}
           </div>
         )}
-        {slug && (
+        {shownSlug && (
           <ProjectModal
             detail={
-              detailState?.slug === slug ? (detailState.detail ?? null) : null
+              detailState?.slug === shownSlug
+                ? (detailState.detail ?? null)
+                : null
             }
             error={
-              detailState?.slug === slug ? (detailState.error ?? null) : null
+              detailState?.slug === shownSlug
+                ? (detailState.error ?? null)
+                : null
             }
+            closing={closing}
+            animateIn={!directOpen}
             onClose={closeModal}
+            onExited={() => {
+              setDirectOpen(false);
+              setShownSlug(undefined);
+            }}
           />
         )}
       </section>

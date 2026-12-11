@@ -18,6 +18,46 @@
     text-wrap: balance;
   }
 
+  /* --- Cursor (RF-14) -----------------------------------------------------------
+     The Tailwind 4 reset sets `cursor: default` on buttons, so every control
+     that can be clicked says so here, and a disabled one says it cannot.
+     Component rules (like the "progress" of a sending button) come later in
+     the cascade and still win. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  summary,
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  label:has(input[type="checkbox"]:not(:disabled)),
+  label:has(input[type="radio"]:not(:disabled)) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"],
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+
+  /* --- Touch (mobile) -----------------------------------------------------------
+     No gray flash on tap (the controls have their own pressed state), and no
+     double-tap-zoom delay on controls. */
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  [role="button"],
+  [role="tab"],
+  summary,
+  label {
+    touch-action: manipulation;
+  }
+
   /* --- Reduced motion (RF-02, RNF-04) --------------------------------------
      With reduced motion, nothing is animated. */
   @media (prefers-reduced-motion: reduce) {

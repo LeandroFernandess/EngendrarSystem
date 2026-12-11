@@ -1,91 +1,60 @@
 /* =============================================================================
-   Hero assembly (2026-12-08): isometric 2.5D mechanical assembly that builds
-   itself step by step. Thick ink outline and light faces shaded per side, over
-   an isometric grid. Tokens only.
+   Assembly scene (RF-03): isometric 2.5D mechanical assembly that builds
+   itself step by step in the header of /projetos. The faces and the grid live
+   in iso-faces.css (shared with the partnership scene). Tokens only.
    ========================================================================== */
 
 @layer components {
-  /* --- Stage ------------------------------------------------------------------------ */
+  /* --- Layout -------------------------------------------------------------------------
+     Landscape (RF-03): the control bar sits above the card, so the scene is
+     as wide as it is tall and leaves no gap under the text of the header. */
   .asm {
     display: grid;
-    gap: 1rem;
+    gap: 0.75rem;
   }
 
+  /* The stage keeps the ratio of the drawing (the viewBox is 16:10), so its
+     space is reserved before anything is painted. Under 1024 px it is a bit
+     taller, for the pill and the exploded view; the drawing fills the card
+     (slice, centered) and the grid fades out before the edges. */
   .asm-stage {
     position: relative;
+    width: 100%;
     border: 1px solid var(--color-border);
     border-radius: calc(var(--radius-md) + 4px);
     background: var(--color-surface);
+    aspect-ratio: 1 / 1;
     overflow: hidden;
+  }
+
+  @media (min-width: 640px) {
+    .asm-stage {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .asm-stage {
+      aspect-ratio: 16 / 10;
+    }
   }
 
   .asm-svg {
     display: block;
     width: 100%;
-    height: auto;
-    max-height: min(68vh, 620px);
-    margin-inline: auto;
+    height: 100%;
   }
 
-  .asm-grid-line {
-    fill: none;
-    stroke: var(--color-border);
-    stroke-width: 1;
-    vector-effect: non-scaling-stroke;
+  /* The drawing is scaled up when assembled and down when exploded, so each
+     state fills the card (transform only). Values in SVG units (viewBox
+     -400 -250 800 500): the top 80 are left to the pill. */
+  .asm-world {
+    transform: translateY(58px) scale(1.04);
+    transition: transform 0.6s var(--ease-out);
   }
 
-  /* --- Faces -------------------------------------------------------------------------
-     One class per face orientation, from the generated geometry: t(op), l(eft),
-     r(ight), h(ole), s* (slab) and a* (accent part). The -soft variants are
-     inner faces drawn without an outline. */
-  .iso {
-    stroke: var(--color-ink-900);
-    stroke-width: 2.5;
-    stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
-  }
-
-  .iso-t {
-    fill: var(--color-surface);
-  }
-  .iso-l {
-    fill: var(--color-surface-soft);
-  }
-  .iso-r,
-  .iso-r-soft {
-    fill: var(--color-border);
-  }
-  .iso-r-soft {
-    stroke: none;
-  }
-  .iso-h {
-    fill: var(--color-ink-800);
-  }
-  .iso-st {
-    fill: var(--color-bg);
-  }
-  .iso-sl {
-    fill: var(--color-surface-soft);
-  }
-  .iso-sr {
-    fill: var(--color-border);
-  }
-  .iso-at {
-    fill: var(--color-accent);
-  }
-  .iso-al {
-    fill: var(--color-accent-strong);
-  }
-  .iso-ar,
-  .iso-ar-soft {
-    fill: color-mix(
-      in srgb,
-      var(--color-accent-strong) 78%,
-      var(--color-ink-900)
-    );
-  }
-  .iso-ar-soft {
-    stroke: none;
+  .asm-stage[data-exploded="true"] .asm-world {
+    transform: translateY(122px) scale(0.72);
   }
 
   /* --- Parts -------------------------------------------------------------------------
@@ -128,7 +97,7 @@
   }
 
   /* --- Dimensions ---------------------------------------------------------------------
-     Dimensions and centerline "draw" themselves (pathLength = 1). */
+     The dimension lines "draw" themselves (pathLength = 1). */
   .asm-dim {
     fill: none;
     stroke: var(--color-fg-soft);
@@ -137,17 +106,6 @@
     stroke-dashoffset: 1;
     vector-effect: non-scaling-stroke;
     transition: stroke-dashoffset 0.8s var(--ease-out);
-  }
-
-  .asm-centerline {
-    stroke-dasharray: 0.06 0.02 0.01 0.02;
-    stroke-dashoffset: 0;
-    opacity: 0;
-    transition: opacity 0.4s var(--ease-out);
-  }
-
-  .asm-centerline[data-on="true"] {
-    opacity: 1;
   }
 
   .asm-dims[data-on="true"] .asm-dim {
@@ -230,36 +188,40 @@
     font-weight: 700;
   }
 
-  /* --- Controls --------------------------------------------------------------------- */
-  .asm-controls {
+  /* --- Controls ---------------------------------------------------------------------
+     The bar above the card: the numbered steps on the left and the two
+     actions on the right. The actions are outline buttons (buttons.css) in a
+     compact size; the steps are round (dot-button.css). */
+  .asm-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.5rem 0.75rem;
   }
 
   .asm-steps {
     display: flex;
-    gap: 0.25rem;
+    gap: 0.125rem;
   }
 
   .asm-step {
-    display: inline-flex;
+    display: grid;
+    min-width: 44px;
     min-height: 44px;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0 0.5rem 0 0.25rem;
-    border-radius: 999px;
+    place-items: center;
+    border-radius: 50%;
     color: var(--color-fg-soft);
     font-size: 0.8125rem;
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .asm-step__dot {
+    position: relative;
+    isolation: isolate;
     display: grid;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 1.875rem;
+    height: 1.875rem;
     place-items: center;
     border: 2px solid var(--color-border);
     border-radius: 50%;
@@ -282,28 +244,23 @@
     background: var(--color-accent);
   }
 
-  @media (max-width: 639px) {
-    .asm-step__label {
-      display: none;
-    }
-  }
-
   .asm-actions {
     @apply flex flex-wrap gap-2;
   }
 
-  .asm-action {
+  .btn-outline.asm-action {
     min-height: 44px;
     padding: 0 1rem;
-    border: 2px solid var(--color-ink-900);
     border-radius: 999px;
-    background: var(--color-surface);
     font-size: 0.875rem;
     font-weight: 700;
   }
 
-  .asm-action[aria-pressed="true"] {
-    background: var(--color-ink-900);
-    color: var(--color-hero-text);
+  /* The toggle that is on keeps the ink band. */
+  .btn-outline.asm-action[aria-pressed="true"] {
+    --btn-bg: var(--color-ink-900);
+    --btn-fg: var(--color-hero-text);
+    --btn-fill: var(--color-hero-text);
+    --btn-fg-hover: var(--color-ink-900);
   }
 }

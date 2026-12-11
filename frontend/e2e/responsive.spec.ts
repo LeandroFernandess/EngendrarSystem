@@ -7,7 +7,7 @@ const ROUTES = [
   "/seja-cliente",
   "/politica-de-privacidade",
 ];
-const WIDTHS = [320, 360, 768, 1280, 1920];
+const WIDTHS = [320, 360, 390, 768, 1024, 1280, 1920];
 
 test.describe("responsividade (RNF-01)", () => {
   for (const route of ROUTES) {
@@ -50,7 +50,7 @@ test.describe("navegação por teclado (DoD da sprint)", () => {
 
     await menuButton.click();
     await expect(menuButton).toHaveAttribute("aria-expanded", "true");
-    const firstLink = page.getByRole("link", { name: "Sobre" }).last();
+    const firstLink = page.getByRole("link", { name: "Início" }).last();
     await expect(firstLink).toBeFocused();
 
     await page.keyboard.press("Shift+Tab");
@@ -70,7 +70,7 @@ test.describe("navegação por teclado (DoD da sprint)", () => {
     const expected = [
       "Pular para o conteúdo",
       "Engendrar Soluções Mecânicas — início",
-      "Sobre",
+      "Início",
       "Projetos",
       "Central técnica",
       "Seja um cliente",

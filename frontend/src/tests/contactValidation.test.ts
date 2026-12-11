@@ -65,7 +65,7 @@ describe("validateContact (RF-08) — mirrors contacts/forms.py", () => {
     expect(
       validateContact({
         ...VALID,
-        email: "engendrarsolucoesmecanicas@gmail.com",
+        email: "contato.engendrar@gmail.com",
       }).email,
     ).toBeUndefined();
   });

@@ -75,7 +75,7 @@ test("J1: visita industrial mobile completa até o envio do lead", async ({
   await page.getByRole("checkbox", { name: /Li e concordo/ }).check();
 
   await page.getByRole("button", { name: "Enviar solicitação" }).click();
-  await expect(page.getByRole("status")).toContainText(
+  await expect(page.locator("#lead-status")).toContainText(
     "Recebemos sua solicitação. Entraremos em contato em até 1 dia útil.",
   );
 

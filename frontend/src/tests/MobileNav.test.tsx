@@ -29,7 +29,7 @@ describe("MobileNav (RF-01, RNF-04)", () => {
     expect(button).toHaveAttribute("aria-expanded", "true");
     const firstLink = within(getPanel()).getAllByRole("link")[0];
     expect(firstLink).toHaveFocus();
-    expect(firstLink).toHaveTextContent("Sobre");
+    expect(firstLink).toHaveTextContent("Início");
   });
 
   it("closes with Escape and returns focus to the toggle button", async () => {

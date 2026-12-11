@@ -18,7 +18,7 @@ describe("Header (RF-01)", () => {
     renderHeader("/");
     const labels = NAV_ITEMS.map((item) => item.label);
     expect(labels).toEqual([
-      "Sobre",
+      "Início",
       "Projetos",
       "Central técnica",
       "Seja um cliente",
@@ -41,13 +41,13 @@ describe("Header (RF-01)", () => {
     renderHeader("/projetos");
     const active = screen.getByRole("link", { name: "Projetos" });
     expect(active).toHaveAttribute("aria-current", "page");
-    const other = screen.getByRole("link", { name: "Sobre" });
+    const other = screen.getByRole("link", { name: "Início" });
     expect(other).not.toHaveAttribute("aria-current");
   });
 
   it("home item is active only on /", () => {
     renderHeader("/");
-    expect(screen.getByRole("link", { name: "Sobre" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Início" })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -55,7 +55,7 @@ describe("Header (RF-01)", () => {
 
   it("home item is not active on a nested route", () => {
     renderHeader("/central-tecnica");
-    expect(screen.getByRole("link", { name: "Sobre" })).not.toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Início" })).not.toHaveAttribute(
       "aria-current",
     );
   });

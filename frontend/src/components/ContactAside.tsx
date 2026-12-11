@@ -1,4 +1,5 @@
 import WhatsAppIcon from "./WhatsAppIcon";
+import ButtonFace from "./ButtonFace";
 
 /**
  * Side panel for the contact and lead pages: the inline WhatsApp button
@@ -23,8 +24,9 @@ export default function ContactAside({
           href={`/api/whatsapp/?origem=${origin}`}
           className="btn-whatsapp contact-aside__cta"
         >
-          <WhatsAppIcon size={20} />
-          Conversar pelo WhatsApp
+          <ButtonFace icon={<WhatsAppIcon size={20} />}>
+            Conversar pelo WhatsApp
+          </ButtonFace>
         </a>
       </div>
     </aside>
