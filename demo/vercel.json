@@ -1,0 +1,248 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/csrf/",
+      "destination": "/api/csrf"
+    },
+    {
+      "source": "/api/leads/",
+      "destination": "/api/leads"
+    },
+    {
+      "source": "/api/whatsapp/",
+      "destination": "/api/whatsapp"
+    },
+    {
+      "source": "/api/projects/",
+      "destination": "/_demo/projects.json"
+    },
+    {
+      "source": "/api/services/",
+      "destination": "/_demo/services.json"
+    },
+    {
+      "source": "/api/privacy-policy/",
+      "destination": "/_demo/privacy-policy.json"
+    },
+    {
+      "source": "/api/projects/garfo-paleteiro/",
+      "destination": "/_demo/projects/garfo-paleteiro.json"
+    },
+    {
+      "source": "/api/projects/skid-de-bomba-centrifuga/",
+      "destination": "/_demo/projects/skid-de-bomba-centrifuga.json"
+    },
+    {
+      "source": "/api/projects/trocador-de-calor-casco-e-tubo/",
+      "destination": "/_demo/projects/trocador-de-calor-casco-e-tubo.json"
+    },
+    {
+      "source": "/api/projects/termorregulador-de-processos-industriais/",
+      "destination": "/_demo/projects/termorregulador-de-processos-industriais.json"
+    },
+    {
+      "source": "/api/projects/portico-de-elevacao/",
+      "destination": "/_demo/projects/portico-de-elevacao.json"
+    },
+    {
+      "source": "/api/projects/mesa-modular-de-soldagem/",
+      "destination": "/_demo/projects/mesa-modular-de-soldagem.json"
+    },
+    {
+      "source": "/api/localidades/ufs/",
+      "destination": "/_demo/ufs.json"
+    },
+    {
+      "source": "/api/localidades/ufs/AC/municipios/",
+      "destination": "/_demo/municipios/AC.json"
+    },
+    {
+      "source": "/api/localidades/ufs/AL/municipios/",
+      "destination": "/_demo/municipios/AL.json"
+    },
+    {
+      "source": "/api/localidades/ufs/AP/municipios/",
+      "destination": "/_demo/municipios/AP.json"
+    },
+    {
+      "source": "/api/localidades/ufs/AM/municipios/",
+      "destination": "/_demo/municipios/AM.json"
+    },
+    {
+      "source": "/api/localidades/ufs/BA/municipios/",
+      "destination": "/_demo/municipios/BA.json"
+    },
+    {
+      "source": "/api/localidades/ufs/CE/municipios/",
+      "destination": "/_demo/municipios/CE.json"
+    },
+    {
+      "source": "/api/localidades/ufs/DF/municipios/",
+      "destination": "/_demo/municipios/DF.json"
+    },
+    {
+      "source": "/api/localidades/ufs/ES/municipios/",
+      "destination": "/_demo/municipios/ES.json"
+    },
+    {
+      "source": "/api/localidades/ufs/GO/municipios/",
+      "destination": "/_demo/municipios/GO.json"
+    },
+    {
+      "source": "/api/localidades/ufs/MA/municipios/",
+      "destination": "/_demo/municipios/MA.json"
+    },
+    {
+      "source": "/api/localidades/ufs/MT/municipios/",
+      "destination": "/_demo/municipios/MT.json"
+    },
+    {
+      "source": "/api/localidades/ufs/MS/municipios/",
+      "destination": "/_demo/municipios/MS.json"
+    },
+    {
+      "source": "/api/localidades/ufs/MG/municipios/",
+      "destination": "/_demo/municipios/MG.json"
+    },
+    {
+      "source": "/api/localidades/ufs/PA/municipios/",
+      "destination": "/_demo/municipios/PA.json"
+    },
+    {
+      "source": "/api/localidades/ufs/PB/municipios/",
+      "destination": "/_demo/municipios/PB.json"
+    },
+    {
+      "source": "/api/localidades/ufs/PR/municipios/",
+      "destination": "/_demo/municipios/PR.json"
+    },
+    {
+      "source": "/api/localidades/ufs/PE/municipios/",
+      "destination": "/_demo/municipios/PE.json"
+    },
+    {
+      "source": "/api/localidades/ufs/PI/municipios/",
+      "destination": "/_demo/municipios/PI.json"
+    },
+    {
+      "source": "/api/localidades/ufs/RJ/municipios/",
+      "destination": "/_demo/municipios/RJ.json"
+    },
+    {
+      "source": "/api/localidades/ufs/RN/municipios/",
+      "destination": "/_demo/municipios/RN.json"
+    },
+    {
+      "source": "/api/localidades/ufs/RS/municipios/",
+      "destination": "/_demo/municipios/RS.json"
+    },
+    {
+      "source": "/api/localidades/ufs/RO/municipios/",
+      "destination": "/_demo/municipios/RO.json"
+    },
+    {
+      "source": "/api/localidades/ufs/RR/municipios/",
+      "destination": "/_demo/municipios/RR.json"
+    },
+    {
+      "source": "/api/localidades/ufs/SC/municipios/",
+      "destination": "/_demo/municipios/SC.json"
+    },
+    {
+      "source": "/api/localidades/ufs/SP/municipios/",
+      "destination": "/_demo/municipios/SP.json"
+    },
+    {
+      "source": "/api/localidades/ufs/SE/municipios/",
+      "destination": "/_demo/municipios/SE.json"
+    },
+    {
+      "source": "/api/localidades/ufs/TO/municipios/",
+      "destination": "/_demo/municipios/TO.json"
+    },
+    {
+      "source": "/projetos",
+      "destination": "/_pages/projetos.html"
+    },
+    {
+      "source": "/seja-cliente",
+      "destination": "/_pages/seja-cliente.html"
+    },
+    {
+      "source": "/central-tecnica",
+      "destination": "/_pages/central-tecnica.html"
+    },
+    {
+      "source": "/politica-de-privacidade",
+      "destination": "/_pages/politica-de-privacidade.html"
+    },
+    {
+      "source": "/projetos/garfo-paleteiro",
+      "destination": "/_pages/projetos/garfo-paleteiro.html"
+    },
+    {
+      "source": "/projetos/skid-de-bomba-centrifuga",
+      "destination": "/_pages/projetos/skid-de-bomba-centrifuga.html"
+    },
+    {
+      "source": "/projetos/trocador-de-calor-casco-e-tubo",
+      "destination": "/_pages/projetos/trocador-de-calor-casco-e-tubo.html"
+    },
+    {
+      "source": "/projetos/termorregulador-de-processos-industriais",
+      "destination": "/_pages/projetos/termorregulador-de-processos-industriais.html"
+    },
+    {
+      "source": "/projetos/portico-de-elevacao",
+      "destination": "/_pages/projetos/portico-de-elevacao.html"
+    },
+    {
+      "source": "/projetos/mesa-modular-de-soldagem",
+      "destination": "/_pages/projetos/mesa-modular-de-soldagem.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "accelerometer=(), camera=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), xr-spatial-tracking=()"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    },
+    {
+      "source": "/static/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
+}
