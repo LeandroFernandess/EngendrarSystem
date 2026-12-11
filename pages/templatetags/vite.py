@@ -92,13 +92,16 @@ def _render_dev_server_assets(base: str, nonce: str) -> str:
 
     Args:
         base: Vite dev server URL, without a trailing slash.
-        nonce: CSP nonce of the request, for the inline preamble.
+        nonce: CSP nonce of the request, for the inline preamble and for the
+            ``csp-nonce`` meta that the Vite client applies to injected styles.
 
     Returns:
-        The preamble, Vite client and entry scripts.
+        The nonce meta, the preamble, the Vite client and the entry scripts.
     """
     nonce_attr = f' nonce="{nonce}"' if nonce else ""
+    nonce_meta = f'<meta property="csp-nonce" nonce="{nonce}">\n' if nonce else ""
     return (
+        f"{nonce_meta}"
         f'<script type="module"{nonce_attr}>\n'
         f'import RefreshRuntime from "{base}/@react-refresh";\n'
         "RefreshRuntime.injectIntoGlobalHook(window);\n"

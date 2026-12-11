@@ -46,6 +46,33 @@ class ViteAssetsTagTests(SimpleTestCase):
         self.assertIn("__vite_plugin_react_preamble_installed__ = true", html)
         self.assertLess(html.index("@react-refresh"), html.index("src/main.tsx"))
 
+    def test_dev_mode_exposes_the_nonce_to_the_vite_client(self):
+        """Vite reads <meta property="csp-nonce"> to sign the styles it injects (D-18)."""
+        with override_settings(DEBUG=True, VITE_DEV_MODE=True):
+            html = Template("{% load vite %}{% vite_assets %}").render(
+                Context({"csp_nonce": "abc123"})
+            )
+        self.assertIn('<meta property="csp-nonce" nonce="abc123">', html)
+        self.assertLess(html.index("csp-nonce"), html.index("@vite/client"))
+
+    def test_dev_mode_without_a_nonce_omits_the_meta(self):
+        """No nonce in the context, no meta tag."""
+        with override_settings(DEBUG=True, VITE_DEV_MODE=True):
+            html = render_tag()
+        self.assertNotIn("csp-nonce", html)
+
+    def test_build_mode_never_emits_the_nonce_meta(self):
+        """Production output has no csp-nonce meta (D-18)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            dist = Path(tmp)
+            (dist / ".vite").mkdir()
+            (dist / ".vite" / "manifest.json").write_text(json.dumps(MANIFEST))
+            with override_settings(DEBUG=False, VITE_DEV_MODE=False, FRONTEND_DIST_DIR=dist):
+                html = Template("{% load vite %}{% vite_assets %}").render(
+                    Context({"csp_nonce": "abc123"})
+                )
+        self.assertNotIn("csp-nonce", html)
+
     def test_dev_mode_ignored_when_debug_false(self):
         """Dev mode is ignored when DEBUG is off."""
         with tempfile.TemporaryDirectory() as tmp:

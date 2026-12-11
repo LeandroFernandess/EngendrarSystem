@@ -59,7 +59,7 @@ class JsonLdTests(TestCase):
         self.assertIn('"taxID": "70.166.313/0001-08"', content)
         self.assertIn('"addressLocality": "Cataguases"', content)
         self.assertIn('"name": "Contagem"', content)
-        self.assertIn('"email": "engendrarsolucoesmecanicas@gmail.com"', content)
+        self.assertIn('"email": "contato.engendrar@gmail.com"', content)
 
 
 class HeroPreloadTests(TestCase):
