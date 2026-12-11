@@ -39,3 +39,6 @@ INIT.md
 
 # Original hero photo (D-17): only the generated variants are versioned
 /assets/source/
+
+# Static demo snapshot for the public preview link (built by scripts/build_demo_snapshot.py)
+/vercel-demo/
