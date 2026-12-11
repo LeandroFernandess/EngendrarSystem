@@ -92,7 +92,7 @@ def json_ld() -> str:
         "legalName": "Engendrar Soluções Mecânicas Ltda",
         "taxID": "70.166.313/0001-08",
         "url": settings.SITE_URL,
-        "email": "engendrarsolucoesmecanicas@gmail.com",
+        "email": "contato.engendrar@gmail.com",
         "address": {
             "@type": "PostalAddress",
             "addressLocality": "Cataguases",

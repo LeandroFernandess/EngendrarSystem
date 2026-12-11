@@ -1,5 +1,7 @@
 """RF-11 notifications for leads + RF-12 admin + RNF-08 anonymization."""
 
+import contextlib
+import io
 from unittest.mock import patch
 
 from django.core import mail
@@ -81,6 +83,15 @@ class LeadEmailTests(TestCase):
         """Without EMAIL_HOST_USER only NOTIFICATION_RECIPIENTS receive it."""
         self.assertEqual(notifications.lead_recipients(), ["equipe@engendrar.example"])
 
+    @override_settings(
+        EMAIL_HOST_USER="resend", NOTIFICATION_RECIPIENTS=["contato.engendrar@gmail.com"]
+    )
+    def test_smtp_user_without_at_sign_is_not_a_recipient(self):
+        """With the Resend the SMTP user is "resend" and never becomes a recipient."""
+        lead = make_lead()
+        self.assertTrue(notifications.send_notification(lead))
+        self.assertEqual(mail.outbox[0].to, ["contato.engendrar@gmail.com"])
+
     def test_subject_header_injection_is_neutralized(self):
         """Subject header injection is neutralized."""
         lead = make_lead(legal_name="Fábrica\r\nBcc: x@y.com")
@@ -110,6 +121,48 @@ class LeadEmailTests(TestCase):
     def test_resend_command_sends_pending(self):
         """The resend command also delivers pending leads."""
         lead = make_lead()
+        call_command("resend_pending_notifications")
+        lead.refresh_from_db()
+        self.assertIsNotNone(lead.notified_at)
+        self.assertEqual(len(mail.outbox), 1)
+
+
+class NonDeliveringBackendTests(TestCase):
+    """The console and dummy backends never mark a lead as notified (RF-11, D-20)."""
+
+    def send_with(self, backend: str, lead: Lead) -> tuple[bool, list[str]]:
+        """Send with a backend and return the result and the warnings logged."""
+        with (
+            override_settings(EMAIL_BACKEND=backend),
+            contextlib.redirect_stdout(io.StringIO()),
+            self.assertLogs("leads.notifications", level="WARNING") as logs,
+        ):
+            return notifications.send_notification(lead), logs.output
+
+    def test_console_backend_keeps_notified_at_null(self):
+        """The e-mail only printed: notified_at stays empty and the log says so."""
+        lead = make_lead()
+        sent, output = self.send_with("django.core.mail.backends.console.EmailBackend", lead)
+        self.assertFalse(sent)
+        lead.refresh_from_db()
+        self.assertIsNone(lead.notified_at)
+        joined = "\n".join(output)
+        self.assertIn(str(lead.pk), joined)
+        self.assertNotIn(lead.email, joined)
+        self.assertNotIn(lead.legal_name, joined)
+
+    def test_dummy_backend_keeps_notified_at_null(self):
+        """The dummy backend discards the e-mail: notified_at stays empty."""
+        lead = make_lead()
+        sent, _ = self.send_with("django.core.mail.backends.dummy.EmailBackend", lead)
+        self.assertFalse(sent)
+        lead.refresh_from_db()
+        self.assertIsNone(lead.notified_at)
+
+    def test_pending_lead_is_delivered_after_switching_to_a_delivering_backend(self):
+        """The lead left pending by the console is sent later and then stamped."""
+        lead = make_lead()
+        self.send_with("django.core.mail.backends.console.EmailBackend", lead)
         call_command("resend_pending_notifications")
         lead.refresh_from_db()
         self.assertIsNotNone(lead.notified_at)

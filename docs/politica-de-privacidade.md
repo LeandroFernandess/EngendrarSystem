@@ -18,7 +18,7 @@ Esta Política explica quais dados pessoais a Engendrar Soluções Mecânicas co
 | CNPJ | 70.166.313/0001-08 |
 | Matriz | [PREENCHER: logradouro, número, bairro, CEP] — Cataguases/MG |
 | Atendimento | Contagem/MG e região |
-| Canal de privacidade | engendrarsolucoesmecanicas@gmail.com |
+| Canal de privacidade | contato.engendrar@gmail.com |
 
 A Engendrar é um agente de tratamento de pequeno porte e, conforme a Resolução CD/ANPD nº 2/2022, não é obrigada a indicar um encarregado. Os pedidos e dúvidas sobre dados pessoais são atendidos pelo canal de privacidade acima.
 
@@ -99,7 +99,7 @@ Pela LGPD (art. 18), você pode pedir a qualquer momento:
 - informação sobre a possibilidade de não dar o consentimento e sobre o que acontece se você não der;
 - revogação do consentimento.
 
-**Como pedir:** envie um e-mail para engendrarsolucoesmecanicas@gmail.com com o assunto "Privacidade" e o e-mail ou telefone usado no formulário. Podemos pedir uma confirmação de identidade antes de atender. Respondemos em até 15 dias.
+**Como pedir:** envie um e-mail para contato.engendrar@gmail.com com o assunto "Privacidade" e o e-mail ou telefone usado no formulário. Podemos pedir uma confirmação de identidade antes de atender. Respondemos em até 15 dias.
 
 Se você revogar o consentimento, paramos de entrar em contato com você. Os dados necessários para cumprir a lei ou defender direitos continuam guardados pelos prazos da seção 5.
 
@@ -138,6 +138,6 @@ Podemos atualizar esta Política para refletir mudanças no site ou na lei. A ve
 
 ## 11. Contato
 
-Dúvidas sobre esta Política ou sobre seus dados: **engendrarsolucoesmecanicas@gmail.com**.
+Dúvidas sobre esta Política ou sobre seus dados: **contato.engendrar@gmail.com**.
 
 Engendrar Soluções Mecânicas Ltda — CNPJ 70.166.313/0001-08 — Cataguases/MG.
