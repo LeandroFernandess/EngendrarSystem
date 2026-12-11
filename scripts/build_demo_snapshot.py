@@ -11,6 +11,9 @@ and says so in its success message.
 Usage:
     python scripts/build_demo_snapshot.py --origin https://engendrar-demo.vercel.app
 
+The output goes to ``demo/``, which is committed: the Vercel project uses it
+as its root directory, so a push updates the public link.
+
 The site must be running in production mode (``VITE_DEV_MODE=False``) at
 ``--source`` (default ``http://localhost:8000``) and the app container must be
 up, because the static files are copied from it.
@@ -20,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -55,6 +59,7 @@ DEMO_MESSAGE = (
     "Versão de demonstração: nenhum dado foi enviado ou guardado. "
     "No site real, a solicitação chega à equipe da Engendrar."
 )
+DJANGO_HASH = re.compile(r"\.[0-9a-f]{12}\.")
 NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 
 
@@ -179,12 +184,36 @@ def page_html(source: str, origin: str, route: str) -> str:
     return html
 
 
-def copy_static(out: Path) -> None:
-    """Copy the collected static files from the app container.
+def current_assets(manifest: Path) -> set[str]:
+    """List the build files of the current Vite build.
+
+    Args:
+        manifest: Path of ``frontend/dist/.vite/manifest.json``.
+
+    Returns:
+        Paths relative to ``/static/``, such as ``assets/index-abc.js``.
+    """
+    entries = cast(dict[str, dict[str, object]], json.loads(manifest.read_text(encoding="utf-8")))
+    files: set[str] = set()
+    for entry in entries.values():
+        files.add(str(entry["file"]))
+        for key in ("css", "assets"):
+            files.update(str(name) for name in cast(list[object], entry.get(key, [])))
+    return files
+
+
+def copy_static(out: Path, manifest: Path) -> None:
+    """Copy the static files the current build uses from the app container.
+
+    The container accumulates the files of every earlier build and Django's
+    hashed copies of them; only the current build, the Draco decoder, the hero
+    images and the favicon are copied, so the folder stays small and stable.
 
     Args:
         out: Demo output folder.
+        manifest: Path of the Vite manifest of the current build.
     """
+    wanted = current_assets(manifest)
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(
             ["docker", "cp", f"{CONTAINER}:/app/staticfiles", tmp],
@@ -195,12 +224,13 @@ def copy_static(out: Path) -> None:
         target = out / "static"
         for item in source.rglob("*"):
             relative = item.relative_to(source)
-            skip = (
-                relative.parts[0] in {"admin", "rest_framework"}
-                or item.suffix == ".gz"
-                or (relative.parent == Path() and relative.name.startswith("index."))
+            name = relative.as_posix()
+            keep = (
+                name in wanted
+                or name == "favicon.png"
+                or (relative.parts[0] in {"draco", "pages"} and item.suffix != ".gz")
             )
-            if item.is_file() and not skip:
+            if item.is_file() and keep and not DJANGO_HASH.search(item.name):
                 (target / relative).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(item, target / relative)
 
@@ -315,13 +345,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--origin", required=True, help="public base URL of the demo")
     parser.add_argument("--source", default="http://localhost:8000")
-    parser.add_argument("--out", default="vercel-demo")
+    parser.add_argument("--out", default="demo")
+    parser.add_argument("--manifest", default="frontend/dist/.vite/manifest.json")
     args = parser.parse_args()
     origin = cast(str, args.origin).rstrip("/")
     source = cast(str, args.source).rstrip("/")
     out = Path(cast(str, args.out))
-    if out.exists():
-        shutil.rmtree(out)
+    for entry in out.iterdir() if out.exists() else ():
+        if entry.name != ".vercel":
+            shutil.rmtree(entry) if entry.is_dir() else entry.unlink()
 
     projects = cast(list[dict[str, object]], get_json(f"{source}/api/projects/"))
     slugs = [str(project["slug"]) for project in projects]
@@ -368,7 +400,7 @@ def main() -> int:
         write(out / f"_pages/projetos/{slug}.html", page_html(source, origin, f"/projetos/{slug}"))
     write(out / "404.html", page_html(source, origin, "/rota-que-nao-existe"))
     write(out / "robots.txt", "User-agent: *\nDisallow: /\n")
-    copy_static(out)
+    copy_static(out, Path(cast(str, args.manifest)))
 
     whatsapp: dict[str, str] = {}
     for name in WHATSAPP_ORIGINS:

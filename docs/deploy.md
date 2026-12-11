@@ -70,3 +70,26 @@ IMAGE_TAG=engendrar-system:<sha-anterior> scripts/deploy.sh
 
 Falha no deploy: o Swarm reverte sozinho quando o healthcheck falha
 durante o update (`failure_action: rollback`).
+
+## Demonstração pública (Vercel)
+
+Link para mostrar a interface sem o backend: `https://engendrar-demo.vercel.app`.
+Não é o deploy de produção (esse é o Swarm da VPS, acima): é um retrato
+estático do site local, na pasta `demo/`, que o projeto `engendrar-demo` da
+Vercel usa como **Root Directory** e publica a cada push em `main`.
+
+Fluxo de atualização:
+
+1. Subir a stack local no build de produção:
+   `docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d app`
+   e gerar o front: `cd frontend && npm run build`.
+2. Gerar o retrato: `python scripts/build_demo_snapshot.py --origin
+   https://engendrar-demo.vercel.app` (cria `demo/`: HTML de cada rota, JSON da
+   API, mídia dos projetos publicados, arquivos do build atual e três funções).
+3. `git add demo scripts && git commit && git push`. A Vercel publica sozinha.
+
+O que a demo não faz: o formulário de `/seja-cliente` não grava nem envia nada
+(a resposta diz isso), o Admin não existe e todas as páginas têm `noindex`.
+O retrato mostra o conteúdo do banco local no momento da geração; se o front
+mudar e `demo/` não for regenerado, a demo fica desatualizada.
+A pasta `demo/` não entra na imagem Docker (`.dockerignore`).
