@@ -13,8 +13,9 @@ coverage.xml
 htmlcov/
 .ruff_cache/
 
-# Django runtime artifacts
+# Django runtime artifacts (demo/media is part of the versioned demo snapshot)
 media/
+!/demo/media/
 staticfiles/
 
 # Front-end (added in Sprint 1)
@@ -40,5 +41,5 @@ INIT.md
 # Original hero photo (D-17): only the generated variants are versioned
 /assets/source/
 
-# Static demo snapshot for the public preview link (built by scripts/build_demo_snapshot.py)
-/vercel-demo/
+# Vercel CLI link metadata (the demo/ snapshot itself is versioned)
+.vercel/
