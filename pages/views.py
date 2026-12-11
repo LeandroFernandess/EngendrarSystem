@@ -8,6 +8,7 @@ from django.views.decorators.cache import never_cache
 
 from projects.models import Project, image_dimensions
 
+from .hero import hero_images
 from .seo import json_ld, seo_for_route
 
 SHELL_TEMPLATE = "pages/spa.html"
@@ -41,6 +42,7 @@ def spa_shell(request: HttpRequest, route: str, slug: str | None = None) -> Http
             "seo": seo_for_route(route, slug),
             "json_ld": json_ld(),
             "cover_preload": _first_published_cover() if route == "/projetos" else None,
+            "hero": hero_images() if route == "/" else None,
         },
     )
 
@@ -50,7 +52,7 @@ def spa_not_found(request: HttpRequest, exception: Exception | None = None) -> H
     response = render(
         request,
         SHELL_TEMPLATE,
-        {"seo": seo_for_route("/404"), "json_ld": json_ld(), "cover_preload": None},
+        {"seo": seo_for_route("/404"), "json_ld": json_ld(), "cover_preload": None, "hero": None},
     )
     response.status_code = 404
     return response
