@@ -6,6 +6,11 @@ shared with a third party). Responses are cached for days — the territorial
 division changes rarely — and the form keeps working when IBGE is down:
 states fall back to the static list below and the city stays a free-text
 field (the server validation of ``city`` does not depend on this module).
+
+Limit of the source: the IBGE Localidades API ends at district and subdistrict
+(an administrative division that exists only in some municipalities). It has
+no neighborhood, street or postal code, so the lead form asks only for state
+and city (DP-21, option (a)). See ``docs/adr/0007-nivel-de-endereco.md``.
 """
 
 import json
