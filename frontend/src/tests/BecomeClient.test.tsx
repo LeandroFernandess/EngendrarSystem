@@ -8,7 +8,7 @@ import { resetLocalitiesCache } from "../lib/localities";
 
 const MG_CITIES = ["Belo Horizonte", "Contagem", "São João del Rei"];
 const SUCCESS =
-  "Recebemos sua solicitação. Entraremos em contato em até 1 dia útil.";
+  "Recebemos sua solicitação e agradecemos o contato. Retornaremos em breve no seu e-mail ou WhatsApp.";
 
 /**
  * Stubs the network by URL, like the real server: IBGE proxy, CSRF

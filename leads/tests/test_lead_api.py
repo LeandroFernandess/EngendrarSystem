@@ -68,7 +68,8 @@ class LeadApiTests(LeadApiBase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(
             response.json()["message"],
-            "Recebemos sua solicitação. Entraremos em contato em até 1 dia útil.",
+            "Recebemos sua solicitação e agradecemos o contato. "
+            "Retornaremos em breve no seu e-mail ou WhatsApp.",
         )
         self.assertEqual(len(mail.outbox), 1)
         body = mail.outbox[0].body

@@ -76,7 +76,7 @@ test("J1: visita industrial mobile completa até o envio do lead", async ({
 
   await page.getByRole("button", { name: "Enviar solicitação" }).click();
   await expect(page.locator("#lead-status")).toContainText(
-    "Recebemos sua solicitação. Entraremos em contato em até 1 dia útil.",
+    "Recebemos sua solicitação e agradecemos o contato. Retornaremos em breve no seu e-mail ou WhatsApp.",
   );
 
   expect(maxInflight).toBeLessThanOrEqual(2);

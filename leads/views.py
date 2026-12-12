@@ -20,7 +20,10 @@ from . import localities, notifications
 from .catalog import SERVICES
 from .forms import LeadForm
 
-SUCCESS_MESSAGE = "Recebemos sua solicitação. Entraremos em contato em até 1 dia útil."
+SUCCESS_MESSAGE = (
+    "Recebemos sua solicitação e agradecemos o contato. "
+    "Retornaremos em breve no seu e-mail ou WhatsApp."
+)
 SEND_FAILED_MESSAGE = (
     "Não conseguimos enviar sua solicitação agora. Tente de novo em alguns minutos "
     "ou fale com a gente pelo WhatsApp."
