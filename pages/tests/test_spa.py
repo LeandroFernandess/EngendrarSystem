@@ -1,24 +1,21 @@
 """SPA shell routes, per-route SEO and 404 behaviour (RF-01, RNF-09)."""
 
 from django.conf import settings
-from django.core.files.base import ContentFile
-from django.test import TestCase
+from django.test import SimpleTestCase
 
-from projects.models import Project
-from projects.tests.helpers import image_bytes
+from projects.catalog import load_catalog
 
 SITE_URL = settings.SITE_URL
 
 ROUTES = {
     "/": ("Projetos que conectam ideias à fabricação", "Apoio técnico externo"),
     "/projetos": ("Projetos mecânicos", "modelos 3D interativos"),
-    "/central-tecnica": ("Central técnica", "Em desenvolvimento"),
     "/seja-cliente": ("Seja um cliente", "1 dia útil"),
     "/politica-de-privacidade": ("Política de Privacidade", "LGPD"),
 }
 
 
-class SpaShellSeoTests(TestCase):
+class SpaShellSeoTests(SimpleTestCase):
     """SPA shell routes with per-route SEO and 404 (RF-01, RNF-09)."""
 
     def test_each_public_route_serves_seo_metadata(self):
@@ -35,30 +32,22 @@ class SpaShellSeoTests(TestCase):
                 self.assertContains(response, f'property="og:url" content="{SITE_URL}{route}"')
                 self.assertContains(response, 'property="og:locale" content="pt_BR"')
 
-    def test_published_project_slug_serves_shell(self):
-        """Published project slug serves shell."""
-        project = Project.objects.create(
-            title="Pórtico de Elevação",
-            slug="portico-de-elevacao",
-            summary="Resumo.",
-            technical="Técnico.",
-            solves="Resolve.",
-            description="Descrição.",
-            cover_alt="Pórtico — imagem 1",
-            display_order=1,
-            is_published=True,
-        )
-        project.cover_image.save("cover.jpg", ContentFile(image_bytes()), save=True)
-        response = self.client.get("/projetos/portico-de-elevacao")
+    def test_catalog_project_slug_serves_shell(self):
+        """A project of the catalog serves the shell with its canonical URL."""
+        slug = load_catalog()[0]["slug"]
+        response = self.client.get(f"/projetos/{slug}")
         self.assertEqual(response.status_code, 200)
-        self.assertContains(
-            response,
-            f'rel="canonical" href="{SITE_URL}/projetos/portico-de-elevacao"',
-        )
+        self.assertContains(response, f'rel="canonical" href="{SITE_URL}/projetos/{slug}"')
+
+    def test_projects_shell_preloads_the_first_cover(self):
+        """/projetos preloads the first cover of the catalog (RNF-03)."""
+        response = self.client.get("/projetos")
+        stem = load_catalog()[0]["cover"]["file"].rsplit(".", 1)[0]
+        self.assertContains(response, f"/static/projects/{stem}.")
 
     def test_unknown_project_slug_returns_404_with_shell(self):
         """Unknown project slug returns 404 with shell."""
-        response = self.client.get("/projetos/portico-de-elevacao")
+        response = self.client.get("/projetos/projeto-inexistente")
         self.assertEqual(response.status_code, 404)
         self.assertContains(response, 'id="root"', status_code=404)
 

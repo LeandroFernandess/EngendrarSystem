@@ -36,8 +36,8 @@ desktop; as correções abaixo a tornaram desnecessária e ela foi retirada.
 ## Correções aplicadas (mantidas)
 
 1. **Preload da capa do primeiro projeto publicado no HTML do shell** de
-   `/projetos` (D-13: o shell conhece o banco) — descoberta do LCP antes da
-   cadeia JS → API.
+   `/projetos` (D-13: o shell lê o catálogo estático) — descoberta do LCP antes
+   da cadeia JS → API.
 2. **Capa do primeiro card com `loading="eager"` + `fetchpriority="high"`**
    (primeiro card é o LCP candidato; cards abaixo da dobra continuam lazy).
 3. **Reserva de altura no estado de carregamento** da grade — a troca

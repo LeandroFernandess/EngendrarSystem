@@ -1,9 +1,12 @@
 """Shared e-mail helpers for the team notifications (RF-11)."""
 
+import logging
 import re
+from collections.abc import Callable
 from datetime import datetime
 
 from django.conf import settings
+from django.core.mail import EmailMultiAlternatives
 from django.utils.timezone import localtime
 
 SUBJECT_MAX_LENGTH = 120
@@ -35,6 +38,53 @@ def format_phone_for_display(digits: str) -> str:
     if len(d) == 10:
         return f"({d[0:2]}) {d[2:6]}-{d[6:10]}"
     return d
+
+
+def notification_recipients() -> list[str]:
+    """Return the team recipients of a notification e-mail, without duplicates.
+
+    ``EMAIL_HOST_USER`` comes first, but only when it is an e-mail address:
+    with Resend the SMTP user is ``resend``. ``NOTIFICATION_RECIPIENTS``
+    follows. An empty list means the message would go nowhere.
+
+    Returns:
+        The e-mail addresses, in that order.
+    """
+    host_user = settings.EMAIL_HOST_USER.strip()
+    candidates = [host_user if "@" in host_user else "", *settings.NOTIFICATION_RECIPIENTS]
+    cleaned = (address.strip() for address in candidates if address and address.strip())
+    return list(dict.fromkeys(cleaned))
+
+
+def send_notification(build: Callable[[], EmailMultiAlternatives], logger: logging.Logger) -> bool:
+    """Build and send a team notification, treating an empty recipient list as failure.
+
+    Args:
+        build: Callable that returns the message to send.
+        logger: Logger of the app that owns the notification.
+
+    Returns:
+        True only when the message had recipients and the backend accepted it.
+        False when there is no recipient, when sending raises, or when the
+        configured backend does not deliver (with a warning in the log). The
+        error log carries only the exception class, never its message (SMTP
+        errors may embed recipient addresses).
+    """
+    email = build()
+    if not email.recipients():
+        logger.error("Notification e-mail not sent: no recipients configured")
+        return False
+    try:
+        email.send(fail_silently=False)
+    except Exception as error:
+        logger.error("Notification e-mail failed: %s", type(error).__name__)
+        return False
+    if not backend_delivers():
+        logger.warning(
+            "Notification e-mail not delivered: backend %s does not deliver",
+            settings.EMAIL_BACKEND,
+        )
+    return True
 
 
 def backend_delivers() -> bool:

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useNavigate, useParams } from "react-router";
 import AssemblyScene from "../components/scenes/AssemblyScene";
 import ProjectCard from "../components/ProjectCard";
@@ -45,7 +46,10 @@ const INTRO = (
 /**
  * Projects listing (RF-03) with lazy 3D previews (concurrency 2, rootMargin
  * 160 px, pause outside the viewport and with a hidden tab) and the detail
- * modal driven by the /projetos/:slug URL (RF-04).
+ * modal driven by the /projetos/:slug URL (RF-04). The modal stays mounted
+ * while it plays its exit, after the route has left the project (Esc, the
+ * cross, the backdrop or "back"); a page opened straight on a project shows
+ * it at once, without the first-paint transition.
  */
 export default function Projects() {
   const { slug } = useParams();
@@ -59,13 +63,9 @@ export default function Projects() {
     detail?: ProjectDetail;
     error?: string;
   } | null>(null);
-  // The modal stays mounted while it plays its exit, after the route has left
-  // the project (any way of closing: Esc, the cross, the backdrop, "back").
   const [shownSlug, setShownSlug] = useState<string | undefined>(slug);
   if (slug && slug !== shownSlug) setShownSlug(slug);
   const closing = !slug && shownSlug !== undefined;
-  // A page opened straight on a project shows the modal at once (RF-14: the
-  // first paint has no transition); later openings animate.
   const [directOpen, setDirectOpen] = useState(slug !== undefined);
 
   useEffect(() => {
@@ -192,27 +192,29 @@ export default function Projects() {
             ))}
           </div>
         )}
-        {shownSlug && (
-          <ProjectModal
-            detail={
-              detailState?.slug === shownSlug
-                ? (detailState.detail ?? null)
-                : null
-            }
-            error={
-              detailState?.slug === shownSlug
-                ? (detailState.error ?? null)
-                : null
-            }
-            closing={closing}
-            animateIn={!directOpen}
-            onClose={closeModal}
-            onExited={() => {
-              setDirectOpen(false);
-              setShownSlug(undefined);
-            }}
-          />
-        )}
+        {shownSlug &&
+          createPortal(
+            <ProjectModal
+              detail={
+                detailState?.slug === shownSlug
+                  ? (detailState.detail ?? null)
+                  : null
+              }
+              error={
+                detailState?.slug === shownSlug
+                  ? (detailState.error ?? null)
+                  : null
+              }
+              closing={closing}
+              animateIn={!directOpen}
+              onClose={closeModal}
+              onExited={() => {
+                setDirectOpen(false);
+                setShownSlug(undefined);
+              }}
+            />,
+            document.body,
+          )}
       </section>
     </>
   );

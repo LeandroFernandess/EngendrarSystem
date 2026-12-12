@@ -1,10 +1,10 @@
 """Fixed-window rate limiting on the framework cache (RNF-07, D-07).
 
-The counters live in the shared ``DatabaseCache`` so both app replicas see
-the same counts without Redis (D-07). Specs use the ``N/h`` and ``N/d``
+The counters live in the default cache (in-process ``LocMemCache``, so each
+server process keeps its own counts). Specs use the ``N/h`` and ``N/d``
 syntax from settings (``RATE_LIMIT_CONTACT=5/h``, ``RATE_LIMIT_LEADS=5/h,20/d``).
 Exceeding the limit returns ``(False, retry_after_seconds)`` so the views
-answer ``429`` with ``Retry-After`` (RNF-07). Tests use a LocMem cache.
+answer ``429`` with ``Retry-After`` (RNF-07).
 """
 
 import re
@@ -46,14 +46,32 @@ def parse_spec(spec: str) -> list[tuple[int, int]]:
 
 
 def _bucket_key(scope: str, identity: str, window: int) -> tuple[str, int]:
-    """Return the cache key of the current fixed window and the current Unix time."""
+    """Return the cache key of the current fixed window and the current Unix time.
+
+    Args:
+        scope: Name that separates the counters of each endpoint.
+        identity: Hashed client IP.
+        window: Window length in seconds.
+
+    Returns:
+        The cache key and the Unix time the bucket was computed from.
+    """
     now = int(time.time())
     bucket = now // window
     return f"{KEY_PREFIX}:{scope}:{identity}:{bucket}:{window}", now
 
 
 def _bump(key: str, timeout: int, value_cache: BaseCache) -> int:
-    """Increment the window counter, creating it (expiring with the window)."""
+    """Increment the window counter, creating it (expiring with the window).
+
+    Args:
+        key: Cache key of the window.
+        timeout: Seconds until the counter expires.
+        value_cache: Cache that holds the counters.
+
+    Returns:
+        The count after the increment.
+    """
     count = value_cache.get(key)
     if count is None:
         value_cache.add(key, 1, timeout=timeout)

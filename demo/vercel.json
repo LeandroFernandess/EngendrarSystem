@@ -169,10 +169,6 @@
       "destination": "/_pages/seja-cliente.html"
     },
     {
-      "source": "/central-tecnica",
-      "destination": "/_pages/central-tecnica.html"
-    },
-    {
       "source": "/politica-de-privacidade",
       "destination": "/_pages/politica-de-privacidade.html"
     },

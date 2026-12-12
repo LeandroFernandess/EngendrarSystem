@@ -18,4 +18,18 @@ describe("WhatsAppButton (RF-01)", () => {
     expect(document.body.textContent).not.toMatch(/\d{10,15}/);
     expect(button.querySelector("svg")).not.toBeNull();
   });
+
+  it("opens WhatsApp in a new tab and says so to screen readers", () => {
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <Layout />
+      </MemoryRouter>,
+    );
+    const button = screen.getByRole("link", {
+      name: "Conversar pelo WhatsApp",
+    });
+    expect(button).toHaveAttribute("target", "_blank");
+    expect(button).toHaveAttribute("rel", "noopener");
+    expect(button).toHaveAccessibleDescription("Abre em uma nova guia.");
+  });
 });

@@ -4,6 +4,6 @@ from django.apps import AppConfig
 
 
 class ProjectsConfig(AppConfig):
-    """Registers the projects app: portfolio projects, images and 3D models."""
+    """Registers the projects app: the static project catalog and its files."""
 
     name = "projects"

@@ -2,13 +2,13 @@
 
 import hashlib
 
-from django.test import RequestFactory, TestCase, override_settings
+from django.test import RequestFactory, SimpleTestCase, override_settings
 
 from base.client_ip import get_client_ip, hash_ip
 
 
-class GetClientIpTests(TestCase):
-    """get_client_ip: the client IP behind the Traefik proxy."""
+class GetClientIpTests(SimpleTestCase):
+    """get_client_ip: the client IP behind a reverse proxy."""
 
     def setUp(self):
         """Create the request factory for the header variants."""
@@ -31,7 +31,7 @@ class GetClientIpTests(TestCase):
 
 
 @override_settings(IP_HASH_SALT="test-salt")
-class HashIpTests(TestCase):
+class HashIpTests(SimpleTestCase):
     """hash_ip: salted SHA-256 of the client IP (RNF-08)."""
 
     def test_is_a_sha256_hex_digest(self):

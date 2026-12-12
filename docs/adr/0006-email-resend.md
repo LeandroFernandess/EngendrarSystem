@@ -1,7 +1,11 @@
 # ADR-0006 — E-mail dos leads e dos contatos pela Resend (SMTP)
 
-**Data:** 2026-12-10 · **Status:** Aceito; a entrega real depende da verificação
-do domínio (ver "Verificação de entrega")
+> **Nota de 2026-12-11:** decisão histórica. O banco, o `notified_at` e o
+> comando `resend_pending_notifications` foram removidos; hoje a falha de envio
+> devolve 503 ao visitante e o e-mail é o único registro. O SMTP da Resend
+> continua sendo a decisão vigente.
+
+**Data:** 2026-12-10 · **Status:** Aceito (fluxo com banco superado em 2026-12-11)
 **Escopo:** Sprint 12, RF-11, RNF-05, RNF-13, D-20, DP-20, R-22
 **Fontes:** documentação da Resend consultada em 2026-12-10 (SMTP em
 `resend.com/docs/send-with-nodemailer-smtp`, guia de DNS da Hostinger em
@@ -12,10 +16,10 @@ do domínio (ver "Verificação de entrega")
 ## Contexto
 
 O responsável enviou o formulário e nenhum e-mail chegou, sem erro na tela. O
-diagnóstico no container mostrou duas causas somadas:
+diagnóstico no servidor local mostrou duas causas somadas:
 
 1. O `.env` local usa `EMAIL_BACKEND=...console.EmailBackend`: o e-mail só é
-   impresso no log do container. Esse backend "envia" sem erro, e
+   impresso no log do servidor. Esse backend "envia" sem erro, e
    `send_notification` gravava `notified_at`. O lead ficava como notificado e
    nunca era reenviado por `resend_pending_notifications`.
 2. A `RESEND_API_KEY` criada no `.env` não era lida por nenhum código.
@@ -37,13 +41,10 @@ destinatário. Com a Resend o usuário SMTP é `resend`, que não é um endereç
    - `engendrar.W001`: chave preenchida com backend que não é SMTP;
    - `engendrar.W002`: chave preenchida com remetente `gmail.com`,
      `outlook.com`, `hotmail.com` ou `yahoo.com`, que a Resend não aceita.
-3. **Backend que não entrega não carimba o lead.** `backend_delivers()`
-   (`base/mail.py`) é falso para `console` e `dummy`. Nesses casos o e-mail
-   ainda é entregue ao backend (o `console` imprime, útil para depurar), mas
-   `notified_at` continua vazio e o log de aviso traz só o `pk` e o nome do
-   backend, sem dados pessoais. Ao ligar o SMTP, `resend_pending_notifications`
-   entrega o que ficou pendente. O comando agora sai com código 1 enquanto o
-   backend não entrega, o que é o comportamento certo para um cron.
+3. **Backend que não entrega não carimbava o lead (fluxo antigo).**
+   `backend_delivers()` (`base/mail.py`) é falso para `console` e `dummy`. No
+   fluxo com banco, o lead ficava pendente para reenvio; hoje não há banco: a
+   falha de entrega devolve 503 e o visitante reenvia.
 4. **`EMAIL_HOST_USER` só é destinatário quando tem `@`.**
 5. **`python manage.py send_test_email <destinatário>`** envia um e-mail de
    teste pelo backend configurado, mostra o backend, o host e o remetente e, em
@@ -82,24 +83,23 @@ go-live (S9) o `p=quarantine` deve estar ativo.
 
 **Pendente, depende de quem tem acesso à Hostinger e à Resend.** O que já está
 verificado sem o domínio: a montagem das configurações, o `check`, o
-`send_test_email` contra um SMTP de teste, o não carimbo do `notified_at` e o
-reenvio (suíte Django). Ainda falta, com o domínio no status "Verified":
+`send_test_email` contra um SMTP de teste e a falha com 503 (suíte Django).
+Ainda falta, com o domínio no status "Verified":
 
 - [ ] `.env` local com `EMAIL_BACKEND` SMTP, `DEFAULT_FROM_EMAIL` e
-  `NOTIFICATION_RECIPIENTS` acima, container recriado;
+  `NOTIFICATION_RECIPIENTS` acima, servidor reiniciado;
 - [ ] `send_test_email contato.engendrar@gmail.com`;
 - [ ] um lead e um contato reais em `localhost`, chegando em ≤ 2 min, fora do
   spam, com "Delivered" no painel da Resend e `spf=pass`, `dkim=pass` e
-  `dmarc=pass` em `Authentication-Results`;
-- [ ] `resend_pending_notifications` para o lead que ficou pendente.
+  `dmarc=pass` em `Authentication-Results`.
 
 Registrar aqui o resultado (data, horário de envio e de chegada, cabeçalhos).
 
 ## Consequências
 
 - Nenhum segredo no repositório: `RESEND_API_KEY` vazia em `.env.example`,
-  documentada em `docs/env-vars.md`, lida do `.env` montado no Swarm (fora do
-  `docker-stack.yml` e do `docker service inspect`).
+  documentada em `docs/env-vars.md`, lida do `.env` do servidor (fora do
+  repositório).
 - A troca de provedor continua só por variáveis de ambiente.
 - Um `.env` com `console` e a chave preenchida continua válido, mas agora
   barulhento (`check`) e sem perder leads (pendentes até o SMTP ligar).

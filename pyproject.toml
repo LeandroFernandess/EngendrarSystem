@@ -2,7 +2,7 @@
 [tool.ruff]
 line-length = 100
 target-version = "py315"
-extend-exclude = ["frontend", ".venv", "staticfiles", "media", "*/migrations/*"]
+extend-exclude = ["frontend", ".venv", "staticfiles"]
 
 [tool.ruff.lint]
 # PEP 8 (E, W, N, I: style, naming, import order; PLC0415: imports at the
@@ -43,7 +43,7 @@ quote-style = "double"
 
 [tool.coverage.run]
 source = ["base", "contacts", "core", "leads", "pages", "projects"]
-omit = ["*/migrations/*", "*/wsgi.py", "*/asgi.py", "*/tests/*", "manage.py"]
+omit = ["*/wsgi.py", "*/asgi.py", "*/tests/*", "manage.py"]
 
 [tool.coverage.report]
 show_missing = true
@@ -58,5 +58,5 @@ venvPath = "."
 venv = ".venv"
 # Local stubs for third-party packages without type information.
 stubPath = "typings"
-include = ["base", "contacts", "core", "leads", "pages", "projects", "manage.py"]
+include = ["base", "contacts", "core", "leads", "pages", "projects", "scripts", "manage.py"]
 exclude = ["**/__pycache__"]

@@ -196,21 +196,43 @@
     background: var(--color-surface-soft);
   }
 
-  /* --- Notice, hints and counter --------------------------------------------------- */
-  /* Direct notice at the top of the lead form (2026-12-08). */
-  .form-notice {
-    padding: 1rem 1.25rem;
-    border-left: 3px solid var(--color-accent-strong);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface);
-    color: var(--color-fg);
-    font-size: 1rem;
-    line-height: 1.55;
-  }
+  /* --- Hints and counter ------------------------------------------------------------ */
 
   .field-hint {
     color: var(--color-fg-soft);
     font-size: 0.8125rem;
+  }
+
+  /* Data safety note under the CNPJ (2026-12-11): the site keeps no copy of the
+     form; the note is read with the CNPJ field (aria-describedby). */
+  .data-safety {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-soft);
+    color: var(--color-fg-soft);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .data-safety strong {
+    color: var(--color-fg);
+    font-weight: 600;
+  }
+
+  .data-safety__icon {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: 0.125rem;
+    fill: none;
+    stroke: var(--color-fg);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .field-counter {

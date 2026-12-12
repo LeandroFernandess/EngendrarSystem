@@ -1,12 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const ROUTES = [
-  "/",
-  "/projetos",
-  "/central-tecnica",
-  "/seja-cliente",
-  "/politica-de-privacidade",
-];
+const ROUTES = ["/", "/projetos", "/seja-cliente", "/politica-de-privacidade"];
 const WIDTHS = [320, 360, 390, 768, 1024, 1280, 1920];
 
 test.describe("responsividade (RNF-01)", () => {
@@ -72,7 +66,6 @@ test.describe("navegação por teclado (DoD da sprint)", () => {
       "Engendrar Soluções Mecânicas — início",
       "Início",
       "Projetos",
-      "Central técnica",
       "Seja um cliente",
       "Solicitar orçamento",
     ];

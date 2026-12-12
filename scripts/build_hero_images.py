@@ -2,7 +2,8 @@
 
 The original photo stays out of the repository. This script turns it into the
 variants the shell serves: a 3:2 desktop crop and a 4:5 portrait mobile crop,
-each in AVIF and WebP at three widths. For every variant it lowers the quality
+each in AVIF and WebP at up to three widths, never wider than the original
+allows (``output_widths``). For every variant it lowers the quality
 step by step until the file fits the weight limit of RF-02, and fails when even
 the lowest quality does not fit. It also writes ``manifest.json``, the list of
 files and sizes the Django shell reads to build the preloads and the
@@ -47,8 +48,10 @@ class Crop:
     widths: tuple[int, ...]
 
 
-# The desktop crop keeps the whole 3:2 frame. The mobile crop is a 4:5 portrait
-# centered on the technical drawing (about 60% of the width of the original).
+"""
+Art-directed crops: the desktop keeps the whole 3:2 frame; the mobile is a
+4:5 portrait centered on the technical drawing (~60% of the original width).
+"""
 CROPS = (
     Crop(name="desktop", ratio=3 / 2, focus_x=0.5, widths=(1280, 1920, 2496)),
     Crop(name="mobile", ratio=4 / 5, focus_x=0.6, widths=(480, 720, 960)),
@@ -73,6 +76,25 @@ def crop_to_ratio(image: Image.Image, crop: Crop) -> Image.Image:
     left = max(0, min(left, width - target_width))
     top = (height - target_height) // 2
     return image.crop((left, top, left + target_width, top + target_height))
+
+
+def output_widths(crop: Crop, available: int) -> list[int]:
+    """Return the widths to generate without enlarging the photo.
+
+    Widths larger than the crop are replaced by the crop's own width, so a
+    smaller original still gets its sharpest variant and no upscaled copies.
+
+    Args:
+        crop: The crop to generate.
+        available: Width in pixels of the crop cut from the original.
+
+    Returns:
+        The output widths, from the smallest.
+    """
+    widths = [width for width in crop.widths if width <= available]
+    if len(widths) < len(crop.widths):
+        widths.append(available)
+    return sorted(set(widths))
 
 
 def weight_limit(crop: Crop, width: int) -> int:
@@ -138,9 +160,12 @@ def build(source: Path, output: Path) -> dict[str, object]:
     for crop in CROPS:
         cropped = crop_to_ratio(original, crop)
         variants: dict[str, list[dict[str, object]]] = {fmt: [] for fmt in FORMATS}
-        for width in crop.widths:
+        widths = output_widths(crop, cropped.width)
+        for width in widths:
             height = round(width / cropped.width * cropped.height)
-            resized = cropped.resize((width, height), Image.Resampling.LANCZOS)
+            resized = cropped.resize(  # pyright: ignore[reportUnknownMemberType]
+                (width, height), Image.Resampling.LANCZOS
+            )
             for fmt in FORMATS:
                 data, quality = encode(resized, fmt, weight_limit(crop, width))
                 name = f"hero-{crop.name}-{width}.{fmt}"
@@ -149,7 +174,7 @@ def build(source: Path, output: Path) -> dict[str, object]:
                     {"file": name, "width": width, "height": height, "bytes": len(data)}
                 )
                 print(f"{name}: {width}x{height}, q{quality}, {len(data) / KIB:.1f} KiB")
-        largest = crop.widths[-1]
+        largest = widths[-1]
         crops[crop.name] = {
             "width": largest,
             "height": round(largest / cropped.width * cropped.height),

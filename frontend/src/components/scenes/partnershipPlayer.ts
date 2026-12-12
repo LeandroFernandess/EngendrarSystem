@@ -1,7 +1,7 @@
 import gsap from "gsap";
 import { durationOf, easeOf, reducedMotion } from "../../lib/gsapMotion";
 import { mostlyVisible, VISIBLE_THRESHOLDS } from "../../lib/inView";
-import { GEAR_STOP, gearPoints } from "./partnershipGeometry";
+import { GEAR_WORKED, GEARS, gearPoints } from "./partnershipGeometry";
 import { PARTNERSHIP_STEPS } from "./partnershipSteps";
 
 const STEP_COUNT = PARTNERSHIP_STEPS.length;
@@ -25,17 +25,23 @@ export interface Player {
   destroy: () => void;
 }
 
-/** Turns the gear to `theta` by rewriting the points of its two faces. */
+/**
+ * Turns the gears to `theta` (the angle of the main gear; the others follow
+ * their ratio) by rewriting the points of every face.
+ */
 export function setGear(root: Element, theta: number) {
   root.querySelectorAll<SVGPolygonElement>(".ps-gear").forEach((face) => {
-    face.setAttribute("points", gearPoints(theta, Number(face.dataset.gearZ)));
+    const gear = GEARS[Number(face.dataset.gear)];
+    face.setAttribute(
+      "points",
+      gearPoints(gear, theta * gear.ratio, Number(face.dataset.gearOffset)),
+    );
   });
 }
 
-/** Angle of the gear at the end of step `n`: still, stopped, or a full turn on. */
+/** Angle of the main gear at the end of step `n`: still until the team works (step 3). */
 function gearAngle(n: number): number {
-  if (n >= 4) return GEAR_STOP + Math.PI * 2;
-  return n >= 1 ? GEAR_STOP : 0;
+  return n >= 3 ? GEAR_WORKED : 0;
 }
 
 /** Reports whether an element is on screen in step `n`. */
@@ -64,18 +70,25 @@ export function applyState(root: Element, n: number) {
 }
 
 /**
- * Builds the animation of step `n`: pieces enter (platforms drop in, seals and
- * bubbles pop from a small scale, never from nothing), connectors draw
- * themselves, the package crosses to the client and the gear jolts to a stop
- * (step 1) or turns once (step 4). It starts from the end of step `n - 1`, so
- * a jump to any step never stacks animations.
+ * Builds the animation of step `n`: pieces enter (stations drop in; seals,
+ * bubbles, arrowheads and step numbers pop from a small scale, never from
+ * nothing), the connector of the step draws itself, its package rides it and,
+ * in step 3, the gears beside the notebook turn once the demand arrives. It
+ * starts from the end of step `n - 1`, so a jump to any step never stacks
+ * animations.
  */
 export function playStep(root: Element, n: number): gsap.core.Timeline {
   applyState(root, n - 1);
   const ease = easeOf("--ease-out");
-  const timeline = gsap.timeline({ defaults: { ease, duration: 0.45 } });
+  const partIn = durationOf("--duration-scene-part-in");
+  const partOut = durationOf("--duration-scene-part-out");
+  const lineDraw = durationOf("--duration-scene-line");
+  const badgeIn = durationOf("--duration-scene-badge");
+  const packTravel = durationOf("--duration-scene-pack");
+  const hold = durationOf("--duration-scene-hold");
+  const timeline = gsap.timeline({ defaults: { ease, duration: partIn } });
   root.querySelectorAll<SVGElement>(`[data-from="${n}"]`).forEach((piece) => {
-    const pop = piece.matches(".ps-badge, .ps-bubble");
+    const pop = piece.matches(".ps-badge, .ps-bubble, .ps-pop");
     timeline.fromTo(
       piece,
       pop
@@ -88,12 +101,12 @@ export function playStep(root: Element, n: number): gsap.core.Timeline {
   root.querySelectorAll<SVGElement>(`[data-until="${n}"]`).forEach((piece) => {
     timeline.to(
       piece,
-      { autoAlpha: 0, scale: 0.7, duration: 0.25 },
+      { autoAlpha: 0, scale: 0.7, duration: partOut },
       Number(piece.dataset.leaveDelay ?? 0),
     );
   });
   root.querySelectorAll(`[data-draw="${n}"]`).forEach((line) => {
-    timeline.to(line, { strokeDashoffset: 0, duration: 0.7 }, 0.1);
+    timeline.to(line, { strokeDashoffset: 0, duration: lineDraw }, 0.1);
   });
   root.querySelectorAll<SVGElement>(`[data-travel="${n}"]`).forEach((pack) => {
     const [x0, y0, x1, y1] = (pack.dataset.path ?? "0,0,0,0")
@@ -104,30 +117,23 @@ export function playStep(root: Element, n: number): gsap.core.Timeline {
       .fromTo(
         pack,
         { x: x0, y: y0, autoAlpha: 0, scale: 0.6 },
-        { autoAlpha: 1, scale: 1, duration: 0.2 },
+        { autoAlpha: 1, scale: 1, duration: badgeIn },
         start,
       )
-      .to(pack, { x: x1, y: y1, duration: 0.9, ease: "none" }, start)
-      .to(pack, { autoAlpha: 0, scale: 0.4, duration: 0.2 }, start + 0.9);
-  });
-  if (n === 1) {
-    const proxy = { theta: 0 };
-    const draw = () => setGear(root, proxy.theta);
-    timeline
+      .to(pack, { x: x1, y: y1, duration: packTravel, ease: "none" }, start)
       .to(
-        proxy,
-        { theta: GEAR_STOP + 0.2, duration: 0.18, onUpdate: draw },
-        0.1,
-      )
-      .to(proxy, { theta: GEAR_STOP, duration: 0.3, onUpdate: draw }, 0.28);
-  }
-  if (n === 4) {
-    const proxy = { theta: GEAR_STOP };
+        pack,
+        { autoAlpha: 0, scale: 0.4, duration: badgeIn },
+        start + packTravel,
+      );
+  });
+  if (n === 3) {
+    const proxy = { theta: 0 };
     timeline.to(
       proxy,
       {
-        theta: GEAR_STOP + Math.PI * 2,
-        duration: 1.1,
+        theta: GEAR_WORKED,
+        duration: hold,
         ease: easeOf("--ease-in-out"),
         onUpdate: () => setGear(root, proxy.theta),
       },
@@ -161,8 +167,6 @@ export function createPlayer(
   let mode: PlayMode = "stopped";
   let pointerInside = false;
   let focusInside = false;
-  // A click on Continuar or Repetir wins over the cursor resting on the scene,
-  // until the cursor leaves and comes back.
   let overridden = false;
   let timeline: gsap.core.Timeline | null = null;
   let wait: gsap.core.Tween | null = null;

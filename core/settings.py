@@ -3,6 +3,9 @@
 Single-file settings configured through environment variables via
 django-environ (PRD D-12, RNF-13). Defaults are safe for local development;
 production startup fails fast when required variables are missing (RNF-13).
+
+The site runs without a database: projects and services come from static
+catalogs, and the forms only send e-mail.
 """
 
 import re
@@ -24,10 +27,8 @@ env = environ.Env(
     ALLOWED_HOSTS=(list, []),
     CSRF_TRUSTED_ORIGINS=(list, []),
     SITE_URL=(str, "http://localhost:8000"),
-    ADMIN_URL=(str, ""),
     TIME_ZONE=(str, "America/Sao_Paulo"),
     LANGUAGE_CODE=(str, "pt-br"),
-    DATABASE_URL=(str, ""),
     EMAIL_BACKEND=(str, "django.core.mail.backends.smtp.EmailBackend"),
     EMAIL_HOST=(str, ""),
     EMAIL_PORT=(int, 587),
@@ -42,19 +43,14 @@ env = environ.Env(
     IP_HASH_SALT=(str, ""),
     RATE_LIMIT_LEADS=(str, "5/h,20/d"),
     RATE_LIMIT_CONTACT=(str, "5/h"),
-    PRIVACY_POLICY_VERSION=(str, "2026-12-v1"),
-    LEAD_RETENTION_DAYS=(int, 730),
-    CONTACT_RETENTION_DAYS=(int, 365),
-    MEDIA_ROOT=(str, str(BASE_DIR / "media")),
+    PRIVACY_POLICY_VERSION=(str, "2026-12-v1.1"),
     STATIC_ROOT=(str, str(BASE_DIR / "staticfiles")),
-    MAX_GLB_UPLOAD_MB=(int, 30),
     VITE_DEV_MODE=(bool, False),
     VITE_DEV_SERVER_URL=(str, "http://localhost:5173"),
     SECURE_SSL_REDIRECT=(bool, False),
     SECURE_HSTS_SECONDS=(int, 0),
     SECURE_HSTS_INCLUDE_SUBDOMAINS=(bool, False),
     SECURE_HSTS_PRELOAD=(bool, False),
-    SESSION_COOKIE_SECURE=(bool, False),
     CSRF_COOKIE_SECURE=(bool, False),
     USE_PROXY_SSL_HEADER=(bool, False),
     CSP_MODE=(str, "report_only"),
@@ -66,30 +62,57 @@ _secret_key = env.str("SECRET_KEY")
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS")
 SITE_URL = env.str("SITE_URL").rstrip("/")
-DATABASE_URL = env.str("DATABASE_URL")
 
 
 def validate_production_settings(
-    *, debug: bool, secret_key: str, database_url: str, allowed_hosts: list[str]
+    *,
+    debug: bool,
+    secret_key: str,
+    allowed_hosts: list[str],
+    ip_hash_salt: str,
+    notification_recipients: list[str],
+    email_host_user: str,
+    whatsapp_number: str,
 ) -> list[str]:
-    """Return the names of required variables missing in production (RNF-13)."""
+    """Return the names of required variables missing in production (RNF-13).
+
+    Args:
+        debug: Whether the site runs in development mode.
+        secret_key: The Django secret key.
+        allowed_hosts: The accepted Host headers.
+        ip_hash_salt: Secret salt of the rate-limit IP hash.
+        notification_recipients: Team recipients of the form notifications.
+        email_host_user: SMTP user, which may also be the lead mailbox.
+        whatsapp_number: Official WhatsApp number for the redirect.
+
+    Returns:
+        The missing variable names, empty when the production setup is complete.
+    """
     if debug:
         return []
     missing: list[str] = []
     if not secret_key:
         missing.append("SECRET_KEY")
-    if not database_url:
-        missing.append("DATABASE_URL")
     if not allowed_hosts:
         missing.append("ALLOWED_HOSTS")
+    if not ip_hash_salt:
+        missing.append("IP_HASH_SALT")
+    if not whatsapp_number:
+        missing.append("WHATSAPP_NUMBER")
+    has_recipient = any("@" in address for address in notification_recipients)
+    if not has_recipient and "@" not in email_host_user:
+        missing.append("NOTIFICATION_RECIPIENTS")
     return missing
 
 
 missing = validate_production_settings(
     debug=DEBUG,
     secret_key=_secret_key,
-    database_url=DATABASE_URL,
     allowed_hosts=ALLOWED_HOSTS,
+    ip_hash_salt=env.str("IP_HASH_SALT"),
+    notification_recipients=env.list("NOTIFICATION_RECIPIENTS"),
+    email_host_user=env.str("EMAIL_HOST_USER"),
+    whatsapp_number=env.str("WHATSAPP_NUMBER"),
 )
 if missing:
     raise ImproperlyConfigured(
@@ -99,29 +122,9 @@ if missing:
 SECRET_KEY = _secret_key or "dev-insecure-key-change-me"
 
 
-def validate_admin_url(url: str) -> str:
-    """Require a non-default admin path ending with a slash (RNF-06)."""
-    if not url or not re.fullmatch(r"[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*/", url) or url == "admin/":
-        raise ImproperlyConfigured(
-            "ADMIN_URL must be a non-default admin path ending with '/', "
-            "e.g. 'engendrar-admin/' (RNF-06)."
-        )
-    return url
-
-
-ADMIN_URL = validate_admin_url(env.str("ADMIN_URL"))
-
-# --- Basic Django configuration --------------------------------------------------
-
 INSTALLED_APPS = [
-    "django.contrib.admin",
-    "django.contrib.auth",
-    "django.contrib.contenttypes",
-    "django.contrib.sessions",
-    "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.sitemaps",
-    # Project apps
     "base",
     "pages",
     "projects",
@@ -132,11 +135,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
-    "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
-    "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "base.middleware.PermissionsPolicyMiddleware",
@@ -152,8 +152,6 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
-                "django.contrib.auth.context_processors.auth",
-                "django.contrib.messages.context_processors.messages",
                 "django.template.context_processors.csp",
             ],
         },
@@ -162,56 +160,42 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "core.wsgi.application"
 
-# --- Database (PostgreSQL via DATABASE_URL, D-01) ----------------------------------
 
-_default_database: dict[str, Any]
-if DATABASE_URL:
-    _default_database = {**env.db_url("DATABASE_URL"), "CONN_MAX_AGE": 60}
-else:
-    _default_database = {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}
-DATABASES = {"default": _default_database}
+DATABASES: dict[str, dict[str, Any]] = {}
 
-# --- Localization (RNF-12) -----------------------------------------------------------
 
 LANGUAGE_CODE = env.str("LANGUAGE_CODE")
 TIME_ZONE = env.str("TIME_ZONE")
 USE_I18N = True
 USE_TZ = True
 
-# --- Static and media files -----------------------------------------------------------
 
 STATIC_URL = "static/"
 STATIC_ROOT = env.str("STATIC_ROOT")
-MEDIA_URL = "media/"
-MEDIA_ROOT = env.str("MEDIA_ROOT")
 FRONTEND_DIST_DIR = BASE_DIR / "frontend" / "dist"
 STATICFILES_DIRS = [FRONTEND_DIST_DIR] if FRONTEND_DIST_DIR.exists() else []
 
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
 
 VITE_DEV_MODE = env.bool("VITE_DEV_MODE")
 VITE_DEV_SERVER_URL = env.str("VITE_DEV_SERVER_URL")
-WHITENOISE_IMMUTABLE_FILE_TEST = r"-[A-Za-z0-9_-]{8,}\."
+WHITENOISE_IMMUTABLE_FILE_TEST = r"(-[A-Za-z0-9_-]{8,}|\.[0-9a-f]{12})\."
 
-# --- Cache (DatabaseCache shared by the app replicas, D-07 / RNF-07) --------------------
 
 CACHES = {
     "default": {
-        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
-        "LOCATION": "django_cache_table",
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "engendrar",
         "OPTIONS": {"MAX_ENTRIES": 10000},
     }
 }
 
-# --- Rate limits (consumed by base.ratelimit in Sprints 5-6) -----------------------------
 
 RATE_LIMIT_LEADS = env.str("RATE_LIMIT_LEADS")
 RATE_LIMIT_CONTACT = env.str("RATE_LIMIT_CONTACT")
 
-# --- E-mail (D-08, D-20) -------------------------------------------------------------------
 
 RESEND_SMTP_HOST = "smtp.resend.com"
 RESEND_SMTP_PORT = 587
@@ -277,27 +261,21 @@ EMAIL_TIMEOUT = env.int("EMAIL_TIMEOUT")
 DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL")
 NOTIFICATION_RECIPIENTS = env.list("NOTIFICATION_RECIPIENTS")
 
-# --- WhatsApp / LGPD ------------------------------------------------------------------------
 
 WHATSAPP_NUMBER = env.str("WHATSAPP_NUMBER")
 IP_HASH_SALT = env.str("IP_HASH_SALT")
 PRIVACY_POLICY_VERSION = env.str("PRIVACY_POLICY_VERSION")
-LEAD_RETENTION_DAYS = env.int("LEAD_RETENTION_DAYS")
-CONTACT_RETENTION_DAYS = env.int("CONTACT_RETENTION_DAYS")
-MAX_GLB_UPLOAD_MB = env.int("MAX_GLB_UPLOAD_MB")
 
-# --- Security (Sprint 7 hardening, RNF-05) ---------------------------------------------------
 
 SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT")
 SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS")
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool("SECURE_HSTS_INCLUDE_SUBDOMAINS")
 SECURE_HSTS_PRELOAD = env.bool("SECURE_HSTS_PRELOAD")
-SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE")
 CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE")
 if env.bool("USE_PROXY_SSL_HEADER"):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_REDIRECT_EXEMPT = [r"^health/$"]
-SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"  # RNF-05
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
 
@@ -349,21 +327,8 @@ if CSP_MODE == "report_only":
     SECURE_CSP_REPORT_ONLY = CSP_POLICY
 elif CSP_MODE == "enforce":
     SECURE_CSP = CSP_POLICY_ENFORCED
+elif CSP_MODE != "off":
+    raise ImproperlyConfigured(f"Invalid CSP_MODE {CSP_MODE!r}: use report_only, enforce or off.")
 
 CSRF_COOKIE_HTTPONLY = False
-SESSION_COOKIE_AGE = 8 * 60 * 60
 X_FRAME_OPTIONS = "DENY"
-
-# --- Auth ------------------------------------------------------------------------------------
-
-AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {
-        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
-        "OPTIONS": {"min_length": 12},
-    },
-    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
-    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
-]
-
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

@@ -29,10 +29,10 @@ async function tapFirstFeaturedProject(page: Page) {
         w.__tapAt = performance.now();
         const check = () => {
           const dialog = document.querySelector('[role="dialog"]');
-          const bands = document.querySelector(".route-bands");
+          const main = document.querySelector("#conteudo");
           const ready =
             dialog &&
-            bands?.getAttribute("data-phase") === "idle" &&
+            main?.getAttribute("data-route-phase") === "idle" &&
             Number(getComputedStyle(dialog).opacity) === 1;
           if (ready) w.__doneAt = performance.now();
           else requestAnimationFrame(check);
@@ -54,8 +54,8 @@ test.describe("Início → projeto → fechar no celular (RF-04)", () => {
     await expect(page).toHaveURL(new RegExp(`${href}$`));
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible({ timeout: 1_500 });
-    await expect(page.locator(".route-bands")).toHaveAttribute(
-      "data-phase",
+    await expect(page.locator("#conteudo")).toHaveAttribute(
+      "data-route-phase",
       "idle",
       { timeout: 1_500 },
     );

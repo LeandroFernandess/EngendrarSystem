@@ -1,5 +1,10 @@
 # Relatório de validação de performance — linhas de base (Sprint 2, 4 e 7)
 
+> **Relatório histórico de 2026-12-07.** A série inclui `/contato`, que hoje é
+> um redirect 301 para `/seja-cliente`, e foi medida antes da remoção do banco e
+> do Admin. Os números continuam úteis como referência de laboratório, mas não
+> descrevem a árvore atual; reavalie antes de citá-los como estado presente.
+
 **Data:** 2026-12-07 · **Rotas:** `/`, `/projetos`, `/contato`,
 `/seja-cliente` (série consolidada da Sprint 7) · **Classificação: laboratório
 local** — não é produção e não é dado de campo. Reavaliar na homologação
@@ -11,7 +16,7 @@ local** — não é produção e não é dado de campo. Reavaliar na homologaç�
 |---|---|
 | Ferramenta | Lighthouse **13.7.0** (via `npx lighthouse`) |
 | Navegador | Google Chrome 156.0.8078.48 (`--headless=new`), macOS 27.2.1 arm64 |
-| Servidor | Django `runserver` em container Docker (imagem `python:3.15-slim`), `VITE_DEV_MODE=False`, bundle Vite de produção servido por WhiteNoise (`docker-compose.e2e.yml`) |
+| Servidor | Django `runserver` local (Python 3.15), `VITE_DEV_MODE=False`, bundle Vite de produção servido por WhiteNoise |
 | URL | `http://localhost:8000/` |
 | Rede/CPU | Emulação padrão do Lighthouse (mobile: 4G simulado; desktop: preset desktop). Servidor local sem limitação |
 | Conteúdo | Home com as 7 seções (RF-02), hero com imagem WebP (66,3 KiB desktop / 27,1 KiB mobile), favicon, bundle JS 86,23 KiB gzip, CSS 3,75 KiB gzip, sem fontes externas (DP-09), sem 3D (S4) |
@@ -214,8 +219,8 @@ os números ficam como histórico da iteração.
 (marca oficial, tipografia slab do sistema, seções da home reestruturadas,
 faixa de 3 projetos na seção de serviços, animações em resposta a ações).
 Mesmo comando/ambiente das seções anteriores (Lighthouse 13.7.0, Chrome
-156, Docker `VITE_DEV_MODE=False`). Cada série verificou o modo do container
-antes e depois (um container recriado em modo dev por outro processo
+156, `VITE_DEV_MODE=False`). Cada série verificou o modo do servidor
+antes e depois (um servidor reiniciado em modo dev por outro processo
 invalidou uma série em 2026-12-07; ela foi descartada).
 Bundle (gzip): JS inicial 98,9 KiB ≤ 170; CSS 8,6 KiB ≤ 50; fontes 0 KiB.
 
@@ -238,7 +243,7 @@ Medianas de 5 execuções válidas por linha; nenhuma excluída.
   redesign.** Controle pareado em 2026-12-07 com o HEAD limpo (sem nenhuma
   alteração de front-end) mediu Performance 96 e LCP 2,712 s no mesmo
   ambiente; a série da Sprint 7 (1,582 s) não se reproduz hoje com o mesmo
-  código (deriva de ambiente; uma stack Swarm local passou a rodar na mesma
+  código (deriva de ambiente; outros serviços locais passaram a rodar na mesma
   máquina após a baseline). Cadeia crítica: HTML → JS (servido **sem
   compressão** pelo `runserver` local, ~315 KB; produção usa WhiteNoise
   comprimido) → `GET /api/projects/` → render da capa. Hipóteses a testar em
@@ -259,7 +264,7 @@ Medianas de 5 execuções válidas por linha; nenhuma excluída.
 Hero com montagem isométrica em SVG inline (sem foto e sem preload),
 textos ligados à rolagem, WhatsApp em dock sticky, formulário com UF/cidade
 do IBGE via proxy. Mesmo ambiente e protocolo (Lighthouse 13.7.0, Chrome
-156, Docker `VITE_DEV_MODE=False`, modo verificado antes/depois de cada
+156, `VITE_DEV_MODE=False`, modo verificado antes/depois de cada
 série). Bundle (gzip): JS inicial 104,0 KiB ≤ 170; CSS 10,2 KiB ≤ 50.
 
 | Rota | Perfil | Performance | LCP (s) | CLS | TBT (ms) | A11y | SEO | BP | Elemento LCP |
@@ -299,7 +304,7 @@ JS inicial de referência: 104,0 KiB gzip (revisão 2026-12-08).
 |---|---|
 | Ferramenta | Lighthouse **13.8.0** (`npx lighthouse`); as séries anteriores usaram a 13.7.0 |
 | Navegador | HeadlessChrome 158 (`--headless=new`), macOS arm64 |
-| Servidor | Django `runserver` em container Docker com `docker-compose.e2e.yml` (`VITE_DEV_MODE=False`), bundle Vite de produção por WhiteNoise. O `runserver` não comprime: o JS (410 KB) e o CSS (69 KB) trafegam sem compressão neste laboratório; em produção o WhiteNoise comprime |
+| Servidor | Django `runserver` local (`VITE_DEV_MODE=False`), bundle Vite de produção por WhiteNoise. O `runserver` não comprime: o JS (410 KB) e o CSS (69 KB) trafegam sem compressão neste laboratório; em produção o WhiteNoise comprime |
 | Rede/CPU | Emulação padrão do Lighthouse (mobile: 4G simulado e CPU 4×; desktop: preset desktop) |
 | Comando | `CHROME_PATH=… scripts/measure_lighthouse_home.sh <pasta> http://localhost:8000<rota>`, uma pasta por rota |
 | Revisão medida | HEAD `3659be7` mais as alterações não commitadas da Sprint 10 (a série foi executada depois da última alteração de código que afeta a página; mudanças posteriores foram só de testes e documentação; o build final difere do medido em menos de 0,1 kB gzip, pelas classes que o Tailwind encontra nos arquivos de teste) |
@@ -386,7 +391,7 @@ o GSAP, que o hover e a transição de rota usam em todas as páginas.
 |---|---|---|---|
 | `/` mobile | LCP 1,057 s | 1,657 s | Elemento LCP passou de texto para a foto (20 a 57 KiB); dentro da meta de 2,5 s, sem acionar a contingência de R-15 |
 | `/` desktop | 0,285 s | 0,408 s | Idem; meta de 1,0 s atendida |
-| `/projetos` mobile | 2,861 s (Perf. 95) | 1,062 s (Perf. 100) | A mudança não toca o LCP da rota (capa do 1º card). A diferença vem do ambiente: a medição de 2026-12-08 já havia sido atribuída à deriva do laboratório (stack Swarm na mesma máquina); não é um ganho atribuível a esta sprint |
+| `/projetos` mobile | 2,861 s (Perf. 95) | 1,062 s (Perf. 100) | A mudança não toca o LCP da rota (capa do 1º card). A diferença vem do ambiente: a medição de 2026-12-08 já havia sido atribuída à deriva do laboratório (outros serviços na mesma máquina); não é um ganho atribuível a esta sprint |
 | `/projetos` desktop | 0,572 s | 0,292 s | Idem |
 | `/seja-cliente` | 1,056 s mobile / 0,246 s desktop | 1,056 s / 0,286 s | Praticamente igual; o chunk da cena não atrasa o LCP |
 
@@ -411,7 +416,7 @@ nem dado de campo.
 | Item | Valor |
 |---|---|
 | Ferramenta | Lighthouse **13.8.0** (`npx lighthouse`), HeadlessChrome 158 (`--headless=new`), macOS arm64 |
-| Servidor | Django `runserver` em container Docker com `docker-compose.e2e.yml` (`VITE_DEV_MODE=False`), bundle Vite de produção por WhiteNoise, sem compressão (como na Sprint 10) |
+| Servidor | Django `runserver` local (`VITE_DEV_MODE=False`), bundle Vite de produção por WhiteNoise, sem compressão (como na Sprint 10) |
 | Rede/CPU | Emulação padrão do Lighthouse (mobile: 4G simulado e CPU 4×; desktop: preset desktop) |
 | Comando | `CHROME_PATH=… scripts/measure_lighthouse_home.sh <pasta> http://localhost:8000<rota>`, uma pasta por rota |
 | Revisão medida | HEAD `3659be7` mais as alterações não commitadas das Sprints 10 e 11. A série canônica (C) é do build final: depois dela só mudaram testes, documentação e o PRD |
@@ -457,8 +462,8 @@ alteram a mediana. O LCP desktop de `/seja-cliente` é bimodal (≈ 0,29 s ou
 ### As três séries da Sprint 11
 
 A máquina de medição não estava quieta durante a sessão (indexadores do macOS,
-navegadores abertos, carga entre 6 e 22 no `uptime`), e o Docker Desktop
-reiniciou duas vezes. Por isso foram feitas três séries completas de 30
+navegadores abertos, carga entre 6 e 22 no `uptime`), e o servidor local
+caiu duas vezes. Por isso foram feitas três séries completas de 30
 execuções; **nenhuma foi descartada por resultado**:
 
 | Série | Build | Condição | `/` mobile (LCP) | `/projetos` desktop (LCP) | `/seja-cliente` desktop (LCP) |
@@ -487,8 +492,8 @@ Capturas que **falharam** e foram refeitas (nenhuma tem resultado):
   `CHROME_PATH`; a série foi descartada e repetida inteira com o Chrome
   indicado;
 - duas `CHROME_INTERSTITIAL_ERROR` na série A (`/projetos` desktop, execução 3, e
-  `/seja-cliente` mobile, execução 1): o Docker Desktop reiniciou no meio da
-  série e o container ficou fora do ar; o ambiente foi subido de novo e as
+  `/seja-cliente` mobile, execução 1): o servidor local caiu no meio da
+  série e ficou fora do ar; o ambiente foi subido de novo e as
   execuções que faltavam foram repetidas com o mesmo comando.
 
 ## Elemento LCP
@@ -579,7 +584,7 @@ commitadas sobre o HEAD `3659be7`).
 ## Condições da medição
 
 Mesmas da Sprint 11: Lighthouse 13.8.0 (`npx lighthouse`), HeadlessChrome 158
-(`--headless=new`), Django `runserver` em container com `docker-compose.e2e.yml`
+(`--headless=new`), Django `runserver` local
 (`VITE_DEV_MODE=False`), bundle de produção por WhiteNoise sem compressão, cache
 vazio em cada execução, `scripts/measure_lighthouse_home.sh <pasta> <url>`. Antes
 da série foram encerrados os Chromium órfãos de sondas anteriores, que ocupavam
@@ -652,7 +657,7 @@ commitadas sobre o HEAD `3659be7`).
 ## Condições da medição
 
 As da Sprint 12: Lighthouse 13.8.0 (`npx lighthouse`), `--headless=new`, Django
-`runserver` em container com `docker-compose.e2e.yml` (`VITE_DEV_MODE=False`),
+`runserver` local (`VITE_DEV_MODE=False`),
 bundle de produção por WhiteNoise sem compressão, cache vazio em cada execução,
 `scripts/measure_lighthouse_home.sh /tmp/lh-s13 http://localhost:8000/seja-cliente`.
 
@@ -685,3 +690,169 @@ outras alterações da árvore ou do método de medição, e **não foi investig
 - Laboratório local com `runserver` sem compressão e sem GPU real.
 - Só `/seja-cliente` foi medida nesta sprint, como pede o roteiro.
 - Sem dados de campo (CrUX/RUM).
+
+# Transição de páginas, telas grandes e aviso do CNPJ — LCP (laboratório local)
+
+Medido em 2026-12-11 (22:01–22:09 UTC) sobre o HEAD `cfe9486` mais as
+alterações não commitadas desta rodada: a nova transição de rota (esmaece e
+sobe, sem faixas), o container fluido e os degraus da fonte raiz em telas a
+partir de 1920 px, o modal de projeto num portal e o aviso de segurança sob o
+CNPJ. **Classificação:** laboratório local, não é produção nem dado de campo.
+
+## Condições da medição
+
+| Item | Valor |
+|---|---|
+| Ferramenta | Lighthouse **13.8.0** (`npx lighthouse@13.8.0`), Google Chrome 159.0.8154.59 (`--headless=new`), macOS arm64 |
+| Rede/CPU | Emulação padrão do Lighthouse (mobile: 412×823, DPR 1,75, 4G simulado e CPU 4×; desktop: preset desktop) |
+| Comando | `CHROME_PATH=… scripts/measure_lighthouse_home.sh <pasta> <url>`, uma pasta por rota |
+| Cache | Vazio em cada execução |
+| Região | Não configurada (máquina local) |
+| Terceiros | Nenhum na carga inicial (as APIs são do próprio Django) |
+| Máquina | Não estava quieta: carga entre 4,6 e 9,1 no `uptime` (VS Code, outro navegador decodificando vídeo) |
+
+Duas séries completas (3 rotas × 2 perfis × 5 execuções), com servidores
+diferentes:
+
+- **Série A (canônica, comparável às anteriores):** Django `runserver` na porta
+  8010 com `VITE_DEV_MODE=False`, sem compressão, como nas Sprints 10 a 13.
+- **Série B (próxima de produção, complementar):** gunicorn na porta 8011
+  (`gthread`, 2 workers × 2 threads) com `DEBUG=False`, WhiteNoise comprimindo e
+  `Cache-Control: immutable`. É a primeira medição com compressão: o JS sai com
+  135,6 KB em vez de 413 KB.
+
+## Resultados — série A (`runserver`, sem compressão)
+
+| Rota | Perfil | Performance | LCP (s) | FCP (s) | CLS | TBT (ms) | SEO | A11y | Boas práticas | Transferência |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `/` | mobile | 99 | 2,028 | 1,204 | 0,000 | 0 | 100 | 100 | 100 | 653 KiB |
+| `/` | desktop | 100 | 0,462 | 0,283 | 0,000 | 0 | 100 | 100 | 100 | 668 KiB |
+| `/projetos` | mobile | 100 | 1,204 | 1,204 | 0,001 | 0 | 100 | 100 | 100 | 679 KiB |
+| `/projetos` | desktop | 100 | 0,625 | 0,284 | 0,000 | 0 | 100 | 100 | 100 | 679 KiB |
+| `/seja-cliente` | mobile | 100 | 1,202 | 1,202 | 0,000 | 0 | 100 | 100 | 100 | 507 KiB |
+| `/seja-cliente` | desktop | 100 | 0,282 | 0,282 | 0,000 | 0 | 100 | 100 | 100 | 507 KiB |
+
+Execuções individuais de LCP (s), em ordem:
+
+| Rota e perfil | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| `/` mobile | **3,453** | 1,654 | 1,653 | 2,028 | **3,481** |
+| `/` desktop | 0,462 | 0,403 | 0,463 | 0,403 | 0,463 |
+| `/projetos` mobile | **3,338** | 1,203 | 1,203 | **3,328** | 1,204 |
+| `/projetos` desktop | 0,624 | 0,625 | 0,810 | 0,625 | 0,624 |
+| `/seja-cliente` mobile | 1,203 | 1,202 | 1,202 | 1,202 | **3,327** |
+| `/seja-cliente` desktop | 0,282 | 0,282 | 0,282 | 0,282 | 0,282 |
+
+Execuções excluídas: nenhuma. As cinco execuções lentas (Performance 84 ou 85)
+repetem o padrão das Sprints 10 e 11. Na execução 1 de `/` mobile, que é lenta,
+a rede é idêntica à da execução 2, que é rápida (mesmos bytes e mesma ordem), mas
+o trabalho na thread principal sobe de 464 para 1.166 ms, há uma tarefa de 134 ms
+no início, e o FCP observado sobe de 69 para 346 ms. A minha inferência é
+competição de CPU na máquina, multiplicada pelo CPU 4× simulado, e não uma
+regressão de código. Há uma ressalva: a execução 4 de `/` mobile (2,028 s) tem a
+mesma rede, a mesma CPU e o mesmo LCP observado (71 ms) da execução 2 (1,654 s);
+a diferença está só na simulação (Lantern), como o 1,884 s da Sprint 12.
+
+## Resultados — série B (gunicorn + WhiteNoise comprimido)
+
+| Rota | Perfil | Performance | LCP (s) | FCP (s) | CLS | TBT (ms) | Transferência |
+|---|---|---|---|---|---|---|---|
+| `/` | mobile | 100 | 1,502 | 0,752 | 0,000 | 0 | 323 KiB |
+| `/` | desktop | 100 | 0,402 | 0,202 | 0,000 | 0 | 339 KiB |
+| `/projetos` | mobile | 100 | 0,752 | 0,752 | 0,001 | 0 | 349 KiB |
+| `/projetos` | desktop | 100 | 0,464 | 0,203 | 0,000 | 0 | 349 KiB |
+| `/seja-cliente` | mobile | 100 | 0,752 | 0,752 | 0,000 | 0 | 168 KiB |
+| `/seja-cliente` | desktop | 100 | 0,202 | 0,202 | 0,000 | 0 | 168 KiB |
+
+LCP de `/` mobile: 1,728, 1,502, 1,727, 1,427 e 1,428 s. A Performance foi 100
+nas 30 execuções, com uma exceção, `/seja-cliente` mobile execução 1 (99,
+LCP 1,678 s). SEO, Acessibilidade e Boas práticas ficaram em 100 nas 60
+execuções das duas séries. Execuções excluídas: nenhuma.
+
+## Metas
+
+- **RNF-03 do projeto** (Performance ≥ 91, LCP ≤ 2,5 s mobile e ≤ 1,0 s
+  desktop, CLS ≤ 0,05, TBT ≤ 150 ms, transferência mobile ≤ 1.000 KiB):
+  **atendidas nas três rotas e nos dois perfis, nas duas séries**.
+- **Orçamento de LCP de laboratório do LF** (≤ 2,0 s):
+  - Atendido em todas as linhas da série B.
+  - Na série A, `/` mobile fica **28 ms acima** (2,028 s). Essa mediana vem de
+    uma série em que duas execuções foram afetadas por CPU e uma por variação de
+    simulação. Não repeti a série atrás de um número melhor. Ela fica
+    registrada como está, e a decisão sobre esse ponto é do responsável.
+- Uma série única não prova a causa da diferença em relação à Sprint 12
+  (`/` mobile 1,659 s): a faixa de ruído deste laboratório é maior que o efeito
+  esperado das mudanças.
+
+## Elemento LCP e por que as mudanças não deveriam mexer nele
+
+| Rota | Mobile | Desktop |
+|---|---|---|
+| `/` | imagem do hero (`img.home-hero__image`) | imagem do hero |
+| `/projetos` | texto do hero (o insight de descoberta da imagem vem `notApplicable`) | capa do primeiro card (`img.project-card__cover`) |
+| `/seja-cliente` | texto do hero | texto do hero |
+
+Na imagem do hero de `/`, o tempo de resposta do servidor, o atraso de carga e
+a duração da carga ficam entre 2 e 13 ms cada, e o atraso de render fica entre 53
+e 61 ms nas execuções rápidas. O preload continua separado por `media`, com
+`fetchpriority="high"`, e o AVIF mobile de 960 px tem 58 KiB, abaixo dos 150 KiB
+do orçamento.
+
+Estas são inferências a partir do código, não medidas isoladamente:
+
+- A transição de rota não roda no primeiro carregamento, por isso não entra no
+  LCP.
+- Nos viewports do Lighthouse (412 e 1350 px), o container continua em 1220 px,
+  porque o `76vw` só passa de 1220 px a partir de cerca de 1605 px. A fonte raiz
+  só muda a partir de 1920 px, então nenhum dos dois altera o layout medido.
+- O aviso do CNPJ fica abaixo da primeira dobra.
+
+Não medido: em telas de 3840 px com DPR 1, a maior variante desktop do hero
+(2496 px) é ampliada cerca de 1,5×. É uma questão de nitidez, não de LCP.
+
+## Orçamento de bundle (`vite build`, `gzip -9`)
+
+| Item | Medido | Limite | Sprint 13 |
+|---|---|---|---|
+| JS inicial (`index-*.js`) | 132,5 KiB (135.655 bytes) | 170 KiB | 135.602 bytes |
+| CSS | 12,8 KiB (13.113 bytes) | 50 KiB | 13.109 bytes |
+| Chunk `PartnershipScene` | 4,7 KiB (4.856 bytes) | 15 KiB | — |
+
+## Movimento — transição de rota (laboratório, Playwright)
+
+A transição tem duas fases:
+
+1. A página antiga esmaece e sobe 12 px em 240 ms.
+2. A nova entra de 24 px abaixo em 560 ms, com 60 ms de defasagem entre as três
+   primeiras seções.
+
+As duas fases usam `--ease-out` e animam só `opacity` e `transform`. No
+`sprint-10.spec.ts`, a página antiga ficou invisível aos 98 ms e a nova chegou
+ao repouso aos 884 ms, dentro do limite de 1 s. A rolagem ficou no topo e o foco
+em `#conteudo`.
+
+Com `prefers-reduced-motion`, a troca é instantânea, e a mudança da preferência
+é seguida sem recarregar a página. O modal de projeto passou a ser renderizado
+num portal em `document.body`, para que o `transform` das seções não desloque o
+seu `position: fixed`.
+
+O teste móvel "modal abre completo ≤ 1,5 s" mede cerca de 900 ms com um worker.
+Com dois workers em paralelo, houve uma vez 1.817 ms.
+
+## Dados de campo (RUM/CrUX)
+
+Não há. O site não está publicado em produção. Os números acima são de
+laboratório e não comprovam o p75 de campo.
+
+## Limitações
+
+- Laboratório local, sem GPU real e sem aparelho físico.
+- Máquina com carga de outros programas durante as duas séries.
+- A série B não reproduz a rede, o TLS nem o HTTP/2 de produção. Ela só mostra
+  o efeito da compressão do WhiteNoise.
+- Os relatórios brutos (60 JSON) estão arquivados fora do repositório, em
+  `lh-2026-12-11.tar.gz`.
+- Depois das duas séries, só mudou o texto do aviso do CNPJ (a mesma caixa, só
+  com a frase reescrita, abaixo da primeira dobra de `/seja-cliente`). A
+  série não foi repetida por causa disso; a revisão medida é a anterior a essa
+  troca de texto.

@@ -1,9 +1,8 @@
-"""Settings tests (RNF-12 localization and RNF-13/RNF-06 fail-fast rules)."""
+"""Settings tests (RNF-12 localization and RNF-13 fail-fast rules)."""
 
 from typing import Any
 
 from django.conf import settings
-from django.core.exceptions import ImproperlyConfigured
 from django.test import SimpleTestCase
 from django.utils.csp import CSP
 
@@ -11,7 +10,6 @@ from core import settings as core_settings
 from core.settings import (
     build_csp_policy,
     build_email_settings,
-    validate_admin_url,
     validate_production_settings,
 )
 
@@ -38,7 +36,13 @@ class ValidateProductionSettingsTests(SimpleTestCase):
     def test_no_missing_variables_when_debug_true(self):
         """Local development (DEBUG) requires no variables."""
         missing = validate_production_settings(
-            debug=True, secret_key="", database_url="", allowed_hosts=[]
+            debug=True,
+            secret_key="",
+            allowed_hosts=[],
+            ip_hash_salt="",
+            notification_recipients=[],
+            email_host_user="",
+            whatsapp_number="",
         )
         self.assertEqual(missing, [])
 
@@ -47,62 +51,85 @@ class ValidateProductionSettingsTests(SimpleTestCase):
         missing = validate_production_settings(
             debug=False,
             secret_key="x" * 50,
-            database_url="postgres://engendrar:pw@db:5432/engendrar",
             allowed_hosts=["example.com.br"],
+            ip_hash_salt="salt",
+            notification_recipients=["equipe@example.com.br"],
+            email_host_user="resend",
+            whatsapp_number="5531999999999",
         )
         self.assertEqual(missing, [])
 
     def test_lists_every_missing_variable_in_production(self):
         """Lists every missing variable in production."""
         missing = validate_production_settings(
-            debug=False, secret_key="", database_url="", allowed_hosts=[]
+            debug=False,
+            secret_key="",
+            allowed_hosts=[],
+            ip_hash_salt="",
+            notification_recipients=[],
+            email_host_user="",
+            whatsapp_number="",
         )
-        self.assertEqual(missing, ["SECRET_KEY", "DATABASE_URL", "ALLOWED_HOSTS"])
+        self.assertEqual(
+            missing,
+            [
+                "SECRET_KEY",
+                "ALLOWED_HOSTS",
+                "IP_HASH_SALT",
+                "WHATSAPP_NUMBER",
+                "NOTIFICATION_RECIPIENTS",
+            ],
+        )
 
     def test_reports_partially_missing_environment(self):
         """Reports partially missing environment."""
         missing = validate_production_settings(
-            debug=False, secret_key="x" * 50, database_url="", allowed_hosts=[]
+            debug=False,
+            secret_key="x" * 50,
+            allowed_hosts=[],
+            ip_hash_salt="salt",
+            notification_recipients=["equipe@example.com.br"],
+            email_host_user="resend",
+            whatsapp_number="5531999999999",
         )
-        self.assertEqual(missing, ["DATABASE_URL", "ALLOWED_HOSTS"])
+        self.assertEqual(missing, ["ALLOWED_HOSTS"])
+
+    def test_email_host_user_can_be_the_notification_recipient(self):
+        """An e-mail SMTP user counts as a recipient when the list is empty."""
+        missing = validate_production_settings(
+            debug=False,
+            secret_key="x" * 50,
+            allowed_hosts=["example.com.br"],
+            ip_hash_salt="salt",
+            notification_recipients=[],
+            email_host_user="equipe@example.com.br",
+            whatsapp_number="5531999999999",
+        )
+        self.assertEqual(missing, [])
 
 
-class ValidateAdminUrlTests(SimpleTestCase):
-    """ADMIN_URL must be a non-default path ending with a slash (RNF-06)."""
+class StatelessSettingsTests(SimpleTestCase):
+    """The site runs without a database: in-memory cache, no admin or sessions."""
 
-    def test_accepts_non_default_path(self):
-        """A custom admin path is accepted."""
-        self.assertEqual(validate_admin_url("engendrar-admin/"), "engendrar-admin/")
+    def test_no_database_is_configured(self):
+        """Only Django's dummy backend, which refuses every query, is configured."""
+        self.assertEqual(list(settings.DATABASES), ["default"])
+        self.assertEqual(settings.DATABASES["default"]["ENGINE"], "django.db.backends.dummy")
 
-    def test_rejects_default_admin_path(self):
-        """The default admin/ path is rejected."""
-        with self.assertRaises(ImproperlyConfigured):
-            validate_admin_url("admin/")
-
-    def test_rejects_empty_path(self):
-        """An empty admin path is rejected."""
-        with self.assertRaises(ImproperlyConfigured):
-            validate_admin_url("")
-
-    def test_rejects_path_without_trailing_slash(self):
-        """Rejects path without trailing slash."""
-        with self.assertRaises(ImproperlyConfigured):
-            validate_admin_url("engendrar-admin")
-
-    def test_rejects_invalid_characters(self):
-        """Characters outside the URL-safe set are rejected."""
-        with self.assertRaises(ImproperlyConfigured):
-            validate_admin_url("admin.<script>/")
-
-
-class CacheSettingsTests(SimpleTestCase):
-    """The cache shared by the app replicas (D-07)."""
-
-    def test_default_cache_is_database_cache(self):
-        """The default cache is the DatabaseCache."""
+    def test_default_cache_is_in_memory(self):
+        """The default cache is the LocMemCache."""
         cache = settings.CACHES["default"]
-        self.assertEqual(cache["BACKEND"], "django.core.cache.backends.db.DatabaseCache")
-        self.assertEqual(cache["LOCATION"], "django_cache_table")
+        self.assertEqual(cache["BACKEND"], "django.core.cache.backends.locmem.LocMemCache")
+
+    def test_no_admin_auth_or_sessions(self):
+        """The apps that need a database are not installed."""
+        for app in (
+            "django.contrib.admin",
+            "django.contrib.auth",
+            "django.contrib.contenttypes",
+            "django.contrib.sessions",
+        ):
+            self.assertNotIn(app, settings.INSTALLED_APPS)
 
 
 class ContentSecurityPolicyTests(SimpleTestCase):

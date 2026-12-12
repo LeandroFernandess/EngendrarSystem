@@ -7,6 +7,7 @@ the browser downloads the image once.
 """
 
 import json
+from collections.abc import Mapping
 from functools import cache
 from pathlib import Path
 from typing import TypedDict, cast
@@ -21,7 +22,7 @@ STATIC_PREFIX = "pages/hero/"
 MOBILE_MEDIA = "(max-width: 640px)"
 DESKTOP_MEDIA = "(min-width: 641px)"
 SIZES = "100vw"
-FALLBACK_WIDTH = 1920
+FALLBACK_MAX_WIDTH = 1920
 
 
 class HeroCrop(TypedDict):
@@ -85,6 +86,22 @@ def _manifest() -> dict[str, dict[str, dict[str, object]]]:
     return cast(dict[str, dict[str, dict[str, object]]], data["crops"])
 
 
+def _fallback_file(desktop: Mapping[str, object]) -> str:
+    """Pick the desktop WebP used by browsers without ``<picture>`` support.
+
+    Args:
+        desktop: The desktop crop of the manifest.
+
+    Returns:
+        The file name of the widest WebP up to ``FALLBACK_MAX_WIDTH``, or of
+        the narrowest one when all are wider.
+    """
+    variants = cast(dict[str, list[dict[str, object]]], desktop["variants"])["webp"]
+    by_width = sorted(variants, key=lambda item: cast(int, item["width"]))
+    fitting = [item for item in by_width if cast(int, item["width"]) <= FALLBACK_MAX_WIDTH]
+    return str((fitting[-1] if fitting else by_width[0])["file"])
+
+
 def hero_images() -> HeroImages | None:
     """Build the hero data for the home shell.
 
@@ -110,7 +127,7 @@ def hero_images() -> HeroImages | None:
     desktop = crops["desktop"]
     return {
         "crops": result,
-        "src": _static_url(f"hero-desktop-{FALLBACK_WIDTH}.webp"),
+        "src": _static_url(_fallback_file(desktop)),
         "width": cast(int, desktop["width"]),
         "height": cast(int, desktop["height"]),
     }

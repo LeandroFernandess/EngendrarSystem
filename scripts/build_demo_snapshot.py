@@ -1,9 +1,9 @@
 """Build a static demo snapshot of the running site for a public preview link.
 
-The snapshot lets the client open the interface without the Django backend or
-the database: it saves the rendered shell of every route, the static files, the
-published projects (JSON, images and 3D models), the services, the privacy
-policy and the IBGE lists, then writes a ``vercel.json`` that serves them at
+The snapshot lets the client open the interface without the Django backend:
+it saves the rendered shell of every route, the static files, the projects of
+the catalog (JSON, images and 3D models), the services, the privacy policy and
+the IBGE lists, then writes a ``vercel.json`` that serves them at
 the same URLs the SPA already calls. Three tiny serverless functions answer the
 CSRF cookie, the WhatsApp redirect and the lead form; the form stores nothing
 and says so in its success message.
@@ -14,9 +14,11 @@ Usage:
 The output goes to ``demo/``, which is committed: the Vercel project uses it
 as its root directory, so a push updates the public link.
 
-The site must be running in production mode (``VITE_DEV_MODE=False``) at
-``--source`` (default ``http://localhost:8000``) and the app container must be
-up, because the static files are copied from it.
+The site must be running in production mode (``DEBUG=False`` and
+``VITE_DEV_MODE=False``) at ``--source`` (default ``http://localhost:8000``),
+after ``npm run build`` and ``manage.py collectstatic``: the build files are
+copied from ``frontend/dist`` and the rest is fetched from the source. The
+script stops before touching ``--out`` when the source is in either dev mode.
 """
 
 from __future__ import annotations
@@ -25,21 +27,18 @@ import argparse
 import json
 import re
 import shutil
-import subprocess
 import sys
-import tempfile
 import urllib.error
 import urllib.request
 from email.message import Message
 from pathlib import Path
 from typing import IO, cast
 
-CONTAINER = "engendrarsystem-app-1"
+BUILD_DIR = Path("frontend/dist")
 ROUTES = (
     "/",
     "/projetos",
     "/seja-cliente",
-    "/central-tecnica",
     "/politica-de-privacidade",
 )
 UF_CODES = (
@@ -59,8 +58,10 @@ DEMO_MESSAGE = (
     "Versão de demonstração: nenhum dado foi enviado ou guardado. "
     "No site real, a solicitação chega à equipe da Engendrar."
 )
-DJANGO_HASH = re.compile(r"\.[0-9a-f]{12}\.")
 NOINDEX = '<meta name="robots" content="noindex, nofollow">'
+NOT_FOUND_ROUTE = "/rota-que-nao-existe"
+LOCAL_HOSTS = ("//localhost", "//127.0.0.1")
+STATIC_URL = re.compile(r"/static/[^\s\"',)]+")
 
 
 def get(url: str) -> tuple[int, dict[str, str], bytes]:
@@ -127,25 +128,25 @@ def get_json(url: str) -> object:
     return json.loads(body)
 
 
-def media_paths(value: object) -> set[str]:
-    """Collect every ``/media/...`` string of a decoded JSON value.
+def asset_paths(value: object) -> set[str]:
+    """Collect every ``/static/projects/...`` string of a decoded JSON value.
 
     Args:
         value: A decoded JSON value.
 
     Returns:
-        The media paths found at any depth.
+        The project file paths found at any depth.
     """
     found: set[str] = set()
     if isinstance(value, str):
-        if value.startswith("/media/"):
+        if value.startswith("/static/projects/"):
             found.add(value)
     elif isinstance(value, list):
         for item in cast(list[object], value):
-            found |= media_paths(item)
+            found |= asset_paths(item)
     elif isinstance(value, dict):
         for item in cast(dict[str, object], value).values():
-            found |= media_paths(item)
+            found |= asset_paths(item)
     return found
 
 
@@ -163,6 +164,41 @@ def write(path: Path, content: bytes | str) -> None:
         path.write_bytes(content)
 
 
+def ensure_production(source: str) -> None:
+    """Refuse a source that is not in production mode.
+
+    A source with ``DEBUG=True`` answers unknown routes with Django's technical
+    404 page, which lists every URL pattern; with ``VITE_DEV_MODE=True`` the
+    shell points at the Vite dev server. Either would end up in the public
+    snapshot, so the check runs before ``--out`` is emptied.
+
+    Args:
+        source: Local site base URL.
+
+    Raises:
+        RuntimeError: The source answers in debug or Vite dev mode, or its
+            ``SITE_URL`` is a local address other than ``source``.
+    """
+    status, _, body = get(f"{source}/")
+    if status != 200:
+        raise RuntimeError(f"{source}/ answered {status}")
+    if b"/@vite/client" in body:
+        raise RuntimeError(
+            "the source runs with VITE_DEV_MODE=True; start it with VITE_DEV_MODE=False"
+        )
+    if any(local.encode() in body.replace(source.encode(), b"") for local in LOCAL_HOSTS):
+        raise RuntimeError(
+            f"the shell links to a local address other than {source}; "
+            f"start the source with SITE_URL={source}"
+        )
+    status, _, body = get(f"{source}{NOT_FOUND_ROUTE}")
+    if status != 404 or b"DEBUG = True" in body:
+        raise RuntimeError(
+            f"{NOT_FOUND_ROUTE} answered {status} with the debug page; "
+            "start the source with DEBUG=False"
+        )
+
+
 def page_html(source: str, origin: str, route: str) -> str:
     """Fetch the shell of a route and adapt it to the public address.
 
@@ -173,9 +209,17 @@ def page_html(source: str, origin: str, route: str) -> str:
 
     Returns:
         The HTML with the local address replaced and ``noindex`` set.
+
+    Raises:
+        RuntimeError: The page still links to a local address, which happens
+            when the source's ``SITE_URL`` is not ``source``.
     """
     _, _, body = get(f"{source}{route}")
     html = body.decode("utf-8").replace(source, origin)
+    if any(local in html for local in LOCAL_HOSTS):
+        raise RuntimeError(
+            f"{route} still links to a local address; start the source with SITE_URL={source}"
+        )
     if 'name="robots"' in html:
         start = html.index('<meta name="robots"')
         html = html[:start] + NOINDEX + html[html.index(">", start) + 1 :]
@@ -203,36 +247,59 @@ def current_assets(manifest: Path) -> set[str]:
 
 
 def copy_static(out: Path, manifest: Path) -> None:
-    """Copy the static files the current build uses from the app container.
+    """Copy the static files the current build uses.
 
-    The container accumulates the files of every earlier build and Django's
-    hashed copies of them; only the current build, the Draco decoder, the hero
-    images and the favicon are copied, so the folder stays small and stable.
+    Only the files of the current Vite build, the Draco decoder and the favicon
+    are copied, so the folder stays small and stable. The project files and the
+    hero images are fetched from the running site (``asset_paths`` and
+    ``fetch_page_statics``), under the hashed names the pages cite.
 
     Args:
         out: Demo output folder.
         manifest: Path of the Vite manifest of the current build.
     """
     wanted = current_assets(manifest)
-    with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run(
-            ["docker", "cp", f"{CONTAINER}:/app/staticfiles", tmp],
-            check=True,
-            capture_output=True,
-        )
-        source = Path(tmp) / "staticfiles"
-        target = out / "static"
-        for item in source.rglob("*"):
-            relative = item.relative_to(source)
-            name = relative.as_posix()
-            keep = (
-                name in wanted
-                or name == "favicon.png"
-                or (relative.parts[0] in {"draco", "pages"} and item.suffix != ".gz")
-            )
-            if item.is_file() and keep and not DJANGO_HASH.search(item.name):
-                (target / relative).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(item, target / relative)
+    target = out / "static"
+    for item in BUILD_DIR.rglob("*"):
+        relative = item.relative_to(BUILD_DIR)
+        name = relative.as_posix()
+        keep = name in wanted or name == "favicon.png" or relative.parts[0] == "draco"
+        if item.is_file() and keep:
+            (target / relative).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(item, target / relative)
+
+
+def fetch_page_statics(out: Path, source: str) -> int:
+    """Download the static files the saved pages cite and the copy lacks.
+
+    In production mode Django adds a content hash to static URLs (the hero
+    images, for example), so the files copied under their source names are not
+    the ones the HTML asks for.
+
+    Args:
+        out: Demo output folder, with the pages already saved.
+        source: Local site base URL.
+
+    Returns:
+        How many files were downloaded.
+
+    Raises:
+        RuntimeError: A cited static file did not answer 200.
+    """
+    cited: set[str] = set()
+    for page in out.rglob("*.html"):
+        cited |= set(STATIC_URL.findall(page.read_text(encoding="utf-8")))
+    fetched = 0
+    for path in sorted(cited):
+        target = out / path.lstrip("/")
+        if target.exists():
+            continue
+        status, _, body = get(f"{source}{path}")
+        if status != 200:
+            raise RuntimeError(f"{path} answered {status}")
+        write(target, body)
+        fetched += 1
+    return fetched
 
 
 def function_sources(whatsapp: dict[str, str]) -> dict[str, str]:
@@ -342,7 +409,7 @@ def main() -> int:
     Raises:
         RuntimeError: A saved URL did not answer as expected.
     """
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     parser.add_argument("--origin", required=True, help="public base URL of the demo")
     parser.add_argument("--source", default="http://localhost:8000")
     parser.add_argument("--out", default="demo")
@@ -351,18 +418,19 @@ def main() -> int:
     origin = cast(str, args.origin).rstrip("/")
     source = cast(str, args.source).rstrip("/")
     out = Path(cast(str, args.out))
+    ensure_production(source)
     for entry in out.iterdir() if out.exists() else ():
-        if entry.name != ".vercel":
+        if entry.name not in {".vercel", ".vercelignore"}:
             shutil.rmtree(entry) if entry.is_dir() else entry.unlink()
 
     projects = cast(list[dict[str, object]], get_json(f"{source}/api/projects/"))
     slugs = [str(project["slug"]) for project in projects]
     write(out / "_demo/projects.json", json.dumps(projects, ensure_ascii=False))
-    media: set[str] = media_paths(projects)
+    assets: set[str] = asset_paths(projects)
     for slug in slugs:
         detail = get_json(f"{source}/api/projects/{slug}/")
         write(out / f"_demo/projects/{slug}.json", json.dumps(detail, ensure_ascii=False))
-        media |= media_paths(detail)
+        assets |= asset_paths(detail)
     for name, path in (("services", "services"), ("privacy-policy", "privacy-policy")):
         write(
             out / f"_demo/{name}.json",
@@ -387,7 +455,7 @@ def main() -> int:
         print(f"IBGE lists skipped: {error}", file=sys.stderr)
         has_localities = False
 
-    for path in sorted(media):
+    for path in sorted(assets):
         status, _, body = get(f"{source}{path}")
         if status != 200:
             raise RuntimeError(f"{path} answered {status}")
@@ -398,9 +466,10 @@ def main() -> int:
         write(out / target, page_html(source, origin, route))
     for slug in slugs:
         write(out / f"_pages/projetos/{slug}.html", page_html(source, origin, f"/projetos/{slug}"))
-    write(out / "404.html", page_html(source, origin, "/rota-que-nao-existe"))
+    write(out / "404.html", page_html(source, origin, NOT_FOUND_ROUTE))
     write(out / "robots.txt", "User-agent: *\nDisallow: /\n")
     copy_static(out, Path(cast(str, args.manifest)))
+    fetch_page_statics(out, source)
 
     whatsapp: dict[str, str] = {}
     for name in WHATSAPP_ORIGINS:
@@ -415,7 +484,7 @@ def main() -> int:
     kept = {key: shell_headers[key] for key in SECURITY_HEADERS if key in shell_headers}
     config = build_config(slugs, kept, has_localities)
     write(out / "vercel.json", json.dumps(config, indent=2, ensure_ascii=False))
-    print(f"Snapshot at {out}: {len(slugs)} projects, {len(media)} media files")
+    print(f"Snapshot at {out}: {len(slugs)} projects, {len(assets)} project files")
     return 0
 
 

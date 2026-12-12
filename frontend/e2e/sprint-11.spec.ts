@@ -10,7 +10,6 @@ import { expect, test, type Page } from "@playwright/test";
 const ROUTES = [
   "/",
   "/projetos",
-  "/central-tecnica",
   "/seja-cliente",
   "/politica-de-privacidade",
 ] as const;
@@ -778,7 +777,6 @@ test.describe("menu mobile (RF-01)", () => {
       for (const name of [
         "Início",
         "Projetos",
-        "Central técnica",
         "Seja um cliente",
         "Solicitar orçamento",
       ]) {
@@ -824,12 +822,7 @@ test.describe("menu mobile (RF-01)", () => {
 
 test.describe("WhatsApp flutuante: folga e primeira dobra (RF-01)", () => {
   const WIDTHS = [320, 360, 390, 768, 1280];
-  const PAGES = [
-    "/",
-    "/projetos",
-    "/central-tecnica",
-    "/politica-de-privacidade",
-  ];
+  const PAGES = ["/", "/projetos", "/politica-de-privacidade"];
 
   for (const width of WIDTHS) {
     for (const route of PAGES) {

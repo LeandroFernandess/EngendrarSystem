@@ -13,7 +13,6 @@ function renderAt(initialEntry: string) {
         <Route element={<Layout />}>
           <Route path="/" element={<p>home</p>} />
           <Route path="/seja-cliente" element={<p>seja-cliente</p>} />
-          <Route path="/central-tecnica" element={<p>central</p>} />
           <Route
             path="/projetos"
             element={
@@ -30,14 +29,24 @@ function renderAt(initialEntry: string) {
   );
 }
 
-/** Reads the phase the bands report: idle, covering or revealing. */
+/** Reads the phase <main> reports: idle, leaving or arriving. */
 function phase(): string | null {
-  return document.querySelector(".route-bands")!.getAttribute("data-phase");
+  return screen.getByRole("main").getAttribute("data-route-phase");
 }
 
-/** The two bands of the transition. */
-function bands(): HTMLElement[] {
-  return Array.from(document.querySelectorAll<HTMLElement>(".route-band"));
+/** The sections of the page shown in <main>. */
+function sections(): HTMLElement[] {
+  return Array.from(screen.getByRole("main").children) as HTMLElement[];
+}
+
+/** Checks that the page is at rest: visible, in place, no inline leftovers. */
+function expectPageAtRest() {
+  for (const section of sections()) {
+    expect(gsap.getTweensOf(section)).toHaveLength(0);
+    expect(section.style.transform).toBe("");
+    expect(section.style.opacity).toBe("");
+    expect(section.style.visibility).toBe("");
+  }
 }
 
 /**
@@ -83,54 +92,48 @@ describe("route transition (RF-14, RF-01)", () => {
     renderAt("/");
     expect(phase()).toBe("idle");
     expect(screen.getByText("home")).toBeInTheDocument();
-    for (const band of bands()) {
-      expect(gsap.getTweensOf(band)).toHaveLength(0);
-    }
+    expectPageAtRest();
   });
 
-  it("keeps the old page under the bands, swaps, then reveals the new one", async () => {
+  it("fades the old page out, swaps, then brings the new one in", async () => {
     const user = userEvent.setup();
     renderAt("/");
     const started = performance.now();
-    await user.click(screen.getByRole("link", { name: "Central técnica" }));
-    expect(phase()).toBe("covering");
+    await user.click(screen.getByRole("link", { name: "Seja um cliente" }));
+    expect(phase()).toBe("leaving");
     expect(screen.getByText("home")).toBeInTheDocument();
-    expect(screen.queryByText("central")).not.toBeInTheDocument();
+    expect(screen.queryByText("seja-cliente")).not.toBeInTheDocument();
 
-    expect(await screen.findByText("central")).toBeInTheDocument();
+    expect(await screen.findByText("seja-cliente")).toBeInTheDocument();
     const swapped = performance.now() - started;
     expect(swapped).toBeLessThan(600);
     expect(screen.queryByText("home")).not.toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveFocus();
-    expect(phase()).toBe("revealing");
+    expect(phase()).toBe("arriving");
 
     await waitFor(() => expect(phase()).toBe("idle"), { timeout: 2_000 });
-    expect(performance.now() - started).toBeLessThan(1_100);
-    for (const band of bands()) {
-      expect(gsap.getProperty(band, "scaleX")).toBe(0);
-    }
+    expect(performance.now() - started).toBeLessThan(1_400);
+    expectPageAtRest();
   });
 
-  it("covers from the left with the accent band first and the ink band after", async () => {
+  it("raises and fades the old page, and brings the new one up from below", async () => {
     const user = userEvent.setup();
     renderAt("/");
-    await user.click(screen.getByRole("link", { name: "Central técnica" }));
-    const [accent, ink] = bands();
-    expect(accent).toHaveClass("route-band--accent");
-    expect(ink).toHaveClass("route-band--ink");
+    const [home] = sections();
+    await user.click(screen.getByRole("link", { name: "Seja um cliente" }));
     await waitFor(
       () => {
-        expect(gsap.getProperty(accent, "scaleX")).toBeGreaterThan(0.3);
+        expect(Number(gsap.getProperty(home, "opacity"))).toBeLessThan(0.7);
       },
       { timeout: 1_000 },
     );
-    expect(accent.style.transformOrigin).toBe("0% 50%");
-    expect(Number(gsap.getProperty(accent, "scaleX"))).toBeGreaterThanOrEqual(
-      Number(gsap.getProperty(ink, "scaleX")),
-    );
-    await screen.findByText("central");
+    expect(Number(gsap.getProperty(home, "y"))).toBeLessThan(0);
+
+    await screen.findByText("seja-cliente");
+    const [arriving] = sections();
+    expect(Number(gsap.getProperty(arriving, "y"))).toBeGreaterThan(0);
     await waitFor(() => expect(phase()).toBe("idle"), { timeout: 2_000 });
-    expect(accent.style.transformOrigin).toBe("100% 50%");
+    expectPageAtRest();
   });
 
   it("goes to the top and focuses <main> only after the swap", async () => {
@@ -141,54 +144,48 @@ describe("route transition (RF-14, RF-01)", () => {
     });
     const user = userEvent.setup();
     renderAt("/");
-    await user.click(screen.getByRole("link", { name: "Central técnica" }));
+    await user.click(screen.getByRole("link", { name: "Seja um cliente" }));
     expect(scrollTo).not.toHaveBeenCalled();
     expect(screen.getByRole("main")).not.toHaveFocus();
-    await screen.findByText("central");
+    await screen.findByText("seja-cliente");
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
     expect(screen.getByRole("main")).toHaveFocus();
   });
 
-  it("finishes at the latest destination when navigation happens mid-cover", async () => {
+  it("finishes at the latest destination when navigation happens mid-leave", async () => {
     const user = userEvent.setup();
     renderAt("/");
     await user.click(screen.getByRole("link", { name: "Projetos" }));
-    expect(phase()).toBe("covering");
+    expect(phase()).toBe("leaving");
     await user.click(screen.getByRole("link", { name: "Seja um cliente" }));
     expect(await screen.findByText("seja-cliente")).toBeInTheDocument();
     expect(screen.queryByText("projetos")).not.toBeInTheDocument();
     await waitFor(() => expect(phase()).toBe("idle"), { timeout: 2_000 });
-    for (const band of bands()) {
-      expect(gsap.getProperty(band, "scaleX")).toBe(0);
-    }
+    expectPageAtRest();
     expect(document.querySelectorAll("main p")).toHaveLength(1);
   });
 
-  it("covers again when navigation happens while revealing", async () => {
+  it("leaves again when navigation happens while arriving", async () => {
     const user = userEvent.setup();
     renderAt("/");
-    await user.click(screen.getByRole("link", { name: "Central técnica" }));
-    await screen.findByText("central");
-    expect(phase()).toBe("revealing");
+    await user.click(screen.getByRole("link", { name: "Seja um cliente" }));
+    await screen.findByText("seja-cliente");
+    expect(phase()).toBe("arriving");
     await user.click(screen.getByRole("link", { name: "Projetos" }));
-    expect(phase()).toBe("covering");
+    expect(phase()).toBe("leaving");
     expect(await screen.findByText("abrir modal")).toBeInTheDocument();
     await waitFor(() => expect(phase()).toBe("idle"), { timeout: 2_000 });
-    for (const band of bands()) {
-      expect(gsap.getProperty(band, "scaleX")).toBe(0);
-    }
+    expectPageAtRest();
   });
 
-  it("returns without a stuck band when navigation goes back to the first page", async () => {
+  it("returns with the page visible when navigation goes back to the first page", async () => {
     const user = userEvent.setup();
     renderAt("/");
     await user.click(screen.getByRole("link", { name: "Projetos" }));
     await user.click(screen.getByRole("link", { name: "Início" }));
     await waitFor(() => expect(phase()).toBe("idle"), { timeout: 2_000 });
     expect(screen.getByText("home")).toBeInTheDocument();
-    for (const band of bands()) {
-      expect(gsap.getProperty(band, "scaleX")).toBe(0);
-    }
+    expectPageAtRest();
   });
 
   it("does not run for the project modal: it stays on the same page", async () => {
@@ -197,22 +194,18 @@ describe("route transition (RF-14, RF-01)", () => {
     await user.click(screen.getByRole("link", { name: "abrir modal" }));
     expect(screen.getByText("modal aberto")).toBeInTheDocument();
     expect(phase()).toBe("idle");
-    for (const band of bands()) {
-      expect(gsap.getTweensOf(band)).toHaveLength(0);
-    }
+    expectPageAtRest();
   });
 
-  it("swaps at once, with no band, under reduced motion", async () => {
+  it("swaps at once, with no movement, under reduced motion", async () => {
     controllableMedia(true);
     const user = userEvent.setup();
     renderAt("/");
-    await user.click(screen.getByRole("link", { name: "Central técnica" }));
-    expect(screen.getByText("central")).toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "Seja um cliente" }));
+    expect(screen.getByText("seja-cliente")).toBeInTheDocument();
     expect(phase()).toBe("idle");
     expect(screen.getByRole("main")).toHaveFocus();
-    for (const band of bands()) {
-      expect(gsap.getTweensOf(band)).toHaveLength(0);
-    }
+    expectPageAtRest();
   });
 
   it("follows a change of the reduced-motion setting without a reload", async () => {
@@ -220,22 +213,21 @@ describe("route transition (RF-14, RF-01)", () => {
     const user = userEvent.setup();
     renderAt("/");
     media.set(true);
-    await user.click(screen.getByRole("link", { name: "Central técnica" }));
-    expect(screen.getByText("central")).toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "Seja um cliente" }));
+    expect(screen.getByText("seja-cliente")).toBeInTheDocument();
     expect(phase()).toBe("idle");
 
     media.set(false);
     await user.click(screen.getByRole("link", { name: "Início" }));
-    expect(phase()).toBe("covering");
+    expect(phase()).toBe("leaving");
     expect(await screen.findByText("home")).toBeInTheDocument();
     await waitFor(() => expect(phase()).toBe("idle"), { timeout: 2_000 });
   });
 
-  it("keeps the header and the footer out of the bands", () => {
+  it("moves only the page: the header and the footer stay still", () => {
     renderAt("/");
-    const body = document.querySelector(".site-body")!;
-    expect(body.contains(document.querySelector(".route-bands"))).toBe(true);
-    expect(body.contains(document.querySelector(".site-header"))).toBe(false);
-    expect(body.contains(document.querySelector(".site-footer"))).toBe(false);
+    const main = screen.getByRole("main");
+    expect(main.contains(document.querySelector(".site-header"))).toBe(false);
+    expect(main.contains(document.querySelector(".site-footer"))).toBe(false);
   });
 });

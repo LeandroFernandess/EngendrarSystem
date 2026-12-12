@@ -42,6 +42,11 @@ export const SERVICES_FALLBACK: ServiceItem[] = [
   },
 ];
 
+/** Options of the lead form: the same codes and labels shown on the home. */
+export const SERVICE_OPTIONS: Array<[string, string]> = SERVICES_FALLBACK.map(
+  ({ code, name }) => [code, name],
+);
+
 /**
  * Loads the official services from the API, or the embedded fallback on any
  * failure (the home page never shows an error).

@@ -1,20 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router";
 import { NAV_ITEMS } from "../app/navItems";
+import { useFocusTrap } from "../hooks/useFocusTrap";
 import ButtonFace from "./ButtonFace";
-
-/**
- * Lists the links and buttons of the open panel, in tab order, for the focus
- * trap.
- */
-function focusableElements(panel: HTMLElement): HTMLElement[] {
-  return Array.from(
-    panel.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    ),
-  );
-}
 
 /**
  * Collapsible navigation for screens < 1024 px (RF-01, RNF-04):
@@ -27,33 +15,21 @@ export default function MobileNav() {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
+  const close = useCallback(() => {
+    setOpen(false);
+    buttonRef.current?.focus();
+  }, []);
+
+  useFocusTrap(open, panelRef, close);
+
   useEffect(() => {
-    if (open && panelRef.current) {
-      focusableElements(panelRef.current)[0]?.focus();
-    }
+    if (!open || !panelRef.current) return;
+    panelRef.current
+      .querySelector<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      )
+      ?.focus();
   }, [open]);
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape") {
-      setOpen(false);
-      buttonRef.current?.focus();
-      return;
-    }
-    if (event.key !== "Tab" || !panelRef.current) return;
-
-    const focusables = focusableElements(panelRef.current);
-    if (focusables.length === 0) return;
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
 
   return (
     <div className="mobile-nav">
@@ -83,12 +59,7 @@ export default function MobileNav() {
       </button>
 
       {open && (
-        <div
-          id="menu-mobile"
-          ref={panelRef}
-          onKeyDown={handleKeyDown}
-          className="mobile-nav__panel"
-        >
+        <div id="menu-mobile" ref={panelRef} className="mobile-nav__panel">
           <nav aria-label="Navegação principal">
             <ul className="mobile-nav__list">
               {NAV_ITEMS.map((item) => (

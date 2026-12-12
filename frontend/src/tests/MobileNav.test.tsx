@@ -73,16 +73,14 @@ describe("MobileNav (RF-01, RNF-04)", () => {
       <MemoryRouter initialEntries={["/"]}>
         <Routes>
           <Route path="/" element={<MobileNav />} />
-          <Route path="/central-tecnica" element={<p>Central</p>} />
+          <Route path="/projetos" element={<p>Projetos aberto</p>} />
         </Routes>
       </MemoryRouter>,
     );
     await user.click(screen.getByRole("button", { name: /Menu/ }));
     const panel = getPanel();
-    await user.click(
-      within(panel).getByRole("link", { name: "Central técnica" }),
-    );
-    expect(await screen.findByText("Central")).toBeInTheDocument();
+    await user.click(within(panel).getByRole("link", { name: "Projetos" }));
+    expect(await screen.findByText("Projetos aberto")).toBeInTheDocument();
     expect(document.getElementById("menu-mobile")).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
-"""Sitemaps for public routes (RNF-09).
+"""Sitemaps for public routes and published projects (RNF-09).
 
-Published projects get a `ProjectSitemap` in Sprint 3 (RF-03/RNF-09). The
-Sites framework is not installed; domain and protocol come from SITE_URL.
+The Sites framework is not installed; domain and protocol come from
+``SITE_URL``. Project entries come from the static catalog.
 """
 
 from urllib.parse import urlsplit
@@ -9,12 +9,13 @@ from urllib.parse import urlsplit
 from django.conf import settings
 from django.contrib.sitemaps import Sitemap
 
+from projects.catalog import CatalogProject, load_catalog
+
 _PROTOCOL: str = urlsplit(str(settings.SITE_URL)).scheme or "http"
 
 _ROUTES = (
     ("/", 1.0, "weekly"),
     ("/projetos", 0.9, "weekly"),
-    ("/central-tecnica", 0.6, "monthly"),
     ("/seja-cliente", 0.9, "monthly"),
     ("/politica-de-privacidade", 0.3, "yearly"),
 )
@@ -42,4 +43,26 @@ class StaticRouteSitemap(Sitemap[tuple[str, float, str]]):
         return item[2]
 
 
-SITEMAPS = {"static": StaticRouteSitemap}
+class CatalogProjectSitemap(Sitemap[CatalogProject]):
+    """Sitemap of the published projects in the static catalog."""
+
+    protocol = _PROTOCOL
+
+    def items(self) -> tuple[CatalogProject, ...]:
+        """List the published projects, in catalog order."""
+        return load_catalog()
+
+    def location(self, item: CatalogProject) -> str:
+        """Return the public path of the project."""
+        return f"/projetos/{item['slug']}"
+
+    def priority(self, item: CatalogProject) -> float:
+        """Return the relative priority of a project page."""
+        return 0.8
+
+    def changefreq(self, item: CatalogProject) -> str:
+        """Return the expected change frequency of a project page."""
+        return "monthly"
+
+
+SITEMAPS = {"static": StaticRouteSitemap, "projects": CatalogProjectSitemap}

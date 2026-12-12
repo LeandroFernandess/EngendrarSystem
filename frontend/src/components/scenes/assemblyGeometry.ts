@@ -1,8 +1,13 @@
-// Generated geometry: isometric exploded assembly.
-// Projection: X = (x - y)·cos30°, Y = (x + y)·sin30° − z (z up).
+/**
+ * Generated isometric geometry of the exploded assembly. Projection:
+ * X = (x - y)·cos30°, Y = (x + y)·sin30° − z, with z up. The paths are data,
+ * not hand-drawn art: `scripts`/generator history lives outside the repo.
+ */
 
+/** One face: the CSS class suffix (`t`, `l`, `r`, `h`, `s*`, `a*`, `k`) and its SVG path. */
 export type Face = readonly [cls: string, d: string];
 
+/** Faces of each part, keyed by the part names in the assembly layout. */
 export const PARTS: Record<string, readonly Face[]> = {
   slab: [
     ["sr", "M228.6 20 L0 152 L0 132 L228.6 0 Z"],

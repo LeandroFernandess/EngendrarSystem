@@ -101,7 +101,15 @@ def normalize_cnpj(value: str) -> str:
 
 
 def _cnpj_check_digit(body: str, weights: tuple[int, ...]) -> str:
-    """Compute one check digit (module 11); a character counts as its ASCII code - 48."""
+    """Compute one check digit (module 11); a character counts as its ASCII code - 48.
+
+    Args:
+        body: Digits (or letters) used by the algorithm.
+        weights: Weights applied to each character.
+
+    Returns:
+        The check digit as a string.
+    """
     value = sum((ord(ch) - 48) * w for ch, w in zip(body, weights, strict=True))
     remainder = value % 11
     return "0" if remainder < 2 else str(11 - remainder)

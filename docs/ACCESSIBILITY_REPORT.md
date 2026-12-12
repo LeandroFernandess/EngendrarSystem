@@ -1,9 +1,16 @@
 # Relatório de acessibilidade (RNF-04) — Sprint 7
 
-**Data:** 2026-12-07 · **Rota:** todas as 6 rotas públicas · **Classificação:** verificação
-automatizada (axe-core 4.14, Lighthouse 13.7) + roteiro manual automatizável executado
-localmente; o roteiro de leitor de tela (VoiceOver) está registrado como passo manual
-pendente de execução com a equipe (ver "Limitações").
+> **Relatório histórico de 2026-12-07.** As medições abaixo foram feitas na
+> versão com Admin e banco e com as rotas `/contato` e `/central-tecnica`, que
+> não existem mais. O site atual tem quatro rotas públicas (`/`, `/projetos`,
+> `/seja-cliente`, `/politica-de-privacidade`) e detalhes de projeto; os
+> resultados precisam ser remedidos antes de serem citados como estado atual.
+
+**Data:** 2026-12-07 · **Rotas medidas então:** 6 públicas · **Classificação:**
+verificação automatizada (axe-core 4.14, Lighthouse 13.7) + roteiro manual
+automatizável executado localmente; o roteiro de leitor de tela (VoiceOver)
+está registrado como passo manual pendente de execução com a equipe (ver
+"Limitações").
 
 ## Resultados automatizados
 
@@ -17,6 +24,9 @@ pendente de execução com a equipe (ver "Limitações").
 | `/seja-cliente` | 0 | 0 |
 | `/central-tecnica` | 0 | 0 |
 | `/politica-de-privacidade` | 0 | 0 |
+
+`/contato` hoje é um redirect 301 para `/seja-cliente` e `/central-tecnica` foi
+removida; essas duas linhas são históricas.
 
 Comando: `npx playwright test e2e/accessibility.spec.ts` (12 testes; saída `AXE …`).
 
@@ -32,7 +42,7 @@ Confirmado nas medianas de RNF-03 desta sprint (relatório de performance):
 | Teclado: skip link primeiro | Tab em `/contato` (Playwright) | Foco no "Pular para o conteúdo"; segundo Tab vai ao cabeçalho |
 | Teclado: formulário navegável | Tab × 8 após o skip link | Ordem: marca → nav → CTA → campos do formulário; sem armadilhas de foco |
 | Zoom 200% | CDP `Emulation.setPageScaleFactor=2`, 4 rotas | Overflow horizontal 0 em `/`, `/projetos`, `/contato`, `/seja-cliente` |
-| Reflow 320 px | Viewport 320×640, 6 rotas | Overflow horizontal 0 em todas (após correção da política: ver achados) |
+| Reflow 320 px | Viewport 320×640, 6 rotas da época | Overflow horizontal 0 em todas (após correção da política: ver achados) |
 | Contraste | Lighthouse (audit `color-contrast`) | 0 falhas (a11y 100) |
 | `prefers-reduced-motion` | E2E Sprint 1 + componentes (`viewer` desliga animação ao trocar) | Respeitado |
 | `alt` em imagens | axe + testes das páginas | Todas com `alt` (capas com texto do Admin) |

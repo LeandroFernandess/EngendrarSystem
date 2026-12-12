@@ -5,7 +5,7 @@ import urllib.error
 from unittest.mock import MagicMock, patch
 
 from django.core.cache import cache
-from django.test import TestCase
+from django.test import SimpleTestCase
 
 from leads import localities
 
@@ -21,7 +21,7 @@ def ibge_response(payload: object) -> MagicMock:
 STATES_PAYLOAD = [{"sigla": code, "nome": name} for code, name in localities.STATES]
 
 
-class StatesApiTests(TestCase):
+class StatesApiTests(SimpleTestCase):
     """GET /api/localidades/ufs/: IBGE with a static fallback."""
 
     def setUp(self):
@@ -38,7 +38,7 @@ class StatesApiTests(TestCase):
         self.assertEqual(len(first.json()), 27)
         self.assertIn({"sigla": "MG", "nome": "Minas Gerais"}, first.json())
         self.assertEqual(second.json(), first.json())
-        urlopen.assert_called_once()  # second answer came from the cache
+        urlopen.assert_called_once()
         self.assertTrue(urlopen.call_args.args[0].full_url.startswith(localities.IBGE_BASE))
 
     @patch("leads.localities.urllib.request.urlopen", side_effect=urllib.error.URLError("down"))
@@ -59,7 +59,7 @@ class StatesApiTests(TestCase):
         self.assertEqual(self.client.post("/api/localidades/ufs/").status_code, 405)
 
 
-class MunicipalitiesApiTests(TestCase):
+class MunicipalitiesApiTests(SimpleTestCase):
     """GET /api/localidades/ufs/<UF>/municipios/."""
 
     def setUp(self):

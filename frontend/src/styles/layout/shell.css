@@ -35,38 +35,11 @@
   }
 
   /* --- Route transition (RF-14) ---------------------------------------------------------
-     The body wraps <main> and the floating button, so the bands cover the page
-     but never the header or the footer. The bands live in a zero-height sticky
-     strip: they follow the viewport and the clip keeps them off the footer.
-     GSAP scales them from the side they enter through; reduced motion never
-     moves them. */
+     The body wraps <main> and the floating button. During a route change GSAP
+     fades the sections of <main> and moves them a few pixels; the clip keeps
+     that movement from widening the page. */
   .site-body {
     position: relative;
     overflow: clip;
-  }
-
-  .route-bands {
-    position: sticky;
-    top: 0;
-    z-index: 60;
-    height: 0;
-    pointer-events: none;
-  }
-
-  .route-band {
-    position: absolute;
-    inset-inline: 0;
-    top: var(--spacing-header);
-    height: calc(100svh - var(--spacing-header));
-    transform: scaleX(0);
-    transform-origin: 0% 50%;
-  }
-
-  .route-band--accent {
-    background: var(--color-accent);
-  }
-
-  .route-band--ink {
-    background: var(--color-ink-900);
   }
 }

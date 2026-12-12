@@ -95,12 +95,7 @@ test("CSP Report-Only: zero violations with hover and route transitions", async 
     steps: 4,
   });
   await page.keyboard.press("Tab");
-  for (const name of [
-    "Projetos",
-    "Central técnica",
-    "Seja um cliente",
-    "Início",
-  ]) {
+  for (const name of ["Projetos", "Seja um cliente", "Início"]) {
     await page.getByRole("link", { name }).first().click();
     await page.waitForTimeout(900);
   }

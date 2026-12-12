@@ -6,6 +6,7 @@ import WhatsAppButton from "../components/WhatsAppButton";
 import { useHoverMotion } from "../hooks/useHoverMotion";
 import { useRouteTransition } from "../hooks/useRouteTransition";
 import { routeFromLegacyHash } from "../lib/legacyAnchors";
+import { NEW_TAB_NOTE_ID } from "../lib/whatsapp";
 
 /**
  * Global layout (RF-01): skip link, fixed header, <main> focus target and
@@ -18,7 +19,6 @@ export default function Layout() {
   const navigate = useNavigate();
   const outlet = useOutlet();
   const mainRef = useRef<HTMLElement>(null);
-  const bandsRef = useRef<HTMLDivElement>(null);
   const redirecting = Boolean(hash) && routeFromLegacyHash(hash) !== null;
 
   useHoverMotion();
@@ -28,7 +28,6 @@ export default function Layout() {
     redirecting,
     outlet,
     mainRef,
-    bandsRef,
   });
 
   useEffect(() => {
@@ -47,16 +46,13 @@ export default function Layout() {
       </a>
       <Header />
       <div className="site-body">
-        <div
-          ref={bandsRef}
-          className="route-bands"
-          data-phase="idle"
-          aria-hidden="true"
+        <main
+          id="conteudo"
+          ref={mainRef}
+          tabIndex={-1}
+          className="site-main"
+          data-route-phase="idle"
         >
-          <span className="route-band route-band--accent" />
-          <span className="route-band route-band--ink" />
-        </div>
-        <main id="conteudo" ref={mainRef} tabIndex={-1} className="site-main">
           {content}
         </main>
         {pathname !== "/seja-cliente" && (
@@ -66,6 +62,9 @@ export default function Layout() {
         )}
       </div>
       <Footer />
+      <span id={NEW_TAB_NOTE_ID} hidden>
+        Abre em uma nova guia.
+      </span>
     </>
   );
 }

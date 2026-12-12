@@ -66,7 +66,6 @@ export default function Privacy() {
             Carregando…
           </p>
         ) : (
-          /* Server-rendered from the repository Markdown (trusted source). */
           <div
             className="policy-content"
             dangerouslySetInnerHTML={{ __html: policy.html }}

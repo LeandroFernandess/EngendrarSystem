@@ -8,8 +8,7 @@ from django.apps import AppConfig
 
 
 class ContactsConfig(AppConfig):
-    """Registers the contacts app: contact messages, WhatsApp and notifications."""
+    """Registers the contacts app: contact form, WhatsApp and notifications."""
 
-    default_auto_field = "django.db.models.BigAutoField"
     name = "contacts"
     verbose_name = "Contatos"

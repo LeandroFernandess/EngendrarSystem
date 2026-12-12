@@ -7,14 +7,11 @@
 export function updateLoadingText(container: HTMLElement, text: string): void {
   const loading = container.querySelector(".project-loading__text");
   if (loading) loading.textContent = text;
-  const fallback = container.querySelector(".project-viewer-loading");
-  if (fallback) fallback.textContent = text;
 }
 
 /** Removes the loading overlay once the model is on screen. */
 export function clearLoading(container: HTMLElement): void {
   container.querySelector(".project-loading")?.remove();
-  container.querySelector(".project-viewer-loading")?.remove();
 }
 
 /** Replaces the viewer with the "Modelo 3D indisponível" message. */

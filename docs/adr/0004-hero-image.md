@@ -83,3 +83,33 @@ rodar o script com o novo original.
 | Importar as imagens pelo Vite | A URL com hash do Vite não é conhecida pelo shell do Django, que precisa dela no preload |
 | Servir o JPEG original | 1,9 MB contra o orçamento de 150 KiB |
 | Uma só imagem para mobile e desktop | O recorte 3:2 deixa o desenho pequeno no celular; o retrato 4:5 corta o que importa e pesa menos |
+
+## Atualização de 2026-12-11 — nova foto
+
+O responsável trocou o original em `assets/source/hero-photo.jpeg` por uma foto
+nova, com o mesmo tema e a mesma composição: desenho técnico cotado, lapiseira
+e régua, fundo escuro à esquerda. Ela tem **1536×1024 px** (3:2), menor que a
+anterior (2496×1664 px).
+
+O script passou a **não ampliar a foto**. Toda largura maior que o recorte é
+trocada pela própria largura do recorte (`output_widths`). O desktop agora sai
+em 1280 e 1536 px, e o mobile (4:5, 819×1024) em 480, 720 e 819 px. A imagem de
+reserva, para navegadores sem `<picture>`, deixou de ser o arquivo fixo
+`hero-desktop-1920.webp`: agora é a maior variante WebP de até 1920 px que
+estiver no manifesto (`pages/hero.py`). O recorte mobile continua centrado em
+60% da largura, que enquadra o desenho da foto nova.
+
+| Recorte | Largura | AVIF | WebP |
+|---|---|---|---|
+| desktop | 1280 | 43,9 KiB | 59,3 KiB |
+| desktop | 1536 | 56,7 KiB | 77,3 KiB |
+| mobile | 480 | 22,8 KiB | 29,6 KiB |
+| mobile | 720 | 40,6 KiB | 55,7 KiB |
+| mobile | 819 | 49,7 KiB | 67,3 KiB |
+
+Todas as variantes couberam na primeira qualidade. A troca tem um custo: em
+telas a partir de ~1600 px de largura, ou com DPR 2 a partir de ~800 px, o
+navegador amplia a variante de 1536 px, e a foto fica menos nítida que a
+anterior. Isso só se resolve com um original maior (de preferência ≥ 2560 px de
+largura); basta rodar o script de novo com ele. A licença da foto nova também
+precisa ser registrada (DP-18, seção abaixo).

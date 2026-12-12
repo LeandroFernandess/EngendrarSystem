@@ -20,11 +20,26 @@ const DETAIL: ProjectDetail = {
   technical: "Estrutura dimensionada.",
   solves: "Reduz o transporte manual.",
   description: "Projetado para operações de elevação.",
-  cover: { url: "/media/cover.webp", width: 800, height: 600, alt: "Capa" },
-  model_url: "/media/projects/1/model.glb",
+  cover: {
+    url: "/static/projects/cover.webp",
+    width: 800,
+    height: 600,
+    alt: "Capa",
+  },
+  model_url: "/static/projects/1/model.glb",
   images: [
-    { url: "/media/a.webp", width: 800, height: 600, alt: "Imagem A" },
-    { url: "/media/b.webp", width: 800, height: 600, alt: "Imagem B" },
+    {
+      url: "/static/projects/a.webp",
+      width: 800,
+      height: 600,
+      alt: "Imagem A",
+    },
+    {
+      url: "/static/projects/b.webp",
+      width: 800,
+      height: 600,
+      alt: "Imagem B",
+    },
   ],
 };
 
@@ -302,7 +317,7 @@ describe("project modal (RF-04, D-19)", () => {
       expect(await screen.findByText(NOTICE)).toBeInTheDocument();
       expect(screen.getByRole("img", { name: "Capa" })).toHaveAttribute(
         "src",
-        "/media/cover.webp",
+        "/static/projects/cover.webp",
       );
     });
 

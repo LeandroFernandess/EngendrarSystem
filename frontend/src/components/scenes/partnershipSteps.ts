@@ -7,25 +7,28 @@ export interface PartnershipStep {
 /** Shown before the autoplay starts. */
 export const PARTNERSHIP_INTRO: PartnershipStep = {
   title: "Como funciona a parceria",
-  text: "Do problema no seu processo à solução pronta para fabricar, em quatro etapas.",
+  text: "Do primeiro contato à solução documentada, pronta para fabricar, em quatro etapas.",
 };
 
-/** The four steps of the partnership (RF-15), in the voice of PRD 8.1. */
+/**
+ * The four steps of the partnership (RF-15), in the order of the cycle drawn
+ * in the scene: contact, demand, development and delivery.
+ */
 export const PARTNERSHIP_STEPS: readonly PartnershipStep[] = [
   {
-    title: "Um processo travado",
-    text: "Uma máquina parada, uma peça que falha ou um processo que não rende: o problema trava a produção.",
+    title: "Você entra em contato",
+    text: "Pelo formulário ou pelo WhatsApp, você fala com a Engendrar.",
   },
   {
-    title: "Você conhece a Engendrar",
-    text: "Você encontra a Engendrar: projeto mecânico, modelagem 3D e documentação para fabricação, sob demanda.",
+    title: "Você repassa a demanda técnica",
+    text: "Requisitos, especificações, desenhos (quando houver) e as condições de fabricação e uso: tudo o que define o problema ou a melhoria.",
   },
   {
-    title: "Uma conversa sobre o problema",
-    text: "Pelo formulário ou pelo WhatsApp, você conta a demanda. Em até 1 dia útil a Engendrar responde para alinhar escopo e prazo.",
+    title: "A Engendrar desenvolve a solução",
+    text: "A equipe analisa a demanda e trabalha na solução: projeto mecânico, modelagem 3D e detalhamento técnico para fabricação.",
   },
   {
-    title: "Problema resolvido",
-    text: "O projeto vira peça, máquina ou estrutura pronta para fabricar, e o processo volta a rodar.",
+    title: "Você recebe a solução documentada",
+    text: "A solução chega em um documento técnico, com desenhos, modelo 3D e lista de materiais, pronto para fabricar.",
   },
 ];

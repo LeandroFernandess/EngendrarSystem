@@ -1,5 +1,5 @@
 # CI — Sprint 0 (RNF-11, RNF-13, RNF-16).
-# Expanded in later sprints: npm build/audit, Playwright E2E, Docker image build.
+# The site has no database: the Django job needs only Python.
 name: CI
 
 on:
@@ -28,31 +28,16 @@ jobs:
         run: npx --yes pyright@1.1.414 --pythonpath "$(which python)"
 
   django:
-    name: Django (migrations, tests, coverage)
+    name: Django (tests, coverage)
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:18-alpine
-        env:
-          POSTGRES_DB: engendrar
-          POSTGRES_USER: engendrar
-          POSTGRES_PASSWORD: engendrar
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U engendrar"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     env:
       # CI runs with DEBUG=False to enforce the production settings gate (RNF-13).
       DEBUG: "False"
       SECRET_KEY: ci-dummy-secret-key
       ALLOWED_HOSTS: localhost,127.0.0.1
-      ADMIN_URL: engendrar-admin/
-      DATABASE_URL: postgres://engendrar:engendrar@localhost:5432/engendrar
       IP_HASH_SALT: ci-dummy-salt
       NOTIFICATION_RECIPIENTS: ci@example.com
+      WHATSAPP_NUMBER: "5531999999999"
       PRIVACY_POLICY_VERSION: ci-v0
     steps:
       - uses: actions/checkout@v4
@@ -62,9 +47,7 @@ jobs:
           cache: pip
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
-      - name: No pending migrations (RNF-10)
-        run: python manage.py makemigrations --check --dry-run
-      # DEBUG=False uses the manifest storage: Admin pages need the manifest.
+      # DEBUG=False uses the manifest storage: the shell and the project catalog need it.
       - name: Collect static files
         run: python manage.py collectstatic --noinput
       - name: Test suite (RNF-11)
@@ -76,12 +59,13 @@ jobs:
           DEBUG=False \
           SECRET_KEY=$(python -c "import secrets; print(secrets.token_urlsafe(64))") \
           ALLOWED_HOSTS=example.com \
-          DATABASE_URL=postgres://u:p@db:5432/x \
-          ADMIN_URL=engendrar-admin/ \
           SITE_URL=https://example.com \
+          IP_HASH_SALT=ci-dummy-salt \
+          NOTIFICATION_RECIPIENTS=ci@example.com \
+          WHATSAPP_NUMBER=5531999999999 \
           SECURE_SSL_REDIRECT=True SECURE_HSTS_SECONDS=31536000 \
           SECURE_HSTS_INCLUDE_SUBDOMAINS=True SECURE_HSTS_PRELOAD=True \
-          SESSION_COOKIE_SECURE=True CSRF_COOKIE_SECURE=True \
+          CSRF_COOKIE_SECURE=True \
           USE_PROXY_SSL_HEADER=True \
           python manage.py check --deploy
 
@@ -119,12 +103,14 @@ jobs:
         with:
           fetch-depth: 0
       # Full-history scan: the action fails on force pushes that rewrite the root commit.
+      - name: Install gitleaks
+        run: |
+          curl -fsSL -o gitleaks.tar.gz \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz
+          tar -xzf gitleaks.tar.gz gitleaks
+          rm gitleaks.tar.gz
       - name: gitleaks (full history)
-        run: >
-          docker run --rm --user "$(id -u):$(id -g)"
-          -v "$PWD:/repo" -w /repo
-          zricethezav/gitleaks:v8.24.3
-          git --redact --no-banner --exit-code 1 --log-opts="--all"
+        run: ./gitleaks git --redact --no-banner --exit-code 1 --log-opts="--all"
 
   audit:
     name: Dependency audit

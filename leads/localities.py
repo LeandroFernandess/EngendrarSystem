@@ -21,6 +21,8 @@ from typing import cast
 
 from django.core.cache import cache
 
+from leads.choices import UF
+
 logger = logging.getLogger("leads.localities")
 
 IBGE_BASE = "https://servicodados.ibge.gov.br/api/v1/localidades"
@@ -28,36 +30,7 @@ TIMEOUT_SECONDS = 6
 CACHE_SECONDS = 7 * 24 * 60 * 60
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 
-# Static fallback (and allow-list): the 27 federative units, by name.
-STATES: tuple[tuple[str, str], ...] = (
-    ("AC", "Acre"),
-    ("AL", "Alagoas"),
-    ("AP", "Amapá"),
-    ("AM", "Amazonas"),
-    ("BA", "Bahia"),
-    ("CE", "Ceará"),
-    ("DF", "Distrito Federal"),
-    ("ES", "Espírito Santo"),
-    ("GO", "Goiás"),
-    ("MA", "Maranhão"),
-    ("MT", "Mato Grosso"),
-    ("MS", "Mato Grosso do Sul"),
-    ("MG", "Minas Gerais"),
-    ("PA", "Pará"),
-    ("PB", "Paraíba"),
-    ("PR", "Paraná"),
-    ("PE", "Pernambuco"),
-    ("PI", "Piauí"),
-    ("RJ", "Rio de Janeiro"),
-    ("RN", "Rio Grande do Norte"),
-    ("RS", "Rio Grande do Sul"),
-    ("RO", "Rondônia"),
-    ("RR", "Roraima"),
-    ("SC", "Santa Catarina"),
-    ("SP", "São Paulo"),
-    ("SE", "Sergipe"),
-    ("TO", "Tocantins"),
-)
+STATES: tuple[tuple[str, str], ...] = tuple((value, str(label)) for value, label in UF.choices)
 STATE_CODES = frozenset(code for code, _ in STATES)
 
 
@@ -79,7 +52,6 @@ def _fetch_json(url: str) -> object:
     """
     request = urllib.request.Request(url, headers={"Accept": "application/json"})
     try:
-        # The URL is always IBGE_BASE (a fixed https host), never user input.
         with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
             body = response.read(MAX_RESPONSE_BYTES + 1)
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
@@ -153,7 +125,6 @@ def list_municipalities(state: str) -> list[str]:
     if cached is not None:
         return cached
     data = _fetch_json(f"{IBGE_BASE}/estados/{code}/municipios?orderBy=nome")
-    # IBGE already orders by name (accent-aware); keep it, drop duplicates.
     found = (
         nome for item in _json_objects(data) if isinstance(nome := item.get("nome"), str) and nome
     )

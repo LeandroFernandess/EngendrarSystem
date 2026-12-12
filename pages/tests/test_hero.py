@@ -10,10 +10,15 @@ from pathlib import Path
 from types import ModuleType
 from unittest import mock
 
-from django.test import SimpleTestCase, TestCase, override_settings
+from django.test import SimpleTestCase, override_settings
 from PIL import Image
 
-from pages.hero import HERO_DIR, MANIFEST_PATH, hero_images
+from pages.hero import (
+    HERO_DIR,
+    MANIFEST_PATH,
+    _fallback_file,  # pyright: ignore[reportPrivateUsage]
+    hero_images,
+)
 
 KIB = 1024
 PLAIN_STATIC = {
@@ -38,7 +43,7 @@ def _load_script() -> ModuleType:
 
 
 @override_settings(STORAGES=PLAIN_STATIC)
-class HeroShellTests(TestCase):
+class HeroShellTests(SimpleTestCase):
     """Preloads and JSON data of the home shell (RF-02)."""
 
     def test_home_preloads_one_avif_image_per_crop_with_media(self):
@@ -57,7 +62,7 @@ class HeroShellTests(TestCase):
 
     def test_other_routes_have_no_hero_preload_or_data(self):
         """Only the home shell carries the hero preloads and data."""
-        for route in ("/projetos", "/seja-cliente", "/central-tecnica", "/rota-inexistente"):
+        for route in ("/projetos", "/seja-cliente", "/rota-inexistente"):
             with self.subTest(route=route):
                 html = self.client.get(route).content.decode()
                 self.assertEqual(PRELOAD.findall(html), [])
@@ -72,8 +77,10 @@ class HeroShellTests(TestCase):
         data = json.loads(match.group(1))
         self.assertEqual([crop["name"] for crop in data["crops"]], ["mobile", "desktop"])
         self.assertIn("hero-mobile-720.webp 720w", data["crops"][0]["webp"])
-        self.assertTrue(data["src"].endswith("hero-desktop-1920.webp"))
-        self.assertEqual((data["width"], data["height"]), (2496, 1664))
+        desktop = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))["crops"]["desktop"]
+        self.assertIn(Path(data["src"]).stem.split(".")[0], data["crops"][1]["webp"])
+        self.assertTrue(data["src"].endswith(".webp"))
+        self.assertEqual((data["width"], data["height"]), (desktop["width"], desktop["height"]))
         for crop in data["crops"]:
             self.assertIn(crop["avif"], html)
 
@@ -87,7 +94,7 @@ class HeroShellTests(TestCase):
         with mock.patch("pages.hero.static", side_effect=ValueError("missing")):
             data = hero_images()
         assert data is not None
-        self.assertTrue(data["src"].endswith("/pages/hero/hero-desktop-1920.webp"))
+        self.assertRegex(data["src"], r"/pages/hero/hero-desktop-\d+\.webp$")
 
 
 class HeroFilesTests(SimpleTestCase):
@@ -112,7 +119,7 @@ class HeroFilesTests(SimpleTestCase):
                         self.assertLessEqual(size, 70 * KIB, path.name)
                     self.assertTrue(path.name.endswith(f".{fmt}"))
                     files += 1
-        self.assertEqual(files, 12)
+        self.assertEqual(files, 10)
 
     def test_crop_ratios_follow_the_art_direction(self):
         """Desktop crops are 3:2 and mobile crops are 4:5 portrait."""
@@ -151,6 +158,24 @@ class BuildHeroImagesScriptTests(SimpleTestCase):
         self.assertEqual(set(manifest["crops"]), {"desktop", "mobile"})
         with Image.open(out / "hero-mobile-320.webp") as image:
             self.assertEqual(image.size, (320, 400))
+
+    def test_widths_never_enlarge_the_original(self):
+        """Widths above the crop give way to the crop's own width."""
+        script = self.script
+        crop = script.Crop(name="d", ratio=3 / 2, focus_x=0.5, widths=(1280, 1920, 2496))
+        self.assertEqual(script.output_widths(crop, 1536), [1280, 1536])
+        self.assertEqual(script.output_widths(crop, 3000), [1280, 1920, 2496])
+        self.assertEqual(script.output_widths(crop, 1000), [1000])
+
+    def test_fallback_is_the_widest_webp_up_to_1920(self):
+        """Browsers without <picture> get the widest desktop WebP that fits 1920 px."""
+
+        def crop(*widths: int) -> dict[str, object]:
+            return {"variants": {"webp": [{"file": f"f-{w}.webp", "width": w} for w in widths]}}
+
+        self.assertEqual(_fallback_file(crop(1280, 1536)), "f-1536.webp")
+        self.assertEqual(_fallback_file(crop(1280, 1920, 2496)), "f-1920.webp")
+        self.assertEqual(_fallback_file(crop(2496, 3000)), "f-2496.webp")
 
     def test_crop_to_ratio_centers_on_the_focus_and_stays_inside(self):
         """The crop keeps its ratio and never leaves the original."""

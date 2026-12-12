@@ -19,7 +19,12 @@ describe("loadModel (RF-03)", () => {
         onLoad({ scene: new THREE.Object3D() });
       },
     };
-    const model = await loadModel(loader, "/media/model.glb", 2.5, container);
+    const model = await loadModel(
+      loader,
+      "/static/projects/model.glb",
+      2.5,
+      container,
+    );
     expect(model).toBeInstanceOf(THREE.Object3D);
     expect(container.querySelector(".project-loading__text")?.textContent).toBe(
       "Carregando modelo 3D... 25%",
@@ -42,7 +47,12 @@ describe("loadModel (RF-03)", () => {
       },
     };
     const container = document.createElement("div");
-    const model = await loadModel(loader, "/media/model.glb", 2.5, container);
+    const model = await loadModel(
+      loader,
+      "/static/projects/model.glb",
+      2.5,
+      container,
+    );
     expect(model.scale.x).toBeCloseTo(2.5 / 2);
   });
 
@@ -59,7 +69,7 @@ describe("loadModel (RF-03)", () => {
     };
     const container = document.createElement("div");
     await expect(
-      loadModel(loader, "/media/missing.glb", 2.5, container),
+      loadModel(loader, "/static/projects/missing.glb", 2.5, container),
     ).rejects.toThrow();
   });
 });

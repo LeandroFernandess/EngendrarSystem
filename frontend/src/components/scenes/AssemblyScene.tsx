@@ -202,8 +202,8 @@ export default function AssemblyScene() {
               />
             </pattern>
             <radialGradient id="asm-fade" cx="50%" cy="55%" r="55%">
-              <stop offset="0" stopColor="white" />
-              <stop offset="1" stopColor="white" stopOpacity="0" />
+              <stop offset="0" stopColor="var(--color-mask)" />
+              <stop offset="1" stopColor="var(--color-mask)" stopOpacity="0" />
             </radialGradient>
             <mask id="asm-grid-mask">
               <rect

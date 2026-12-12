@@ -2,8 +2,7 @@
 
 The Django-rendered shell is the SEO source of truth (title, description,
 canonical, Open Graph) so no metadata depends on client-side JS.
-Project-specific titles/summaries from the database are added in Sprint 3
-(D-13). JSON-LD LocalBusiness is embedded in the shell (Sprint 2).
+JSON-LD LocalBusiness is embedded in the shell (Sprint 2).
 """
 
 import json
@@ -28,13 +27,6 @@ ROUTES: dict[str, dict[str, str | bool]] = {
             "Conheça projetos mecânicos, conjuntos e estruturas já "
             "desenvolvidos pela Engendrar, com modelos 3D interativos e "
             "documentação para fabricação."
-        ),
-    },
-    "/central-tecnica": {
-        "title": f"Central técnica — {_BRAND}",
-        "description": (
-            "Conteúdo técnico da Engendrar Soluções Mecânicas: artigos, "
-            "normas e materiais de apoio para fabricação. Em desenvolvimento."
         ),
     },
     "/seja-cliente": {
@@ -62,7 +54,15 @@ DEFAULT_ROUTE = "/404"
 
 
 def seo_for_route(route: str, slug: str | None = None) -> dict[str, str | bool]:
-    """Build the SEO context for one shell route."""
+    """Build the SEO context for one shell route.
+
+    Args:
+        route: Public route, such as ``/projetos/{slug}``.
+        slug: Project slug, when the route is a project detail.
+
+    Returns:
+        Title, description, canonical URL and the ``noindex`` flag.
+    """
     key = route
     if key not in ROUTES and key.startswith("/projetos/"):
         key = "/projetos"

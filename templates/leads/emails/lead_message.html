@@ -20,16 +20,16 @@
         <tr><td class="label">E-mail</td><td class="value">{{ lead.email }}</td></tr>
         <tr><td class="label">Telefone</td><td class="value">{{ phone_display }}</td></tr>
         <tr><td class="label">Cidade/UF</td><td class="value">{{ lead.city }}/{{ lead.state }}</td></tr>
-        <tr><td class="label">Segmento</td><td class="value">{{ lead.get_segment_display }}{% if lead.segment_other %} ({{ lead.segment_other }}){% endif %}</td></tr>
-        <tr><td class="label">Serviços de interesse</td><td class="value">{% for service in lead.services.all %}{{ service.name }}{% if not forloop.last %}; {% endif %}{% empty %}—{% endfor %}</td></tr>
-        <tr><td class="label">Tipo de demanda</td><td class="value">{{ lead.get_demand_type_display }}</td></tr>
-        <tr><td class="label">Prazo desejado</td><td class="value">{{ lead.get_desired_deadline_display }}</td></tr>
-        <tr><td class="label">Como conheceu</td><td class="value">{{ lead.get_referral_source_display|default:"—" }}</td></tr>
+        <tr><td class="label">Segmento</td><td class="value">{{ lead.segment }}{% if lead.segment_other %} ({{ lead.segment_other }}){% endif %}</td></tr>
+        <tr><td class="label">Serviços de interesse</td><td class="value">{% for service in lead.services %}{{ service }}{% if not forloop.last %}; {% endif %}{% empty %}—{% endfor %}</td></tr>
+        <tr><td class="label">Tipo de demanda</td><td class="value">{{ lead.demand_type }}</td></tr>
+        <tr><td class="label">Prazo desejado</td><td class="value">{{ lead.desired_deadline }}</td></tr>
+        <tr><td class="label">Como conheceu</td><td class="value">{{ lead.referral_source|default:"—" }}</td></tr>
         <tr><td class="label">Recebido em</td><td class="value">{{ sent_at }}</td></tr>
       </table>
       <h2 class="section-title">Descrição</h2>
       <div class="message">{{ lead.description }}</div>
     </div>
-    <p class="footer">Lead #{{ lead.pk }} · Admin: {{ admin_url }}</p>
+    <p class="footer">Consentimento com a Política de Privacidade (versão {{ policy_version }}) em {{ sent_at }}. Este e-mail é o único registro do lead: o site não guarda os dados.</p>
   </body>
 </html>

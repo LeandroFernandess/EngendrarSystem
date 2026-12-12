@@ -3,9 +3,30 @@
    ========================================================================== */
 
 @layer base {
-  /* --- Document ------------------------------------------------------------ */
+  /* --- Document ------------------------------------------------------------
+     Large screens raise the root size in steps, so type, spacing and the
+     header (all in rem) keep their proportion instead of shrinking into the
+     middle of the screen. Steps, not vw, so browser zoom still enlarges text. */
   html {
     scroll-behavior: smooth;
+  }
+
+  @media (min-width: 1920px) {
+    html {
+      font-size: 106.25%;
+    }
+  }
+
+  @media (min-width: 2560px) {
+    html {
+      font-size: 118.75%;
+    }
+  }
+
+  @media (min-width: 3200px) {
+    html {
+      font-size: 131.25%;
+    }
   }
 
   body {

@@ -8,6 +8,7 @@ import PartnershipPlaceholder from "../components/scenes/PartnershipPlaceholder"
 import { maskPhone } from "../lib/contactValidation";
 import { maskCnpj } from "../lib/cnpj";
 import { postJson } from "../lib/api";
+import { SERVICE_OPTIONS } from "../lib/services";
 import {
   loadStates,
   STATES_FALLBACK,
@@ -31,16 +32,6 @@ import ButtonFace from "../components/ButtonFace";
 const PartnershipScene = lazy(
   () => import("../components/scenes/PartnershipScene"),
 );
-
-/**
- * "Seja um cliente" (RF-10): lead form with mirrored validation, progress
- * mask, visible counter, focus on the first invalid field, sessionStorage
- * draft (RF-10: preserved when the visitor opens the privacy policy) and
- * the WhatsApp CTA with `origem=seja-cliente` (RF-09).
- *
- * The honeypot field `website` is a hidden input; bots filling it get the
- * identical success (server-side, nothing is recorded).
- */
 
 const EMPTY: LeadValues = {
   cnpj: "",
@@ -72,27 +63,6 @@ const SEGMENTS: Array<[string, string]> = [
   ["other", "Outro"],
 ];
 
-const SERVICES: Array<[string, string]> = [
-  [
-    "mechanical_design",
-    "Desenvolvimento de projetos mecânicos, máquinas e dispositivos",
-  ],
-  ["modeling_detailing", "Modelagem 3D e detalhamento técnico para fabricação"],
-  [
-    "components_assemblies",
-    "Desenvolvimento de componentes e conjuntos mecânicos",
-  ],
-  ["steel_structures", "Projetos e documentação de estruturas metálicas"],
-  [
-    "bom_documentation",
-    "Elaboração de listas de materiais e documentação técnica",
-  ],
-  [
-    "technical_support",
-    "Apoio técnico às equipes de engenharia e manutenção industrial",
-  ],
-];
-
 const DEADLINES: Array<[string, string]> = [
   ["urgent", "Até 15 dias"],
   ["days_30", "Até 30 dias"],
@@ -115,7 +85,10 @@ const DRAFT_KEY = "lead-draft";
 
 /**
  * "Seja um cliente" page (RF-10): lead form with mirrored validation, IBGE
- * localities and a session draft, beside the WhatsApp aside.
+ * localities, a sessionStorage draft preserved when the visitor opens the
+ * privacy policy, focus on the first invalid field and the WhatsApp CTA with
+ * `origem=seja-cliente` (RF-09). The honeypot field `website` is hidden; bots
+ * that fill it get the identical success without anything being sent.
  */
 export default function BecomeClient() {
   const [values, setValues] = useState<LeadValues>(() => {
@@ -123,7 +96,7 @@ export default function BecomeClient() {
       const draft = sessionStorage.getItem(DRAFT_KEY);
       if (draft) return { ...EMPTY, ...(JSON.parse(draft) as LeadValues) };
     } catch {
-      // Corrupt draft is ignored.
+      return EMPTY;
     }
     return EMPTY;
   });
@@ -159,7 +132,7 @@ export default function BecomeClient() {
       if (isBlank) sessionStorage.removeItem(DRAFT_KEY);
       else sessionStorage.setItem(DRAFT_KEY, JSON.stringify(values));
     } catch {
-      // Storage full/unavailable: keep going without the draft.
+      return;
     }
   }, [values]);
 
@@ -215,7 +188,7 @@ export default function BecomeClient() {
       try {
         sessionStorage.removeItem(DRAFT_KEY);
       } catch {
-        // ignore
+        return;
       }
       return;
     }
@@ -228,8 +201,8 @@ export default function BecomeClient() {
   const descriptionCount = values.description.length;
   const sending = status.kind === "sending";
 
-  const textField = (
-    name: keyof LeadValues,
+  const textField = <K extends keyof LeadValues>(
+    name: K,
     label: string,
     options: {
       type?: string;
@@ -237,6 +210,8 @@ export default function BecomeClient() {
       autoComplete?: string;
       placeholder?: string;
       onBeforeChange?: (value: string) => string;
+      /** Id of a note that describes the field, read before its error. */
+      describedBy?: string;
     } = {},
   ) => (
     <div className="field">
@@ -261,13 +236,15 @@ export default function BecomeClient() {
           setField(
             name,
             (options.onBeforeChange?.(event.target.value) ??
-              event.target.value) as never,
+              event.target.value) as LeadValues[K],
           )
         }
         maxLength={options.maxLength}
         autoComplete={options.autoComplete}
         placeholder={options.placeholder}
-        aria-describedby={`lead-${name}-error`}
+        aria-describedby={[options.describedBy, `lead-${name}-error`]
+          .filter(Boolean)
+          .join(" ")}
         aria-invalid={errors[name] ? true : undefined}
       />
       <span className="field-error" id={`lead-${name}-error`} role="alert">
@@ -276,8 +253,8 @@ export default function BecomeClient() {
     </div>
   );
 
-  const selectField = (
-    name: keyof LeadValues,
+  const selectField = <K extends keyof LeadValues>(
+    name: K,
     label: string,
     choices: Array<[string, string]>,
   ) => (
@@ -289,7 +266,9 @@ export default function BecomeClient() {
         id={`lead-${name}`}
         name={name}
         value={String(values[name] ?? "")}
-        onChange={(event) => setField(name, event.target.value as never)}
+        onChange={(event) =>
+          setField(name, event.target.value as LeadValues[K])
+        }
         aria-describedby={`lead-${name}-error`}
         aria-invalid={errors[name] ? true : undefined}
       >
@@ -343,11 +322,6 @@ export default function BecomeClient() {
           onSubmit={handleSubmit}
           noValidate
         >
-          <p className="form-notice">
-            Os dados preenchidos abaixo servem para facilitar o nosso contato e
-            identificar a sua necessidade com precisão.
-          </p>
-          {/* Honeypot (RF-10): hidden from real users; empty on legitimate sends. */}
           <div aria-hidden="true" className="hp-field">
             <label htmlFor="lead-website">Website</label>
             <input
@@ -370,6 +344,7 @@ export default function BecomeClient() {
                 autoComplete: "off",
                 placeholder: "00.000.000/0000-00",
                 onBeforeChange: maskCnpj,
+                describedBy: "lead-data-safety",
               })}
               {textField("legal_name", "Razão social", {
                 maxLength: LEGAL_NAME_MAX,
@@ -379,6 +354,24 @@ export default function BecomeClient() {
             {textField("trade_name", "Nome fantasia", {
               maxLength: TRADE_NAME_MAX,
             })}
+            <p className="data-safety" id="lead-data-safety">
+              <svg
+                className="data-safety__icon"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
+                <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+              </svg>
+              <span>
+                <strong>Seus dados estão seguros.</strong> O CNPJ e as demais
+                informações deste formulário não ficam guardados em nenhum
+                servidor ou banco de dados do site: seguem por conexão
+                criptografada direto para a equipe da Engendrar e servem só para
+                responder à sua solicitação.
+              </span>
+            </p>
           </fieldset>
 
           <fieldset className="form-group">
@@ -404,7 +397,6 @@ export default function BecomeClient() {
                 onBeforeChange: maskPhone,
               })}
             </div>
-            {/* UF first: the city list (IBGE) depends on it. */}
             <div className="form__row form__row--location">
               <div className="field">
                 <label htmlFor="lead-state">
@@ -489,7 +481,7 @@ export default function BecomeClient() {
                 Serviços de interesse <span className="req">*</span>
               </legend>
               <div className="form__choices">
-                {SERVICES.map(([code, label]) => (
+                {SERVICE_OPTIONS.map(([code, label]) => (
                   <label key={code} className="choice">
                     <input
                       type="checkbox"
@@ -662,8 +654,6 @@ export default function BecomeClient() {
             aria-live="polite"
             data-kind={status.kind ?? undefined}
           >
-            {/* While sending, the button already shows "Enviando…": announce it
-              to screen readers only, so it is not shown twice. */}
             {status.kind === "sending" ? (
               <span className="visually-hidden">{status.text}</span>
             ) : (
