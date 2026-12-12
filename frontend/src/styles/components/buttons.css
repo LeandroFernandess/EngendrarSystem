@@ -70,6 +70,66 @@
     opacity: 0.7;
   }
 
+  /* --- Busy -------------------------------------------------------------------
+     While a request is in flight (aria-busy) the button keeps its full color,
+     a spinner turns beside the label and a bar sweeps along its bottom edge,
+     so the wait reads as work in progress and not as a dead control. With
+     reduced motion the spinner holds still and the bar stays full width. */
+  .btn-primary[aria-busy="true"] {
+    opacity: 1;
+  }
+
+  .btn-primary[aria-busy="true"]::before {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    width: 40%;
+    height: 3px;
+    background: currentColor;
+    content: "";
+    opacity: 0.45;
+    pointer-events: none;
+    animation: btn-progress var(--duration-progress) var(--ease-in-out) infinite;
+  }
+
+  .btn-spinner {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    flex: none;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: btn-spin var(--duration-spin) linear infinite;
+  }
+
+  @keyframes btn-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @keyframes btn-progress {
+    from {
+      transform: translateX(-100%);
+    }
+
+    to {
+      transform: translateX(250%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn-primary[aria-busy="true"]::before {
+      width: 100%;
+      animation: none;
+    }
+
+    .btn-spinner {
+      animation: none;
+    }
+  }
+
   /* The outline is an inset ring, so the fill layer covers it on hover. */
   .btn-outline {
     --btn-bg: transparent;
@@ -166,6 +226,18 @@
   .btn-primary:disabled .btn-fx__fill,
   .btn-primary:disabled .btn-label__clone {
     display: none;
+  }
+
+  /* A button disabled under the cursor (a form being sent) keeps the hover
+     values GSAP left inline: the label rolled out and the fill color behind
+     it. The resting look wins while it is disabled, so the label stays in
+     view on the button's own color. */
+  .btn-primary:disabled[data-filled] {
+    background: var(--btn-bg);
+  }
+
+  .btn-primary:disabled .btn-label__text {
+    transform: none !important;
   }
 
   /* Once the fill is complete (data-filled, set by the hover hook) the button's

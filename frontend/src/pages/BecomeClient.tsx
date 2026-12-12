@@ -109,6 +109,7 @@ export default function BecomeClient() {
     text: "",
   });
   const formRef = useRef<HTMLFormElement>(null);
+  const inFlight = useRef(false);
   const [panelSlot, setPanelSlot] = useState<HTMLElement | null>(null);
   const [states, setStates] = useState<StateOption[]>(STATES_FALLBACK);
 
@@ -151,6 +152,7 @@ export default function BecomeClient() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (inFlight.current) return;
     const found = validateLead(values);
     setErrors(found);
     const firstInvalid = (Object.keys(found) as Array<keyof LeadValues>)[0];
@@ -162,6 +164,7 @@ export default function BecomeClient() {
       return;
     }
     setStatus({ kind: "sending", text: "Enviando…" });
+    inFlight.current = true;
     const result = await postJson("/api/leads/", {
       cnpj: values.cnpj,
       legal_name: values.legal_name.trim(),
@@ -181,6 +184,8 @@ export default function BecomeClient() {
       referral_source: values.referral_source,
       privacy_consent: values.privacy_consent,
       website: "",
+    }).finally(() => {
+      inFlight.current = false;
     });
     if (result.ok) {
       setStatus({ kind: "success", text: result.data.message });
@@ -320,6 +325,7 @@ export default function BecomeClient() {
           ref={formRef}
           className="form lead-form"
           onSubmit={handleSubmit}
+          aria-busy={sending || undefined}
           noValidate
         >
           <div aria-hidden="true" className="hp-field">
@@ -642,8 +648,15 @@ export default function BecomeClient() {
             type="submit"
             className="btn-primary form__submit"
             disabled={sending}
+            aria-busy={sending || undefined}
           >
-            <ButtonFace>
+            <ButtonFace
+              icon={
+                sending ? (
+                  <span className="btn-spinner" aria-hidden="true" />
+                ) : undefined
+              }
+            >
               {sending ? "Enviando…" : "Enviar solicitação"}
             </ButtonFace>
           </button>

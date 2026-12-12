@@ -79,4 +79,6 @@
   --duration-modal-in: 320ms; /* project modal, opening */
   --duration-modal-out: 200ms; /* project modal, closing */
   --duration-tab: 240ms; /* project modal, switching the media tab */
+  --duration-spin: 800ms; /* busy button, one turn of the spinner */
+  --duration-progress: 1400ms; /* busy button, one sweep of the progress bar */
 }

@@ -1,4 +1,10 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router";
@@ -299,10 +305,12 @@ describe("BecomeClient (RF-10)", () => {
     expect(screen.getByRole("radio", { name: "Pontual" })).not.toBeChecked();
   });
 
-  it("shows 'Enviando…' only once while sending", async () => {
+  it("shows a busy button and sends only once while sending", async () => {
     const user = userEvent.setup();
     let release: (response: Response) => void = () => undefined;
-    stubNetwork(() => new Promise((resolve) => (release = resolve)));
+    const fetchMock = stubNetwork(
+      () => new Promise((resolve) => (release = resolve)),
+    );
     renderPage();
     await fillValidForm(user);
     await user.click(
@@ -319,11 +327,22 @@ describe("BecomeClient (RF-10)", () => {
           !node.closest('[aria-hidden="true"]'),
       );
     expect(visible).toHaveLength(1);
+    const busy = screen.getByRole("button", { name: "Enviando…" });
+    expect(busy).toHaveAttribute("aria-busy", "true");
+    expect(busy.querySelector(".btn-spinner")).not.toBeNull();
+    const form = busy.closest("form");
+    expect(form).toHaveAttribute("aria-busy", "true");
+    fireEvent.submit(form!);
+    fireEvent.submit(form!);
+    expect(leadCalls(fetchMock)).toHaveLength(1);
     release(
       new Response(JSON.stringify({ ok: true, message: SUCCESS }), {
         status: 201,
       }),
     );
     expect(await screen.findByText(SUCCESS)).toBeInTheDocument();
+    const idle = screen.getByRole("button", { name: "Enviar solicitação" });
+    expect(idle).not.toHaveAttribute("aria-busy");
+    expect(idle.querySelector(".btn-spinner")).toBeNull();
   }, 15_000);
 });

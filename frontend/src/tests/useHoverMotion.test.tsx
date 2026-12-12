@@ -237,6 +237,23 @@ describe("hover motion (RF-14)", () => {
     expect(gsap.getTweensOf([fill, text, clone])).toHaveLength(0);
   });
 
+  it("resets a button disabled under the cursor when the cursor leaves", async () => {
+    render(<Page />);
+    const button = screen.getByRole("button", { name: "Desativado" });
+    button.removeAttribute("disabled");
+    giveBox(button);
+    pointer(button, "pointerenter", 102, 124);
+    const { text } = parts(button);
+    await waitFor(() => expect(gsap.getProperty(text, "yPercent")).toBe(-100), {
+      timeout: 1_500,
+    });
+    button.setAttribute("disabled", "");
+    pointer(button, "pointerleave", 102, 200);
+    await waitFor(() => expect(gsap.getProperty(text, "yPercent")).toBe(0), {
+      timeout: 1_500,
+    });
+  });
+
   it("ignores touch pointers: no hover sticks after a tap", () => {
     render(<Page />);
     const button = screen.getByRole("link", { name: "Quero ser cliente" });
@@ -598,7 +615,7 @@ describe("fill covers the border at the end of the hover (RF-14)", () => {
     expect(button).not.toHaveAttribute("data-filled");
   });
 
-  it("paints the resting background and the ring in the fill color once filled", () => {
+  it("paints the background and the ring in the fill color once filled, unless disabled", () => {
     const css = readFileSync(
       path.resolve(
         path.dirname(fileURLToPath(import.meta.url)),
@@ -609,9 +626,10 @@ describe("fill covers the border at the end of the hover (RF-14)", () => {
     const bodies = [...css.matchAll(/\[data-filled\]\s*\{([^}]*)\}/g)].map(
       (match) => match[1],
     );
-    expect(bodies).toHaveLength(2);
-    expect(bodies[0]).toMatch(/background:\s*var\(--btn-fill\)/);
-    expect(bodies[1]).toMatch(
+    expect(bodies).toHaveLength(3);
+    expect(bodies[0]).toMatch(/background:\s*var\(--btn-bg\)/);
+    expect(bodies[1]).toMatch(/background:\s*var\(--btn-fill\)/);
+    expect(bodies[2]).toMatch(
       /box-shadow:\s*inset 0 0 0 2px var\(--btn-fill\)/,
     );
   });

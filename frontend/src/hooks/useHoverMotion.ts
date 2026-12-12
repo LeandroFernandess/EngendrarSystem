@@ -260,7 +260,9 @@ export function useHoverMotion(): void {
         source: "pointer" | "focus" = "pointer",
       ) => {
         if (element.matches(BUTTONS)) {
-          if (!isDisabled(element)) playButton(element, direction, edge);
+          if (direction === "out" || !isDisabled(element)) {
+            playButton(element, direction, edge);
+          }
         } else if (element.matches(DOTS)) {
           if (!isDisabled(element)) playDot(element, direction, source);
         } else if (element.matches(NAV_LINKS)) {
