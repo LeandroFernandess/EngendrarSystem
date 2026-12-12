@@ -1,9 +1,9 @@
-"""Client IP identification behind Traefik (RNF-07, RNF-08, D-07).
+"""Client IP identification behind a reverse proxy (RNF-07, RNF-08, D-07).
 
-The client IP is the **last** value of ``X-Forwarded-For`` appended by
-Traefik (only the trusted proxy may set this header; the Traefik config
-restricts ``forwardedHeaders.trustedIPs``). It is never stored in plain
-text: forms persist only a salted SHA-256 hash (RNF-08).
+The client IP is the **last** value of ``X-Forwarded-For``, the one appended
+by the reverse proxy in front of the app; without a proxy that appends it,
+the header is client-controlled and ``REMOTE_ADDR`` is the real address. The
+IP is never stored: its salted SHA-256 hash is only the rate-limit key (RNF-08).
 """
 
 import hashlib
@@ -23,6 +23,6 @@ def get_client_ip(request: HttpRequest) -> str:
 
 
 def hash_ip(ip: str) -> str:
-    """Hash ``ip + IP_HASH_SALT`` with SHA-256 (RNF-08: IPs are stored only hashed)."""
+    """Hash ``ip + IP_HASH_SALT`` with SHA-256 (RNF-08: the IP itself is never kept)."""
     salt = settings.IP_HASH_SALT
     return hashlib.sha256((ip + salt).encode("utf-8")).hexdigest()

@@ -1,19 +1,9 @@
 /**
- * Client-side validation of the contact form (RF-08) — mirrors
- * `contacts/forms.py` exactly; the server stays the source of truth.
+ * Shared e-mail and phone helpers for the lead form (RF-08, RF-10). The
+ * server (`contacts/forms.py`, `leads/forms.py`) stays the source of truth.
  */
 
-export const MESSAGE_MAX = 500;
-export const COMPANY_MAX = 120;
-
-export interface ContactValues {
-  company: string;
-  phone: string;
-  email: string;
-  message: string;
-}
-
-/** Keeps only the digits (same normalization as the server). */
+/** Keeps only the digits, the same normalization the server applies. */
 export function onlyDigits(value: string): string {
   return (value || "").replace(/\D+/g, "");
 }
@@ -60,50 +50,6 @@ const DISPOSABLE_DOMAINS = new Set([
   "domain.com",
   "seuemail.com",
 ]);
-
-/**
- * Checks whether the value has a control character (U+0000-U+001F or U+007F).
- */
-function hasControlChars(value: string): boolean {
-  // eslint-disable-next-line no-control-regex
-  return /[\x00-\x1f\x7f]/.test(value);
-}
-
-export type ContactErrors = Partial<Record<keyof ContactValues, string>>;
-
-/** Validates every field and returns per-field error messages (empty = ok). */
-export function validateContact(values: ContactValues): ContactErrors {
-  const errors: ContactErrors = {};
-
-  const company = values.company.trim();
-  if (
-    !company ||
-    company.length < 2 ||
-    company.length > COMPANY_MAX ||
-    hasControlChars(company)
-  ) {
-    errors.company = "Informe uma empresa ou nome válido.";
-  }
-
-  const digits = onlyDigits(values.phone);
-  if (!digits) {
-    errors.phone = "Telefone é obrigatório.";
-  } else if (digits.length < 10 || digits.length > 11) {
-    errors.phone = "Telefone inválido. Use o formato (31) 9 1234-1234.";
-  }
-
-  {
-    const [valid, message] = validateContactEmail(values.email);
-    if (!valid) errors.email = message;
-  }
-
-  const message = values.message.trim();
-  if (!message || message.length < 5 || message.length > MESSAGE_MAX) {
-    errors.message = `Mensagem inválida (máximo ${MESSAGE_MAX} caracteres).`;
-  }
-
-  return errors;
-}
 
 /**
  * Checks an e-mail: format, 254-char cap and disposable rejection. Returns

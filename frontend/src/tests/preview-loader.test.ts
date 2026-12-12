@@ -50,7 +50,7 @@ function deferredViewer(): DeferredViewer {
 /** Creates a card element with a model URL, as rendered by ProjectCard. */
 function makeCard(index: number): HTMLElement {
   const el = document.createElement("div");
-  el.dataset.cardModel = `/media/projects/${index}/model.glb`;
+  el.dataset.cardModel = `/static/projects/${index}/model.glb`;
   return el;
 }
 

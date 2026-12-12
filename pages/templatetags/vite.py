@@ -75,10 +75,9 @@ def _render_manifest_assets(manifest: Manifest) -> str:
         return mark_safe(f'<!-- vite manifest: no "{ENTRY}" entry -->')
 
     tags: list[str] = []
-    # Preload imported chunks so the browser fetches them early.
     for chunk in chunks:
         tags.append(f'<link rel="modulepreload" href="{_static_url(chunk["file"])}">')
-    for css_file in dict.fromkeys(css_files):  # de-duplicate, keep order
+    for css_file in dict.fromkeys(css_files):
         tags.append(f'<link rel="stylesheet" href="{_static_url(css_file)}">')
     tags.append(f'<script type="module" src="{_static_url(entry["file"])}"></script>')
     return mark_safe("\n".join(tags))
@@ -136,7 +135,7 @@ def vite_assets(context: template.Context) -> str:
     if not manifest_path.exists():
         return mark_safe(
             "<!-- vite build not found: run `npm --prefix frontend run build` "
-            "and restart the app container (collectstatic) -->"
+            "and run `manage.py collectstatic` -->"
         )
     manifest: Manifest = json.loads(manifest_path.read_text())
     return _render_manifest_assets(manifest)

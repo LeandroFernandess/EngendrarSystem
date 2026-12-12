@@ -3,9 +3,11 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import gsap from "gsap";
+import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ButtonFace from "../components/ButtonFace";
 import DotFace from "../components/DotFace";
+import Footer from "../components/Footer";
 import { entryEdge, useHoverMotion } from "../hooks/useHoverMotion";
 
 const BOX = { left: 100, top: 100, width: 200, height: 48 } as DOMRect;
@@ -306,6 +308,36 @@ describe("hover motion (RF-14)", () => {
     expect(line.style.transformOrigin).toBe("0% 50%");
   });
 
+  it("draws the accent underline of the footer link and fills the LinkedIn circle", async () => {
+    render(
+      <MemoryRouter>
+        <Page />
+        <Footer />
+      </MemoryRouter>,
+    );
+    const link = screen.getByRole("link", { name: "Política de Privacidade" });
+    giveBox(link, { left: 100, top: 20, width: 160, height: 44 } as DOMRect);
+    pointer(link, "pointerenter", 102, 42);
+    const line = link.querySelector<HTMLElement>(".site-footer__underline")!;
+    await waitFor(() => expect(gsap.getProperty(line, "scaleX")).toBe(1), {
+      timeout: 1_500,
+    });
+    expect(line.style.transformOrigin).toBe("0% 50%");
+
+    const linkedin = screen.getByRole("link", {
+      name: "LinkedIn de Rhenan Ferreira",
+    });
+    pointer(linkedin, "pointerenter", 0, 0);
+    const fill = linkedin.querySelector<HTMLElement>(".dot-fill")!;
+    await waitFor(() => expect(gsap.getProperty(fill, "scale")).toBe(1), {
+      timeout: 1_500,
+    });
+    pointer(linkedin, "pointerleave", 0, 0);
+    await waitFor(() => expect(gsap.getProperty(fill, "scale")).toBe(0.6), {
+      timeout: 1_500,
+    });
+  });
+
   it("does not draw the hover underline on the current page link", () => {
     render(<Page />);
     const link = screen.getByRole("link", { name: "Início" });
@@ -455,6 +487,20 @@ describe("round controls (RF-14)", () => {
     const { button, fill } = dot("Etapa 2");
     pointer(button, "pointerenter", 10, 10);
     expect(gsap.getTweensOf(fill)).toHaveLength(0);
+  });
+
+  it("clears the hover of a step clicked into the current one, once the cursor leaves", async () => {
+    render(<Page />);
+    const { button, fill, on } = dot("Etapa 1");
+    pointer(button, "pointerenter", 10, 10);
+    await idle(fill, on);
+    expect(gsap.getProperty(fill, "autoAlpha")).toBe(1);
+    button.setAttribute("aria-current", "step");
+    pointer(button, "pointerleave", 50, 50);
+    await idle(fill, on);
+    button.removeAttribute("aria-current");
+    expect(gsap.getProperty(fill, "autoAlpha")).toBe(0);
+    expect(gsap.getProperty(on, "autoAlpha")).toBe(0);
   });
 
   it("leaves no tween behind after entering and leaving fast", async () => {

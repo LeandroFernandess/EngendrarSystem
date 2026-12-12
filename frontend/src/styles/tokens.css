@@ -12,6 +12,7 @@
   --color-bg: #f3efe9; /* --bg */
   --color-surface: #ffffff; /* --bg-elev */
   --color-surface-soft: #ece5da; /* --bg-soft */
+  --color-mask: #ffffff; /* SVG mask gradients (opaque white keeps the mask) */
   --color-ink-900: #11161b; /* --bg-dark (dark backgrounds, hero) */
   --color-ink-800: #1a2026; /* --bg-dark-soft */
   --color-fg: #111111; /* --fg (body text) */
@@ -47,8 +48,9 @@
   --shadow-md: 0 14px 32px rgba(17, 22, 27, 0.18); /* floating button */
 
   /* Layout */
-  --container-site: 1220px; /* --maxw */
-  --spacing-header: 100px; /* --header-h */
+  /* 1220px up to ~1600px screens, then 76% of the screen. */
+  --container-site: clamp(76.25rem, 76vw, 160rem);
+  --spacing-header: 6.25rem; /* 100px at the default size; grows with the root size */
   --breakpoint-3xl: 1920px;
 
   /* Motion, from --transition: 0.25s ease */
@@ -65,9 +67,15 @@
   --duration-press: 160ms; /* press feedback */
   --duration-hover-in: 350ms; /* hover fill, entering */
   --duration-hover-out: 250ms; /* hover fill, leaving */
-  --duration-route-out: 220ms; /* route bands cover the page */
-  --duration-route-in: 400ms; /* route bands reveal the page */
+  --duration-route-out: 240ms; /* route change, the old page fades out */
+  --duration-route-in: 560ms; /* route change, the new page rises in */
   --duration-scene-step: 2400ms; /* one step of the 2.5D scene autoplay */
+  --duration-scene-part-in: 450ms; /* a piece entering the scene */
+  --duration-scene-part-out: 250ms; /* a piece leaving the scene */
+  --duration-scene-line: 700ms; /* a connector being drawn */
+  --duration-scene-badge: 200ms; /* a badge or package appearing */
+  --duration-scene-pack: 900ms; /* a package travelling a connector */
+  --duration-scene-hold: 1100ms; /* the scene holding a finished step */
   --duration-modal-in: 320ms; /* project modal, opening */
   --duration-modal-out: 200ms; /* project modal, closing */
   --duration-tab: 240ms; /* project modal, switching the media tab */

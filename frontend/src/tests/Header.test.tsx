@@ -14,15 +14,10 @@ function renderHeader(route: string) {
 }
 
 describe("Header (RF-01)", () => {
-  it("renders the four nav items in the defined order (no Contato)", () => {
+  it("renders the three nav items in the defined order (no Contato)", () => {
     renderHeader("/");
     const labels = NAV_ITEMS.map((item) => item.label);
-    expect(labels).toEqual([
-      "Início",
-      "Projetos",
-      "Central técnica",
-      "Seja um cliente",
-    ]);
+    expect(labels).toEqual(["Início", "Projetos", "Seja um cliente"]);
     expect(
       screen.queryByRole("link", { name: "Contato" }),
     ).not.toBeInTheDocument();
@@ -54,7 +49,7 @@ describe("Header (RF-01)", () => {
   });
 
   it("home item is not active on a nested route", () => {
-    renderHeader("/central-tecnica");
+    renderHeader("/projetos/garfo-paleteiro");
     expect(screen.getByRole("link", { name: "Início" })).not.toHaveAttribute(
       "aria-current",
     );

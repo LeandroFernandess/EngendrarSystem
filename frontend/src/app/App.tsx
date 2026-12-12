@@ -2,7 +2,6 @@ import { Navigate, Route, Routes } from "react-router";
 import Layout from "./Layout";
 import Home from "../pages/Home";
 import Projects from "../pages/Projects";
-import TechnicalCenter from "../pages/TechnicalCenter";
 import BecomeClient from "../pages/BecomeClient";
 import Privacy from "../pages/Privacy";
 import NotFound from "../pages/NotFound";
@@ -18,7 +17,6 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/projetos" element={<Projects />} />
         <Route path="/projetos/:slug" element={<Projects />} />
-        <Route path="/central-tecnica" element={<TechnicalCenter />} />
         <Route
           path="/contato"
           element={<Navigate to="/seja-cliente" replace />}

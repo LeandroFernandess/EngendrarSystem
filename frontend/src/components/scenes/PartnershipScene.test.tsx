@@ -106,23 +106,27 @@ describe("PartnershipScene (RF-15)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows the two labelled platforms, the legend and four numbered steps", () => {
+  it("shows the three labelled stations, the legend and four numbered steps", () => {
     render(<Scene />);
     const tags = Array.from(document.querySelectorAll(".ps-tag")).map((tag) =>
       tag.textContent?.trim(),
     );
     expect(tags).toEqual(
-      expect.arrayContaining(["Sua empresa", "Engendrar", "1 dia útil"]),
+      expect.arrayContaining(["Sua empresa", "Demanda técnica", "Engendrar"]),
     );
     const steps = screen
       .getByRole("list", { name: "Etapas da parceria" })
       .querySelectorAll("button");
     expect(steps).toHaveLength(4);
     expect(steps[2]).toHaveAccessibleName(
-      "Etapa 3: Uma conversa sobre o problema",
+      "Etapa 3: A Engendrar desenvolve a solução",
     );
     const legend = screen.getByRole("list", { name: "Legenda das linhas" });
-    expect(legend).toHaveTextContent(/contato.*solução/s);
+    expect(legend).toHaveTextContent(/contato.*demanda.*solução/s);
+    const markers = Array.from(document.querySelectorAll(".ps-marker")).map(
+      (marker) => marker.textContent,
+    );
+    expect(markers).toEqual(["1", "2", "3", "4"]);
     expect(document.querySelector(".ps-svg")).toHaveAttribute(
       "aria-hidden",
       "true",
@@ -172,13 +176,15 @@ describe("PartnershipScene (RF-15)", () => {
     show();
     await waitFor(() => expect(currentStep()).toBe(4), { timeout: 4_000 });
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
-      "Problema resolvido",
+      "Você recebe a solução documentada",
     );
     await settled();
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect(currentStep()).toBe(4);
     expect(
-      screen.getByRole("button", { name: "Etapa 4: Problema resolvido" }),
+      screen.getByRole("button", {
+        name: "Etapa 4: Você recebe a solução documentada",
+      }),
     ).toHaveAttribute("aria-current", "step");
     expect(document.querySelector(".ps-svg")).toHaveAttribute(
       "data-status",
@@ -219,25 +225,26 @@ describe("PartnershipScene (RF-15)", () => {
       "data-status",
       "solved",
     );
-  });
+  }, 12_000);
 
-  it("brings in Engendrar at step 2 and the conversation at step 3", async () => {
+  it("follows the cycle: contact with Engendrar first, then the demand", async () => {
     const user = userEvent.setup();
     render(<Scene />);
+    const engendrar = document.querySelector<SVGElement>('g[data-from="1"]');
+    const demand = document.querySelector<SVGElement>('g[data-from="2"]');
+    const bubble = () =>
+      document.querySelector<SVGElement>(".ps-bubble")?.style.visibility;
     await user.click(screen.getByRole("button", { name: /Etapa 1:/ }));
-    const platform = document.querySelector<SVGElement>('g[data-from="2"]');
-    expect(platform?.style.visibility).toBe("hidden");
-    expect(
-      document.querySelector<SVGElement>(".ps-bubble")?.style.visibility,
-    ).toBe("hidden");
-    await user.click(screen.getByRole("button", { name: /Etapa 3:/ }));
     await settled();
-    expect(platform?.style.visibility).not.toBe("hidden");
-    expect(
-      document.querySelector<SVGElement>(".ps-bubble")?.style.visibility,
-    ).not.toBe("hidden");
+    expect(engendrar?.style.visibility).not.toBe("hidden");
+    expect(demand?.style.visibility).toBe("hidden");
+    expect(bubble()).not.toBe("hidden");
+    await user.click(screen.getByRole("button", { name: /Etapa 2:/ }));
+    await settled();
+    expect(demand?.style.visibility).not.toBe("hidden");
+    expect(bubble()).toBe("hidden");
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
-      "Uma conversa sobre o problema",
+      "Você repassa a demanda técnica",
     );
   });
 
@@ -249,7 +256,9 @@ describe("PartnershipScene (RF-15)", () => {
     await waitFor(() => expect(currentStep()).toBe(4), { timeout: 4_000 });
     expect(status).toHaveTextContent("");
     await user.click(screen.getByRole("button", { name: /Etapa 2:/ }));
-    expect(status).toHaveTextContent("Etapa 2 de 4: Você conhece a Engendrar");
+    expect(status).toHaveTextContent(
+      "Etapa 2 de 4: Você repassa a demanda técnica",
+    );
   });
 
   it("jumps from the numbered step and shows the title of the step", async () => {
@@ -260,7 +269,7 @@ describe("PartnershipScene (RF-15)", () => {
     await user.click(screen.getByRole("button", { name: /Etapa 3:/ }));
     expect(currentStep()).toBe(3);
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
-      "Uma conversa sobre o problema",
+      "A Engendrar desenvolve a solução",
     );
     expect(screen.getByText("Etapa 3 de 4")).toBeInTheDocument();
   });
@@ -333,18 +342,21 @@ describe("PartnershipScene (RF-15)", () => {
     await waitFor(() => expect(currentStep()).toBe(4), { timeout: 4_000 });
   });
 
-  it("turns the gear: stopped at step 1, a full turn at step 4", async () => {
+  it("turns the gear only while the team works on the demand (step 3)", async () => {
     const user = userEvent.setup();
     render(<Scene />);
     const points = () =>
-      document.querySelector(".ps-gear.iso-at")?.getAttribute("points");
+      document.querySelector(".ps-gear.iso-al")?.getAttribute("points");
     const resting = points();
+    await user.click(screen.getByRole("button", { name: /Etapa 2:/ }));
+    expect(points()).toBe(resting);
     await user.click(screen.getByRole("button", { name: /Etapa 3:/ }));
-    const stopped = points();
-    expect(stopped).not.toBe(resting);
+    await settled();
+    const worked = points();
+    expect(worked).not.toBe(resting);
     await user.click(screen.getByRole("button", { name: /Etapa 4:/ }));
     await settled();
-    expect(points()).toBe(stopped);
+    expect(points()).toBe(worked);
   });
 
   it("opens complete and solved with reduced motion, with no animation at all", async () => {

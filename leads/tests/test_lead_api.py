@@ -2,13 +2,12 @@
 
 import json
 from collections.abc import Mapping
+from unittest import mock
 
 from django.conf import settings
 from django.core import mail
 from django.core.cache import cache
-from django.test import Client, TestCase
-
-from leads.models import Lead, Status
+from django.test import Client, SimpleTestCase, override_settings
 
 VALID = {
     "cnpj": "11.222.333/0001-81",
@@ -32,11 +31,11 @@ VALID = {
 }
 
 
-class LeadApiBase(TestCase):
+class LeadApiBase(SimpleTestCase):
     """Client with CSRF checks and helpers to post leads."""
 
     def setUp(self):
-        """Create a CSRF-enforcing client and services; clear the rate-limit cache."""
+        """Create a CSRF-enforcing client; clear the rate-limit cache."""
         cache.clear()
         self.client = Client(enforce_csrf_checks=True)
         self.client.defaults["HTTP_X_FORWARDED_FOR"] = "201.44.10.2"
@@ -63,37 +62,33 @@ class LeadApiBase(TestCase):
 class LeadApiTests(LeadApiBase):
     """POST /api/leads/: every RF-10 acceptance criterion."""
 
-    def test_valid_lead_with_numeric_cnpj_is_created(self):
-        """Valid lead with numeric CNPJ is created."""
+    def test_valid_lead_with_numeric_cnpj_is_emailed(self):
+        """A valid lead with a numeric CNPJ goes to the team by e-mail."""
         response = self.post_lead(VALID)
         self.assertEqual(response.status_code, 201)
         self.assertEqual(
             response.json()["message"],
             "Recebemos sua solicitação. Entraremos em contato em até 1 dia útil.",
         )
-        lead = Lead.objects.get()
-        self.assertEqual(lead.cnpj, "11222333000181")
-        self.assertEqual(lead.status, Status.NEW)
-        self.assertEqual(lead.privacy_policy_version, settings.PRIVACY_POLICY_VERSION)
-        self.assertIsNotNone(lead.privacy_consent_at)
-        self.assertEqual(len(lead.source_ip_hash), 64)
-        self.assertEqual(
-            list(lead.services.values_list("code", flat=True).order_by("code")),
-            ["mechanical_design", "modeling_detailing"],
-        )
+        self.assertEqual(len(mail.outbox), 1)
+        body = mail.outbox[0].body
+        self.assertIn("11.222.333/0001-81", body)
+        self.assertIn("Desenvolvimento de projetos mecânicos, máquinas e dispositivos", body)
+        self.assertIn("Modelagem 3D e detalhamento técnico para fabricação", body)
+        self.assertIn(f"versão {settings.PRIVACY_POLICY_VERSION}", body)
 
-    def test_valid_alphanumeric_cnpj_is_stored_normalized(self):
-        """Valid alphanumeric CNPJ is stored normalized."""
+    def test_valid_alphanumeric_cnpj_is_sent_normalized(self):
+        """A valid alphanumeric CNPJ is accepted and shown with the mask."""
         response = self.post_lead({**VALID, "cnpj": "12.ABC.345/01DE-35"})
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(Lead.objects.get().cnpj, "12ABC34501DE35")
+        self.assertIn("12.ABC.345/01DE-35", mail.outbox[0].body)
 
     def test_wrong_check_digit_is_rejected(self):
         """Wrong check digit is rejected."""
         response = self.post_lead({**VALID, "cnpj": "11.222.333/0001-82"})
         self.assertEqual(response.status_code, 400)
         self.assertIn("cnpj", response.json()["fields"])
-        self.assertEqual(Lead.objects.count(), 0)
+        self.assertEqual(len(mail.outbox), 0)
 
     def test_all_same_characters_is_rejected(self):
         """All same characters is rejected."""
@@ -118,7 +113,7 @@ class LeadApiTests(LeadApiBase):
         response = self.post_lead({**VALID, "privacy_consent": False})
         self.assertEqual(response.status_code, 400)
         self.assertIn("privacy_consent", response.json()["fields"])
-        self.assertEqual(Lead.objects.count(), 0)
+        self.assertEqual(len(mail.outbox), 0)
 
     def test_free_email_provider_is_accepted(self):
         """Free email provider is accepted."""
@@ -126,12 +121,10 @@ class LeadApiTests(LeadApiBase):
         self.assertEqual(response.status_code, 201)
 
     def test_cell_phone_rules(self):
-        # 11 digits with a landline-shaped third digit is rejected (RF-10).
         """Area code and mobile rules of the phone field."""
         response = self.post_lead({**VALID, "phone": "(31) 1234-12345"})
         self.assertEqual(response.status_code, 400)
         self.assertIn("phone", response.json()["fields"])
-        # DDD starting with 0 is rejected.
         response = self.post_lead({**VALID, "phone": "(01) 9 1234-1234"})
         self.assertEqual(response.status_code, 400)
 
@@ -141,18 +134,26 @@ class LeadApiTests(LeadApiBase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("description", response.json()["fields"])
 
-    def test_honeypot_returns_success_without_recording(self):
-        """Honeypot returns success without recording."""
+    def test_honeypot_returns_success_without_sending(self):
+        """Honeypot returns success without sending anything."""
         response = self.post_lead({**VALID, "website": "http://spam.example"})
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(Lead.objects.count(), 0)
         self.assertEqual(len(mail.outbox), 0)
+
+    def test_email_failure_returns_503(self):
+        """When the provider fails the visitor gets 503 and can send again."""
+        with mock.patch(
+            "django.core.mail.EmailMultiAlternatives.send", side_effect=OSError("smtp down")
+        ):
+            response = self.post_lead(VALID)
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("Não conseguimos enviar", response.json()["error"])
 
     def test_missing_csrf_returns_403(self):
         """Missing CSRF returns 403."""
         response = self.post_lead(VALID, token=False)
         self.assertEqual(response.status_code, 403)
-        self.assertEqual(Lead.objects.count(), 0)
+        self.assertEqual(len(mail.outbox), 0)
 
     def test_wrong_method_returns_405(self):
         """Wrong method returns 405."""
@@ -188,6 +189,7 @@ class LeadApiTests(LeadApiBase):
         )
         self.assertEqual(response.status_code, 413)
 
+    @override_settings(RATE_LIMIT_LEADS="5/h")
     def test_rate_limit_429_with_retry_after(self):
         """Past the limit the answer is 429 with Retry-After."""
         for _ in range(5):

@@ -5,7 +5,7 @@ import MobileNav from "./MobileNav";
 import ButtonFace from "./ButtonFace";
 
 /**
- * Fixed global header (RF-01): brand, exactly four nav items with
+ * Fixed global header (RF-01): brand, exactly three nav items with
  * aria-current, and the "Solicitar orçamento" CTA to /seja-cliente.
  * Collapses to the accessible MobileNav below 1024 px.
  */

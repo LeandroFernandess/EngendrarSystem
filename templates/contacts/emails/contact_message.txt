@@ -10,5 +10,4 @@ Mensagem:
 {{ message.message }}
 
 ---
-Mensagem #{{ message.pk }} · Respondida no Admin: {{ admin_url }}
-Este e-mail foi enviado automaticamente pelo site contato.engendrar@gmail.com.
+Este e-mail é o único registro da mensagem: o site não guarda os dados.

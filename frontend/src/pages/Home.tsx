@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import ButtonFace from "../components/ButtonFace";
 import HeroImage from "../components/HeroImage";
 import ServicesSection from "../components/ServicesSection";
+import { WHATSAPP_LINK } from "../lib/whatsapp";
 
 const DIFFERENTIALS = [
   {
@@ -55,7 +56,6 @@ const PARTNERS = [
 export default function Home() {
   return (
     <>
-      {/* 1. Hero: photo background, slogan and the two calls to action. */}
       <section
         className="on-dark home-hero"
         aria-label="Apresentação Engendrar"
@@ -82,11 +82,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {/* 2. Services (API with static fallback) */}
       <ServicesSection />
-
-      {/* 3. Target audience */}
       <section id="publico" className="shell section">
         <div className="audience">
           <div className="audience__intro">
@@ -106,8 +102,6 @@ export default function Home() {
           </ul>
         </div>
       </section>
-
-      {/* 4. Partnerships */}
       <section id="parcerias" className="partners">
         <div className="shell section partners__grid">
           <div>
@@ -130,8 +124,6 @@ export default function Home() {
           </ul>
         </div>
       </section>
-
-      {/* 5. Differentials */}
       <section id="diferenciais" className="shell section">
         <h2 className="scroll-text section-title">Diferenciais</h2>
         <ul className="differentials">
@@ -143,8 +135,6 @@ export default function Home() {
           ))}
         </ul>
       </section>
-
-      {/* 6. Commitment */}
       <section id="compromisso" className="on-dark commitment">
         <div className="shell section commitment__grid">
           <h2 className="scroll-text commitment__label">Compromisso</h2>
@@ -155,8 +145,6 @@ export default function Home() {
           </p>
         </div>
       </section>
-
-      {/* 7. Final call to action */}
       <section className="shell section">
         <div className="on-accent final-cta">
           <h2 className="scroll-text final-cta__title">
@@ -166,8 +154,11 @@ export default function Home() {
             <Link to="/seja-cliente" className="btn-dark">
               <ButtonFace>Quero ser cliente</ButtonFace>
             </Link>
-            {/* Contato left the navigation: direct conversation goes through WhatsApp. */}
-            <a href="/api/whatsapp/?origem=geral" className="btn-outline">
+            <a
+              href="/api/whatsapp/?origem=geral"
+              {...WHATSAPP_LINK}
+              className="btn-outline"
+            >
               <ButtonFace>Falar com a Engendrar</ButtonFace>
             </a>
           </div>

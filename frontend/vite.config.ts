@@ -2,11 +2,6 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vitest/config";
 
-const adminUrl = (process.env.ADMIN_URL ?? "engendrar-admin/").replace(
-  /\/+$/,
-  "",
-);
-
 const djangoOrigin = process.env.DJANGO_DEV_ORIGIN ?? "http://localhost:8000";
 
 const HERO_BLOCK = /<script id="hero-images"[^>]*>[\s\S]*?<\/script>/;
@@ -41,8 +36,6 @@ export default defineConfig({
     proxy: {
       "/api": djangoOrigin,
       "/static": djangoOrigin,
-      "/media": djangoOrigin,
-      [adminUrl]: djangoOrigin,
     },
   },
   build: {

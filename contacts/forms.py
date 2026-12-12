@@ -2,7 +2,7 @@
 
 Error messages match the portfolio ``contact-validation.js`` contract in
 pt-BR; the honeypot field ``website`` is part of the form so the view can
-return the identical success body without persisting anything.
+return the identical success body without sending anything.
 """
 
 from django import forms
@@ -11,7 +11,11 @@ from base import validators
 
 
 class ContactForm(forms.Form):
-    """Fields of the /contato form (RF-08, section 7.5)."""
+    """Contract of ``POST /api/contact/`` (RF-08, section 7.5).
+
+    The public page is ``/seja-cliente``; ``/contato`` redirects there. This
+    endpoint remains for embedded forms and keeps the same server rules.
+    """
 
     company = forms.CharField(required=True, max_length=120)
     phone = forms.CharField(required=True, max_length=20)

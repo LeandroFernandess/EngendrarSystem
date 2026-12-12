@@ -27,7 +27,7 @@ class ParseSpecTests(SimpleTestCase):
 
 @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
 class CheckRateLimitTests(SimpleTestCase):
-    """LocMem cache keeps the test independent from the DatabaseCache table."""
+    """Fixed-window counters; LocMem keeps each test isolated from the process."""
 
     def setUp(self):
         """Create an isolated LocMem cache and a request factory."""
@@ -72,10 +72,12 @@ class CheckRateLimitTests(SimpleTestCase):
         self.assertFalse(allowed)
         self.assertGreaterEqual(retry_after, 1)
 
-    def test_daily_window_key_is_independent(self):
-        """The daily counter does not share keys with the hourly one."""
+    def test_daily_window_blocks_after_its_own_limit(self):
+        """The daily counter blocks when its own limit is reached."""
         request = self._request()
-        allowed, _ = check_rate_limit(request, "contact", "1/h")
-        self.assertTrue(allowed)
-        allowed, _ = check_rate_limit(request, "contact", "1/h")
+        for _ in range(2):
+            allowed, _ = check_rate_limit(request, "contact", "5/h,2/d")
+            self.assertTrue(allowed)
+        allowed, retry_after = check_rate_limit(request, "contact", "5/h,2/d")
         self.assertFalse(allowed)
+        self.assertGreater(retry_after, 3600)

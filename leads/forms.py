@@ -1,7 +1,7 @@
 """Lead form with every rule of the RF-10 table (server is the source of truth).
 
 Error messages in pt-BR mirror the front-end validation (``lib/leadValidation.ts``).
-The honeypot field ``website`` returns an identical success without persisting.
+The honeypot field ``website`` returns an identical success without sending anything.
 """
 
 import re
@@ -11,14 +11,8 @@ from typing import Any, cast
 from django import forms
 
 from base import validators
-from leads.models import (
-    UF,
-    DemandType,
-    DesiredDeadline,
-    ReferralSource,
-    Segment,
-    Service,
-)
+from leads.catalog import SERVICES
+from leads.choices import UF, DemandType, DesiredDeadline, ReferralSource, Segment
 
 CONTACT_NAME_LETTER_RE = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ]")
 CITY_RE = re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' -]*$")
@@ -45,11 +39,10 @@ class LeadForm(forms.Form):
     description = forms.CharField(required=True, min_length=20, max_length=2000)
     referral_source = forms.ChoiceField(required=False, choices=ReferralSource.choices)
     privacy_consent = forms.BooleanField(required=True)
-    # Honeypot: real users never fill this (hidden field, RF-10).
     website = forms.CharField(required=False)
 
     def __init__(self, data: Mapping[str, Any] | None = None, **kwargs: Any) -> None:
-        """Bind the data and load the choices of the active services.
+        """Bind the data and load the choices of the official services.
 
         Args:
             data: Submitted values (the parsed JSON body).
@@ -57,10 +50,7 @@ class LeadForm(forms.Form):
         """
         super().__init__(data, **kwargs)
         services_field = cast(forms.MultipleChoiceField, self.fields["services"])
-        services_field.choices = [
-            (service.code, service.name)
-            for service in Service.objects.filter(is_active=True).order_by("display_order", "name")
-        ]
+        services_field.choices = [(service.code, service.name) for service in SERVICES]
 
     def clean_cnpj(self) -> str:
         """Validate the CNPJ check digits and store it without the mask."""
@@ -136,7 +126,7 @@ class LeadForm(forms.Form):
         return segment_other
 
     def clean_services(self) -> list[str]:
-        """Require at least one active service code."""
+        """Require at least one official service code."""
         services = self.cleaned_data.get("services", [])
         if not services:
             raise forms.ValidationError("Selecione ao menos um serviço de interesse.")

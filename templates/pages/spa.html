@@ -12,14 +12,16 @@
   <meta property="og:url" content="{{ seo.canonical }}">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
+  {% if seo.image %}
+  <meta property="og:image" content="{{ seo.image }}">
+  <meta property="og:image:alt" content="{{ seo.image_alt }}">
+  {% endif %}
   <meta name="theme-color" content="#f3efe9">
   <link rel="icon" type="image/png" href="/static/favicon.png">
   {% if cover_preload %}
-  {# RF-03/RNF-03: first published card cover preloaded on /projetos — the LCP element is discovered in the initial HTML, before the React data fetch. #}
   <link rel="preload" as="image" href="{{ cover_preload.url }}" fetchpriority="high">
   {% endif %}
   {% if hero %}
-  {# RF-02/RNF-03: one preload per hero crop, with the same srcset and media as the <picture> in React, so the browser fetches a single variant. AVIF only: browsers without AVIF skip the preload (type) and use the WebP source. #}
   {% for crop in hero.crops %}
   <link rel="preload" as="image" type="image/avif" imagesrcset="{{ crop.avif }}" imagesizes="{{ crop.sizes }}" media="{{ crop.media }}" fetchpriority="high">
   {% endfor %}

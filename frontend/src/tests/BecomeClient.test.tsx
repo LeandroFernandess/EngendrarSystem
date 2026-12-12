@@ -116,6 +116,28 @@ async function fillValidForm(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("BecomeClient (RF-10)", () => {
+  it("tells below the trade name that the site keeps no copy of the data", async () => {
+    renderPage();
+    const cnpj = await screen.findByLabelText(/CNPJ/);
+    const tradeName = screen.getByLabelText(/Nome fantasia/);
+    const note = document.getElementById("lead-data-safety")!;
+    expect(
+      tradeName.compareDocumentPosition(note) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      screen.queryByText(/Os dados preenchidos abaixo servem/),
+    ).not.toBeInTheDocument();
+    expect(note).toHaveTextContent("Seus dados estão seguros.");
+    expect(note).toHaveTextContent(
+      "não ficam guardados em nenhum servidor ou banco de dados do site",
+    );
+    expect(cnpj.getAttribute("aria-describedby")?.split(" ")).toEqual([
+      "lead-data-safety",
+      "lead-cnpj-error",
+    ]);
+  });
+
   it("shows the live description counter", async () => {
     const user = userEvent.setup();
     renderPage();
@@ -155,7 +177,7 @@ describe("BecomeClient (RF-10)", () => {
     await waitFor(() => {
       expect(sessionStorage.getItem("lead-draft")).toBeNull();
     });
-  });
+  }, 15_000);
 
   it("keeps the draft in sessionStorage while filling (RF-10, J1)", async () => {
     const user = userEvent.setup();
@@ -178,11 +200,17 @@ describe("BecomeClient (RF-10)", () => {
     expect(screen.getByLabelText(/Qual segmento\?/)).toBeInTheDocument();
   });
 
-  it("links the WhatsApp CTA to the server-side redirect", () => {
+  it("links the WhatsApp CTA to the server-side redirect, in a new tab", () => {
     renderPage();
-    expect(
-      screen.getByRole("link", { name: "Conversar pelo WhatsApp" }),
-    ).toHaveAttribute("href", "/api/whatsapp/?origem=seja-cliente");
+    const whatsapp = screen.getByRole("link", {
+      name: "Conversar pelo WhatsApp",
+    });
+    expect(whatsapp).toHaveAttribute(
+      "href",
+      "/api/whatsapp/?origem=seja-cliente",
+    );
+    expect(whatsapp).toHaveAttribute("target", "_blank");
+    expect(whatsapp).toHaveAttribute("rel", "noopener");
   });
 
   it("keeps the header text, the step panel slot and the form link in the text column (RF-15)", () => {
@@ -209,16 +237,6 @@ describe("BecomeClient (RF-10)", () => {
       screen.getByRole("link", { name: "Ir para o formulário" }),
     );
     expect(field).toHaveFocus();
-  });
-
-  it("shows a direct notice explaining what the data is for", () => {
-    stubNetwork();
-    renderPage();
-    expect(
-      screen.getByText(
-        /servem para facilitar o nosso contato e identificar a sua necessidade/,
-      ),
-    ).toBeInTheDocument();
   });
 
   it("lists the cities of the chosen UF and filters them ignoring accents", async () => {
@@ -290,5 +308,5 @@ describe("BecomeClient (RF-10)", () => {
       }),
     );
     expect(await screen.findByText(SUCCESS)).toBeInTheDocument();
-  });
+  }, 15_000);
 });

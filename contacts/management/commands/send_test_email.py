@@ -22,7 +22,6 @@ from django.core.validators import validate_email
 from django.utils import timezone
 
 from contacts import notifications
-from contacts.models import ContactMessage
 
 MASK = "***"
 
@@ -66,18 +65,18 @@ class Command(BaseCommand):
             validate_email(recipient)
         except ValidationError as error:
             raise CommandError(f"Destinatário inválido: {recipient!r}.") from error
-        probe = ContactMessage(
-            pk=0,
-            company="Teste de entrega — EngendrarSystem",
-            phone="11999990000",
-            email=settings.DEFAULT_FROM_EMAIL,
-            message=(
+        probe = {
+            "company": "Teste de entrega — EngendrarSystem",
+            "phone": "11999990000",
+            "email": settings.DEFAULT_FROM_EMAIL,
+            "message": (
                 "Mensagem de teste da entrega de e-mail. Se você recebeu este "
                 "e-mail, o provedor, o remetente e os modelos estão funcionando."
             ),
+        }
+        email: EmailMultiAlternatives = notifications.build_contact_email(
+            probe, received_at=timezone.now()
         )
-        probe.created_at = timezone.now()
-        email: EmailMultiAlternatives = notifications.build_contact_email(probe)
         email.to = [recipient]
         backend = settings.EMAIL_BACKEND.rsplit(".", 2)[-2]
         host = settings.EMAIL_HOST or "—"

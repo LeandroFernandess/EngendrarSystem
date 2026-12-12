@@ -7,13 +7,19 @@ import { defineConfig, devices } from "@playwright/test";
  * mobile spec (`mobile.spec.ts`, touch flows of RF-02 and RF-04) runs only in
  * the two mobile projects: "iPhone 13" (WebKit) and "Pixel 7" (Chromium), both
  * with touch and mobile emulation. WebKit needs `npx playwright install webkit` once.
+ *
+ * The suite starts its own Django on `E2E_PORT` (default 8000) with the
+ * production build, or reuses a server already listening there. Set another
+ * port when a development server (`VITE_DEV_MODE=True`) holds 8000.
  */
+const port = process.env.E2E_PORT ?? "8000";
+
 export default defineConfig({
   testDir: "./e2e",
   timeout: 30_000,
   retries: 0,
   use: {
-    baseURL: "http://localhost:8000",
+    baseURL: `http://localhost:${port}`,
     trace: "retain-on-failure",
   },
   projects: [
@@ -38,9 +44,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command:
-      "cd .. && docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d app",
-    url: "http://localhost:8000/health/",
+    command: `cd .. && .venv/bin/python manage.py runserver ${port}`,
+    env: { VITE_DEV_MODE: "False" },
+    url: `http://localhost:${port}/health/`,
     reuseExistingServer: true,
     timeout: 120_000,
   },

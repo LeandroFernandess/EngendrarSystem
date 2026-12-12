@@ -2,28 +2,31 @@
 
 Standard responses of section 7.5: 201 created, 400 field errors, 403 CSRF,
 405 wrong method, 413 body > 16 KiB, 415 wrong content type, 429 rate limit
-with Retry-After, 500 generic. The honeypot returns the identical success
-body without persisting or sending anything (RF-08).
+with Retry-After, 503 when the e-mail could not be sent. Nothing is stored:
+the e-mail is the record. The honeypot returns the identical success body
+without sending anything (RF-08).
 """
 
 import re
 from urllib.parse import quote
 
 from django.conf import settings
-from django.db import transaction
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect
+from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_http_methods
 
-from base.client_ip import get_client_ip, hash_ip
 from base.http import json_created, json_error, parse_json_body
 from base.ratelimit import check_rate_limit
 from contacts import notifications
 from contacts.forms import ContactForm
-from contacts.models import ContactMessage
 
 SUCCESS_MESSAGE = "Mensagem enviada. Responderemos em breve."
+SEND_FAILED_MESSAGE = (
+    "Não conseguimos enviar sua mensagem agora. Tente de novo em alguns minutos "
+    "ou fale com a gente pelo WhatsApp."
+)
 
 WHATSAPP_HOST = "https://wa.me"
 WHATSAPP_MIN_DIGITS = 10
@@ -46,7 +49,7 @@ def csrf_token(request: HttpRequest) -> HttpResponse:
 
 @require_http_methods(["POST"])
 def contact_create(request: HttpRequest) -> HttpResponse:
-    """Handle POST /api/contact/: validate, persist, then notify (RF-08, RF-11)."""
+    """Handle POST /api/contact/: validate, then e-mail the team (RF-08, RF-11)."""
     data, error_response = parse_json_body(request)
     if error_response is not None:
         return error_response
@@ -73,14 +76,8 @@ def contact_create(request: HttpRequest) -> HttpResponse:
             },
         )
 
-    message = ContactMessage.objects.create(
-        company=form.cleaned_data["company"],
-        phone=form.cleaned_data["phone"],
-        email=form.cleaned_data["email"],
-        message=form.cleaned_data["message"],
-        source_ip_hash=hash_ip(get_client_ip(request)),
-    )
-    transaction.on_commit(lambda: notifications.send_notification(message))
+    if not notifications.send_contact_email(form.cleaned_data, received_at=timezone.now()):
+        return json_error(503, SEND_FAILED_MESSAGE)
     return json_created(SUCCESS_MESSAGE)
 
 

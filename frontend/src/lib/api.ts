@@ -72,7 +72,7 @@ export async function postJson<T = { ok: true; message: string }>(
   try {
     data = (await response.json()) as typeof data;
   } catch {
-    // Non-JSON error body (e.g. 500 page): keep a generic message.
+    data = {};
   }
 
   if (response.ok) {

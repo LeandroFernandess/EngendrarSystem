@@ -4,8 +4,9 @@
 
 Site institucional e de captação de clientes da **Engendrar Soluções
 Mecânicas**, empresa de projeto mecânico e modelagem 3D de Minas Gerais. Um
-back-end Django serve a API, o Admin e o shell HTML (com SEO por rota). As
-páginas públicas são uma SPA em React.
+back-end Django serve a API e o shell HTML (com SEO por rota). As páginas
+públicas são uma SPA em React. O site não usa banco de dados: os projetos e os
+serviços vêm de catálogos estáticos e os formulários só enviam e-mail.
 
 O conteúdo e a interface do site são em português. Código, comentários e
 mensagens de commit são em inglês.
@@ -24,7 +25,8 @@ mensagens de commit são em inglês.
   servidor espelhada no navegador: CNPJ alfanumérico, regras de telefone, e UF
   e cidade pela API do IBGE, via proxy na mesma origem e com lista estática de
   reserva. Também tem honeypot, CSRF, limite de requisições e consentimento
-  LGPD. Uma cena 2.5D ao lado do texto de abertura conta a história em quatro
+  LGPD. O lead não é gravado: ele chega à equipe por e-mail, e se o envio
+  falhar o visitante vê o erro e pode tentar de novo. Uma cena 2.5D ao lado do texto de abertura conta a história em quatro
   etapas: um cliente com um problema no processo conhece a Engendrar, conversa
   com a equipe e tem o problema resolvido. Os controles ficam acima do card e o
   texto da etapa preenche a coluna do texto.
@@ -35,10 +37,9 @@ mensagens de commit são em inglês.
   aba e botão de fechar). Tudo fica desligado ou instantâneo com
   `prefers-reduced-motion`, e o hover só existe com ponteiro preciso.
 - **Contato:** redirecionamento para o WhatsApp que mantém o número só no
-  servidor, e notificações por e-mail para a equipe com reenvio automático.
-- **Admin:** gestão de projetos com galeria e upload de modelos 3D, funil de
-  leads com os dados enviados somente leitura, e ações LGPD (anonimização e
-  prazos de retenção).
+  servidor e a API `/api/contact/` (sem página própria) para mensagens
+  embarcadas, com remetente e assunto protegidos. O caminho `/contato` leva ao
+  formulário "Seja um cliente".
 - **Endurecimento:** CSP (Report-Only, depois bloqueante), HSTS e cookies
   seguros, Permissions-Policy, verificações de acessibilidade com axe-core e
   orçamentos do Lighthouse.
@@ -47,24 +48,23 @@ mensagens de commit são em inglês.
 
 | Camada | Tecnologia |
 | --- | --- |
-| Back-end | Python 3.15, Django 6.1, PostgreSQL 18, Gunicorn, WhiteNoise |
+| Back-end | Python 3.15, Django 6.1 (sem banco de dados), Gunicorn, WhiteNoise |
 | Front-end | React 19, TypeScript, Vite 8, Tailwind CSS 4, Three.js |
 | Testes | Test runner do Django + coverage, Vitest, Playwright, axe-core |
 | Qualidade | ruff (PEP 8, PEP 257, anotações de tipo), Pyright strict, Prettier, ESLint com regras TSDoc, `tsc` |
-| Infraestrutura | Docker, Docker Swarm, Traefik v3, nginx (mídia), GitHub Actions |
+| Integração contínua | GitHub Actions |
 
 ## Estrutura do repositório
 
 ```text
 core/          projeto Django: settings (django-environ), URLs, WSGI/ASGI
 base/          infraestrutura compartilhada: middleware, validadores, limite de
-               requisições, leitura de JSON, comandos de entrypoint e retenção
+               requisições, leitura de JSON, checagens de e-mail
 pages/         shell da SPA (SEO por rota), sitemap, robots.txt, /health/, tag do Vite
-projects/      Project e ProjectImage, validadores de upload, Admin, API de
-               projetos, comando de importação do portfólio
-leads/         Service e Lead, formulário de lead, proxy de localidades do IBGE,
-               notificações, serviços LGPD, API da política de privacidade
-contacts/      mensagens de contato, redirecionamento do WhatsApp, CSRF, notificações
+projects/      catálogo estático (catalog.json + static/projects/), API de projetos
+leads/         serviços oficiais, formulário de lead, proxy de localidades do IBGE,
+               e-mail do lead, API da política de privacidade
+contacts/      API de contato por e-mail (sem página), redirect do WhatsApp, CSRF, e-mails
 templates/     shell da SPA e e-mails de notificação (CSS dos e-mails em emails/css/)
 frontend/      SPA React
   src/app/         rotas e layout global
@@ -75,17 +75,15 @@ frontend/      SPA React
   src/lib/         cliente da API, validação, localidades, utilitários de movimento
   src/styles/      todas as folhas de estilo (ver "Folhas de estilo" abaixo)
   e2e/             testes Playwright
-docs/          deploy, backup, runbook, variáveis de ambiente, relatórios, ADRs
-infra/         configuração estática do Traefik e servidor nginx de mídia
-scripts/       deploy, backup/restauração, rotação de logs, medição Lighthouse
+docs/          deploy, variáveis de ambiente, relatórios, ADRs
+scripts/       demo estática, imagens do hero, medição Lighthouse
 ```
 
 ## Primeiros passos
 
 ### Requisitos
 
-- Docker com Compose v2 (`docker compose`)
-- Python 3.15, para rodar testes e linters no host
+- Python 3.15
 - Node.js 26, para o front-end
 - Git
 
@@ -96,8 +94,7 @@ cp .env.example .env
 ```
 
 Preencha os valores. O `.env` nunca é versionado; o `.env.example` tem só
-valores de exemplo. `ADMIN_URL` deve ser um caminho não padrão terminado em
-`/` (ex.: `engendrar-admin/`). Todas as variáveis estão descritas em
+valores de exemplo. Todas as variáveis estão descritas em
 [`docs/env-vars.md`](docs/env-vars.md).
 
 ### E-mail (Resend)
@@ -108,17 +105,15 @@ porta 587, usuário `resend`) e os `EMAIL_HOST*` são ignorados. Para a entrega
 real, três coisas precisam valer:
 
 - `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`. O backend
-  `console` só imprime a mensagem: o lead fica pendente (`notified_at` vazio) e
-  o `resend_pending_notifications` o entrega quando o SMTP estiver ligado.
+  `console` só imprime a mensagem no terminal. Como o site não guarda o
+  formulário, o e-mail é o único registro do lead.
 - `DEFAULT_FROM_EMAIL` no domínio verificado em `resend.com/domains`
   (`nao-responda@engendrar.ind.br`); `gmail.com` e afins são recusados.
-- O container precisa ser recriado depois de editar o `.env`:
-  `docker compose up -d --force-recreate app`.
+- O servidor precisa ser reiniciado depois de editar o `.env`.
 
 ```bash
-docker compose exec app python manage.py check                # avisa de combinação errada
-docker compose exec app python manage.py send_test_email contato.engendrar@gmail.com
-docker compose exec app python manage.py resend_pending_notifications
+.venv/bin/python manage.py check                # avisa de combinação errada
+.venv/bin/python manage.py send_test_email contato.engendrar@gmail.com
 ```
 
 O `send_test_email` mostra o backend, o host e o remetente e, em falha, sai com
@@ -126,28 +121,24 @@ código diferente de zero e o erro do provedor. A chave e a senha SMTP nunca
 aparecem na saída nem nos logs. Os registros DNS e a verificação da entrega
 estão em [`docs/adr/0006-email-resend.md`](docs/adr/0006-email-resend.md).
 
-### 2. Subir o ambiente
-
-```bash
-docker compose up --build
-# site:   http://localhost:8000
-# health: http://localhost:8000/health/  ->  {"status": "ok"}
-```
-
-Ao iniciar, o container `app` espera o banco, aplica as migrações sob um
-advisory lock do PostgreSQL, cria a tabela de cache e coleta os arquivos
-estáticos (`entrypoint.sh`).
-
-### 3. Ambiente Python no host
+### 2. Ambiente Python
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
 ```
 
-O banco de desenvolvimento é publicado em `127.0.0.1:5432` para que o
-virtualenv do host rode os testes contra ele. Em produção, nenhuma porta do
-banco é publicada.
+### 3. Subir o site
+
+```bash
+npm --prefix frontend install && npm --prefix frontend run build
+.venv/bin/python manage.py runserver 8000
+# site:   http://localhost:8000
+# health: http://localhost:8000/health/  ->  {"status": "ok"}
+```
+
+Não há migrações nem banco para preparar. Os projetos vêm de
+`projects/catalog.json` e os arquivos deles de `projects/static/projects/`.
 
 ## Fluxo do front-end
 
@@ -157,19 +148,19 @@ React. `VITE_DEV_MODE` escolhe entre dois modos.
 **Desenvolvimento com recarga automática** (`VITE_DEV_MODE=True` no `.env`):
 
 ```bash
-docker compose up -d            # Django em :8000
+.venv/bin/python manage.py runserver 8000   # Django em :8000
 npm --prefix frontend install   # só na primeira vez
 npm --prefix frontend run dev   # Vite em :5173
 ```
 
-Abra sempre o site em `:8000`. O servidor do Vite repassa `/api`, `/static`,
-`/media` e o caminho do Admin para o Django.
+Abra sempre o site em `:8000`. O servidor do Vite repassa `/api` e `/static`
+para o Django.
 
 **Build igual ao de produção** (também usado nos testes ponta a ponta):
 
 ```bash
 npm --prefix frontend run build
-docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d app
+VITE_DEV_MODE=False .venv/bin/python manage.py runserver 8000
 ```
 
 O shell passa a emitir os assets com hash do manifesto do Vite, servidos pelo
@@ -179,12 +170,11 @@ WhiteNoise com cache imutável.
 
 | Comando | Finalidade |
 | --- | --- |
-| `docker compose exec app python manage.py <comando>` | Roda um comando de gestão no container |
-| `.venv/bin/python manage.py test` | Suíte Django (precisa do serviço `db`; num clone novo, rode antes `manage.py collectstatic --noinput`) |
+| `.venv/bin/python manage.py <comando>` | Roda um comando de gestão |
+| `.venv/bin/python manage.py test` | Suíte Django (rode antes `manage.py collectstatic --noinput` num clone novo ou depois de mudar arquivos estáticos) |
 | `.venv/bin/coverage run manage.py test && .venv/bin/coverage report` | Cobertura (mínimo de 90%) |
 | `.venv/bin/ruff check . && .venv/bin/ruff format --check .` | Lint e formatação do Python |
 | `npx pyright@1.1.414` | Verificação de tipos do Python, modo strict (o mesmo motor do Pylance) |
-| `.venv/bin/python manage.py makemigrations --check --dry-run` | Nenhuma migração pendente |
 | `npm --prefix frontend run format:check` | Verificação de formatação do Prettier (`format` reescreve os arquivos) |
 | `npm --prefix frontend run lint` | ESLint, incluindo as regras TSDoc |
 | `npm --prefix frontend run typecheck` | Verificação de tipos do TypeScript |
@@ -204,7 +194,7 @@ WhiteNoise com cache imutável.
   ("Return the ...", enquanto os métodos de teste descrevem o comportamento
   verificado); docstrings de várias linhas trazem as seções `Args`,
   `Returns` e `Raises` de acordo com o código. As anotações de tipo valem para o código da aplicação,
-  mas não para os métodos de teste. Migrações geradas ficam fora do ruff.
+  mas não para os métodos de teste.
 - **Verificação de tipos:** o Pyright roda em modo strict, o mesmo motor e nível
   do Pylance, configurado em `[tool.pyright]` no `pyproject.toml`. Os tipos do
   Django vêm do `django-stubs`; `typings/` guarda um stub local do `django-environ`.
@@ -287,51 +277,46 @@ comentadas. Os templates de e-mail não carregam folhas externas, então o CSS
 deles fica em `templates/emails/css/` e é incluído no `<style>` de cada
 template.
 
-## Conteúdo e Admin
+## Conteúdo
 
-- **Superusuário:** `docker compose exec app python manage.py createsuperuser`.
-  O Admin fica em `ADMIN_URL`.
-- **Grupos de permissão:** uma migração de dados cria *Conteúdo* (projetos) e
-  *Comercial* (leads e mensagens de contato). Só superusuários excluem leads.
-- **Importar os projetos do portfólio:**
-
-  ```bash
-  docker compose run --rm -v "<caminho-do-portfolio>:/portfolio:ro" \
-    app python manage.py import_portfolio_projects --source /portfolio
-  ```
-
-  A importação é idempotente (chave: slug), aceita `--dry-run` e deixa os
-  projetos despublicados até a revisão no Admin.
-- **Tarefas agendadas:** `resend_pending_notifications` roda a cada 15 minutos,
-  `anonymize_expired_records` roda diariamente, além dos backups diários e da
-  rotação semanal de logs. Veja [`scripts/crontab.example`](scripts/crontab.example).
+- **Projetos:** cada projeto é uma entrada de `projects/catalog.json` (textos,
+  capa, galeria e modelo 3D, com largura e altura de cada imagem), na ordem de
+  exibição. Os arquivos ficam em `projects/static/projects/<slug>/`. Para
+  publicar uma mudança: editar o JSON e os arquivos, rodar `collectstatic` e
+  fazer o deploy. Um teste confere que todo arquivo existe, que as dimensões
+  batem e que os modelos são glTF binário.
+- **Serviços:** a lista oficial fica em `leads/catalog.py`.
+- **Leads e contatos:** chegam por e-mail a `NOTIFICATION_RECIPIENTS` (e a
+  `EMAIL_HOST_USER`, quando é um endereço), com `Reply-To` do cliente e a
+  versão da política aceita. Nada é gravado no servidor.
 
 ## API HTTP
 
 | Método e caminho | Descrição |
 | --- | --- |
 | `GET /api/csrf/` | Define o cookie CSRF para os formulários da SPA (204) |
-| `GET /api/services/` | Serviços ativos, na ordem de exibição |
-| `GET /api/projects/` | Projetos publicados |
-| `GET /api/projects/{slug}/` | Detalhe do projeto com imagens; 404 se despublicado |
+| `GET /api/services/` | Serviços oficiais, na ordem de exibição |
+| `GET /api/projects/` | Projetos do catálogo |
+| `GET /api/projects/{slug}/` | Detalhe do projeto com imagens; 404 para slug desconhecido |
 | `GET /api/localidades/ufs/` | As 27 UFs (IBGE, com lista estática de reserva) |
 | `GET /api/localidades/ufs/{UF}/municipios/` | Cidades de uma UF; 503 se o IBGE estiver fora |
-| `POST /api/leads/` | Cria um lead (JSON + `X-CSRFToken`, com limite de requisições) |
-| `POST /api/contact/` | Cria uma mensagem de contato (JSON + `X-CSRFToken`, com limite) |
+| `POST /api/leads/` | Envia o lead por e-mail à equipe (JSON + `X-CSRFToken`, com limite de requisições) |
+| `POST /api/contact/` | Envia a mensagem de contato por e-mail à equipe (JSON + `X-CSRFToken`, com limite) |
 | `GET /api/whatsapp/?origem=` | Redireciona (302) para o WhatsApp; o número nunca chega ao HTML |
 | `GET /api/privacy-policy/` | Política de privacidade renderizada de `docs/politica-de-privacidade.md` |
-| `GET /health/` | Verificação de saúde com o banco (200 ou 503) |
+| `GET /health/` | Verificação de saúde (200) |
 
 Os endpoints de escrita recusam corpos acima de 16 KiB (413), tipos de
-conteúdo errados (415) e requisições acima do limite (429 com `Retry-After`).
+conteúdo errados (415) e requisições acima do limite (429 com `Retry-After`),
+e respondem 503 quando o e-mail não pôde ser enviado.
 Os erros seguem o formato JSON `{"error": "...", "fields": {...}}`.
 
 ## Testes
 
 Toda regra de negócio tem ao menos um teste automatizado:
 
-- **Suíte Django:** settings, modelos, contratos da API, validadores,
-  permissões do Admin, notificações, comandos e retenção LGPD.
+- **Suíte Django:** settings, catálogo de projetos, contratos da API,
+  validadores, e-mails para a equipe e comandos.
 - **Vitest:** componentes, validação, cliente da API, ciclo de vida do
   visualizador e uma varredura que mantém todas as cores nos tokens de design.
 - **Playwright:** responsividade de 320 a 1920 px, navegação por teclado,
@@ -342,6 +327,8 @@ Toda regra de negócio tem ao menos um teste automatizado:
   caixa do menu mobile, a folga do botão flutuante de WhatsApp e uma checagem de
   INP de laboratório com a CPU 4x mais lenta. As checagens de tempo dependem
   de uma CPU livre: se alguma oscilar, rode `npx playwright test --workers=2`.
+  O Playwright sobe o Django do `.venv` sozinho; gere antes o build com
+  `npm --prefix frontend run build`.
 
 ## Integração contínua
 
@@ -349,26 +336,22 @@ Toda regra de negócio tem ao menos um teste automatizado:
 request:
 
 1. `ruff check`, `ruff format --check` e Pyright (strict).
-2. Django: verificação de migrações pendentes, testes com PostgreSQL 18
-   (`DEBUG=False`), cobertura mínima de 90% e `check --deploy`.
+2. Django: testes com `DEBUG=False`, cobertura mínima de 90% e
+   `check --deploy`.
 3. Front-end: Prettier, ESLint, `tsc`, Vitest e `vite build`.
 4. Varredura de segredos com gitleaks.
 5. Auditoria de dependências com `pip-audit`.
 
 ## Deploy
 
-A produção roda em Docker Swarm atrás do Traefik (TLS, redirecionamentos de
-HTTP para HTTPS e de www para o domínio raiz, limite de requisições), com duas
-réplicas do app e um serviço nginx para a mídia. A stack está validada num
-Swarm local (fase 1); a implantação na VPS (fase 2) aguarda a decisão do
-domínio.
+O app não tem estado (sem banco, sem uploads): basta Python, o build do front,
+`collectstatic` e Gunicorn atrás de HTTPS. A hospedagem ainda não foi
+escolhida.
 
-- [`docs/deploy.md`](docs/deploy.md): passos do deploy
-- [`docs/backup.md`](docs/backup.md): backup e restauração
-- [`docs/runbook.md`](docs/runbook.md): operação e histórico de validação
+- [`docs/deploy.md`](docs/deploy.md): o que o servidor precisa e a demo da Vercel
 - [`docs/env-vars.md`](docs/env-vars.md): variáveis de ambiente
 
-> **Bloqueio do go-live:** a política de privacidade é um rascunho v1.0 à
+> **Bloqueio do go-live:** a política de privacidade é um rascunho v1.1 à
 > espera de revisão jurídica (DP-08). Publique, e atualize
 > `PRIVACY_POLICY_VERSION`, só depois dessa revisão.
 

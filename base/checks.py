@@ -43,7 +43,7 @@ def check_email_settings(
             Warning(
                 f"RESEND_API_KEY is set but EMAIL_BACKEND {shown}: "
                 "no e-mail will go through the Resend.",
-                hint=f"Set EMAIL_BACKEND={SMTP_BACKEND} and recreate the container.",
+                hint=f"Set EMAIL_BACKEND={SMTP_BACKEND} and restart the server.",
                 id="engendrar.W001",
             )
         )

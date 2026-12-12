@@ -1,13 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const ROUTES = [
-  "/",
-  "/projetos",
-  "/seja-cliente",
-  "/central-tecnica",
-  "/politica-de-privacidade",
-];
+const ROUTES = ["/", "/projetos", "/seja-cliente", "/politica-de-privacidade"];
 
 for (const route of ROUTES) {
   test(`axe: zero violações serious/critical em ${route}`, async ({ page }) => {

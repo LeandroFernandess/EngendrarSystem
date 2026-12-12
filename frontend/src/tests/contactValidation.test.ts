@@ -1,18 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  COMPANY_MAX,
-  MESSAGE_MAX,
   maskPhone,
   onlyDigits,
-  validateContact,
+  validateContactEmail,
 } from "../lib/contactValidation";
-
-const VALID = {
-  company: "Metalúrgica São Paulo",
-  phone: "(31) 9 1234-1234",
-  email: "contato@metalurgica.com.br",
-  message: "Preciso de um projeto mecânico para paletização.",
-};
 
 describe("maskPhone (RF-08)", () => {
   it.each([
@@ -32,52 +23,21 @@ describe("maskPhone (RF-08)", () => {
   });
 });
 
-describe("validateContact (RF-08) — mirrors contacts/forms.py", () => {
-  it("accepts a valid payload", () => {
-    expect(validateContact(VALID)).toEqual({});
-  });
-
-  it("requires company between 2 and 120 chars without control chars", () => {
-    expect(validateContact({ ...VALID, company: "" }).company).toBeDefined();
-    expect(validateContact({ ...VALID, company: "X" }).company).toBeDefined();
-    expect(
-      validateContact({ ...VALID, company: "a".repeat(COMPANY_MAX) }).company,
-    ).toBeUndefined();
-    expect(
-      validateContact({ ...VALID, company: "Metal\x00úrgica" }).company,
-    ).toBeDefined();
-  });
-
-  it("requires 10 or 11 digits", () => {
-    expect(
-      validateContact({ ...VALID, phone: "(31) 9123-123" }).phone,
-    ).toBeDefined();
-    expect(validateContact({ ...VALID, phone: "" }).phone).toBe(
-      "Telefone é obrigatório.",
-    );
+describe("validateContactEmail (RF-08) — mirrors contacts/forms.py", () => {
+  it("rejects an invalid address", () => {
+    expect(validateContactEmail("a@b")).toEqual([false, "E-mail inválido."]);
+    expect(validateContactEmail("")).toEqual([false, "E-mail inválido."]);
   });
 
   it("rejects disposable domains and {local}.com", () => {
-    expect(
-      validateContact({ ...VALID, email: "teste@mailinator.com" }).email,
-    ).toBeDefined();
-    expect(validateContact({ ...VALID, email: "a@b" }).email).toBeDefined();
-    expect(
-      validateContact({
-        ...VALID,
-        email: "contato.engendrar@gmail.com",
-      }).email,
-    ).toBeUndefined();
+    expect(validateContactEmail("teste@mailinator.com")[0]).toBe(false);
+    expect(validateContactEmail("contato@contato.com")[0]).toBe(false);
   });
 
-  it("requires message between 5 and 500 chars", () => {
-    expect(validateContact({ ...VALID, message: "abc" }).message).toBeDefined();
-    expect(
-      validateContact({ ...VALID, message: "x".repeat(MESSAGE_MAX) }).message,
-    ).toBeUndefined();
-    expect(
-      validateContact({ ...VALID, message: "x".repeat(MESSAGE_MAX + 1) })
-        .message,
-    ).toBeDefined();
+  it("accepts a corporate address", () => {
+    expect(validateContactEmail("contato@metalurgica.com.br")).toEqual([
+      true,
+      "",
+    ]);
   });
 });

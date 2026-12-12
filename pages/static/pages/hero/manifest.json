@@ -1,27 +1,21 @@
 {
   "crops": {
     "desktop": {
-      "width": 2496,
-      "height": 1664,
+      "width": 1536,
+      "height": 1024,
       "variants": {
         "avif": [
           {
             "file": "hero-desktop-1280.avif",
             "width": 1280,
             "height": 853,
-            "bytes": 42039
+            "bytes": 44940
           },
           {
-            "file": "hero-desktop-1920.avif",
-            "width": 1920,
-            "height": 1280,
-            "bytes": 74733
-          },
-          {
-            "file": "hero-desktop-2496.avif",
-            "width": 2496,
-            "height": 1664,
-            "bytes": 108864
+            "file": "hero-desktop-1536.avif",
+            "width": 1536,
+            "height": 1024,
+            "bytes": 58111
           }
         ],
         "webp": [
@@ -29,45 +23,39 @@
             "file": "hero-desktop-1280.webp",
             "width": 1280,
             "height": 853,
-            "bytes": 55858
+            "bytes": 60772
           },
           {
-            "file": "hero-desktop-1920.webp",
-            "width": 1920,
-            "height": 1280,
-            "bytes": 102658
-          },
-          {
-            "file": "hero-desktop-2496.webp",
-            "width": 2496,
-            "height": 1664,
-            "bytes": 152232
+            "file": "hero-desktop-1536.webp",
+            "width": 1536,
+            "height": 1024,
+            "bytes": 79172
           }
         ]
       }
     },
     "mobile": {
-      "width": 960,
-      "height": 1200,
+      "width": 819,
+      "height": 1024,
       "variants": {
         "avif": [
           {
             "file": "hero-mobile-480.avif",
             "width": 480,
             "height": 600,
-            "bytes": 20935
+            "bytes": 23380
           },
           {
             "file": "hero-mobile-720.avif",
             "width": 720,
             "height": 900,
-            "bytes": 38955
+            "bytes": 41606
           },
           {
-            "file": "hero-mobile-960.avif",
-            "width": 960,
-            "height": 1200,
-            "bytes": 58759
+            "file": "hero-mobile-819.avif",
+            "width": 819,
+            "height": 1024,
+            "bytes": 50940
           }
         ],
         "webp": [
@@ -75,19 +63,19 @@
             "file": "hero-mobile-480.webp",
             "width": 480,
             "height": 600,
-            "bytes": 27362
+            "bytes": 30264
           },
           {
             "file": "hero-mobile-720.webp",
             "width": 720,
             "height": 900,
-            "bytes": 53472
+            "bytes": 56998
           },
           {
-            "file": "hero-mobile-960.webp",
-            "width": 960,
-            "height": 1200,
-            "bytes": 82242
+            "file": "hero-mobile-819.webp",
+            "width": 819,
+            "height": 1024,
+            "bytes": 68958
           }
         ]
       }

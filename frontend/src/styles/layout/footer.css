@@ -21,12 +21,33 @@
     @apply flex items-center gap-6;
   }
 
+  /* The privacy link: the accent underline is drawn from the side the cursor
+     came through, like the header links (hooks/useHoverMotion); without GSAP
+     it appears with the hover. */
   .site-footer__link {
-    @apply inline-flex min-h-11 items-center;
+    @apply relative inline-flex min-h-11 items-center text-hero-text-muted transition-colors hover:text-hero-text focus-visible:text-hero-text;
   }
 
+  .site-footer__underline {
+    @apply absolute inset-x-0 bottom-2 h-0.5 rounded-full bg-accent;
+    transform: scaleX(0);
+    transform-origin: 0% 50%;
+  }
+
+  html:not([data-fx]) .site-footer__link:hover .site-footer__underline,
+  html:not([data-fx]) .site-footer__link:focus-visible .site-footer__underline {
+    transform: scaleX(1);
+  }
+
+  /* The LinkedIn button: a round control with a thin ring; the hover fills a
+     light circle from the center and the logo turns dark (dot-button.css). */
   .site-footer__social {
-    @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] text-hero-text-muted transition-colors hover:text-hero-text;
+    @apply relative inline-flex size-11 items-center justify-center rounded-full text-hero-text-muted;
+    --dot-fill: var(--color-hero-text);
+    --dot-fg-hover: var(--color-ink-900);
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--color-hero-text) 28%, transparent);
+    isolation: isolate;
   }
 
   /* --- Legal ---------------------------------------------------------------------------- */

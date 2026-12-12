@@ -10,7 +10,6 @@ const ROUTES: { route: string; minimum: number }[] = [
   { route: "/", minimum: 7 },
   { route: "/seja-cliente", minimum: 5 },
   { route: "/projetos", minimum: 4 },
-  { route: "/central-tecnica", minimum: 3 },
 ];
 /** Largest distance, per channel, of an edge pixel from a fill/outside blend. */
 const EDGE_LIMIT = 4;
@@ -427,8 +426,8 @@ test.describe("INP de laboratório de Início → projeto e do hover (RNF-03)", 
     const startedAt = Date.now();
     await link.tap();
     await expect(page.getByRole("dialog")).toBeVisible();
-    await expect(page.locator(".route-bands")).toHaveAttribute(
-      "data-phase",
+    await expect(page.locator("#conteudo")).toHaveAttribute(
+      "data-route-phase",
       "idle",
       { timeout: 10_000 },
     );

@@ -4,14 +4,14 @@ from io import BytesIO
 from typing import Any
 
 from django.http import HttpResponse
-from django.test import RequestFactory, TestCase
+from django.test import RequestFactory, SimpleTestCase
 
 from base.http import MAX_BODY_BYTES, parse_json_body
 
 CONTACT_URL = "/api/contact/"
 
 
-class ParseJsonBodyTests(TestCase):
+class ParseJsonBodyTests(SimpleTestCase):
     """parse_json_body: 16 KiB budget, content type and JSON errors (RNF-05)."""
 
     def setUp(self):

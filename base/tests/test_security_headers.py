@@ -10,13 +10,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-from django.test import TestCase
+from django.test import SimpleTestCase
 
 CSP_TARGET = "default-src 'self'"
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 
-def run_with_env(env_extra: dict[str, str], args: list[str]) -> str:
+def run_with_env(env_extra: dict[str, str], args: list[str]) -> subprocess.CompletedProcess[str]:
     """Run a management command in a subprocess with extra environment variables."""
     env = {**os.environ, "DJANGO_SETTINGS_MODULE": "core.settings", **env_extra}
     return subprocess.run(
@@ -26,10 +26,10 @@ def run_with_env(env_extra: dict[str, str], args: list[str]) -> str:
         env=env,
         cwd=BASE_DIR,
         timeout=60,
-    ).stdout
+    )
 
 
-class SecurityHeaderTests(TestCase):
+class SecurityHeaderTests(SimpleTestCase):
     """Security headers on every kind of response (RNF-05, D-10)."""
 
     def assert_headers(self, path: str):
@@ -55,27 +55,38 @@ class SecurityHeaderTests(TestCase):
         response = self.client.get("/api/whatsapp/")
         self.assertIn("Permissions-Policy", response.headers)
 
-    def test_csp_report_only_by_default(self):
-        """By default the CSP is sent as Report-Only, never blocking."""
+    def test_csp_mode_header_matches_configuration(self):
+        """The CSP header matches the configured mode."""
         response = self.client.get("/")
         csp_only = response.headers.get("Content-Security-Policy-Report-Only")
         csp_block = response.headers.get("Content-Security-Policy")
         mode = os.environ.get("CSP_MODE", "report_only")
         if mode == "report_only":
-            assert csp_only is not None
+            if csp_only is None:
+                self.fail("Content-Security-Policy-Report-Only is missing")
             self.assertIsNone(csp_block)
             self.assertIn(CSP_TARGET, csp_only)
             self.assertIn("'wasm-unsafe-eval'", csp_only)
             self.assertIn("blob:", csp_only)
             self.assertIn("object-src 'none'", csp_only)
             self.assertIn("frame-ancestors 'none'", csp_only)
+        elif mode == "enforce":
+            self.assertIsNotNone(csp_block)
+            self.assertIsNone(csp_only)
+        else:
+            self.assertIsNone(csp_only)
+            self.assertIsNone(csp_block)
 
     def test_csp_modes_via_subprocess(self):
         """The report_only and enforce modes load without settings errors."""
-        run_with_env({"CSP_MODE": "report_only"}, ["test", "base.tests.test_settings", "--noinput"])
-        enforce = run_with_env({"CSP_MODE": "enforce"}, ["check", "security.E026"])
+        report_only = run_with_env(
+            {"CSP_MODE": "report_only"}, ["test", "base.tests.test_settings", "--noinput"]
+        )
+        enforce = run_with_env({"CSP_MODE": "enforce"}, ["check"])
 
-        self.assertNotIn("E026", enforce)
+        self.assertEqual(report_only.returncode, 0, report_only.stderr)
+        self.assertEqual(enforce.returncode, 0, enforce.stderr)
+        self.assertNotIn("E026", enforce.stdout + enforce.stderr)
 
     def test_settings_accept_all_csp_modes(self):
         """Every documented CSP_MODE value is accepted."""
@@ -84,11 +95,15 @@ class SecurityHeaderTests(TestCase):
                 "DEBUG": "False",
                 "SECRET_KEY": "x" * 50,
                 "ALLOWED_HOSTS": "example.com",
-                "DATABASE_URL": "postgres://u:p@db:5432/x",
-                "ADMIN_URL": "engendrar-admin/",
                 "SITE_URL": "https://example.com",
                 "CSP_MODE": mode,
             }
-            out = run_with_env(env, ["check"])
-            self.assertNotIn("E026", out, mode)
-            self.assertNotIn("System check identified some issues", out, mode)
+            result = run_with_env(env, ["check"])
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn("E026", result.stdout + result.stderr, mode)
+
+    def test_invalid_csp_mode_stops_the_start(self):
+        """An unknown CSP_MODE fails fast instead of silently disabling CSP."""
+        result = run_with_env({"CSP_MODE": "enforcing"}, ["check"])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Invalid CSP_MODE", result.stderr)

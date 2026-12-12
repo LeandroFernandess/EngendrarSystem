@@ -5,6 +5,7 @@
 
 import { isValidCnpj } from "./cnpj";
 import { onlyDigits, validateContactEmail } from "./contactValidation";
+import { hasControlChars } from "./text";
 
 export const LEGAL_NAME_MAX = 150;
 export const TRADE_NAME_MAX = 150;
@@ -37,16 +38,6 @@ export interface LeadValues {
 
 const CONTACT_NAME_LETTER_RE = /[A-Za-zÀ-ÖØ-öø-ÿ]/;
 const CITY_RE = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' -]*$/;
-
-// eslint-disable-next-line no-control-regex
-const CONTROL_CHARS_RE = /[\x00-\x1f\x7f]/;
-
-/**
- * Checks whether the value has a control character (U+0000-U+001F or U+007F).
- */
-function hasControlChars(value: string): boolean {
-  return CONTROL_CHARS_RE.test(value);
-}
 
 export type LeadErrors = Partial<Record<keyof LeadValues, string>>;
 
@@ -157,9 +148,4 @@ export function validateLead(values: LeadValues): LeadErrors {
   }
 
   return errors;
-}
-
-/** Requires a description of two or more characters for the "Outro" segment. */
-export function validateSegmentOtherRequired(values: LeadValues): boolean {
-  return values.segment !== "other" || values.segment_other.trim().length >= 2;
 }

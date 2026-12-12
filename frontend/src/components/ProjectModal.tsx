@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Link } from "react-router";
 import type { ViewerHandle } from "../features/viewer/types";
+import { showFallback } from "../features/viewer/fallback";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { durationOf, easeOf, reducedMotion } from "../lib/gsapMotion";
 import type { ProjectDetail } from "../lib/projects";
@@ -300,13 +301,7 @@ export default function ProjectModal({
         viewerRef.current = viewer;
       })
       .catch(() => {
-        if (!cancelled) {
-          wrap.innerHTML = "";
-          const fallback = document.createElement("div");
-          fallback.className = "project-no-image";
-          fallback.textContent = "Modelo 3D indisponível";
-          wrap.appendChild(fallback);
-        }
+        if (!cancelled) showFallback(wrap);
       });
 
     return () => {
@@ -345,7 +340,6 @@ export default function ProjectModal({
           </p>
         ) : (
           <>
-            {/* Media: enlarged 3D model (default) or the image gallery. */}
             {detail && (hasModel || hasImages || modelLost) && (
               <div className="studio-backdrop project-modal__media">
                 {showTabbar && (
@@ -470,7 +464,6 @@ export default function ProjectModal({
               </div>
             )}
 
-            {/* Details. */}
             <div className="project-modal__details">
               <button
                 ref={closeRef}

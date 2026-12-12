@@ -1,93 +1,105 @@
-"""Team e-mail notifications for leads (RF-11) — same contract as contacts."""
+"""Team e-mail for a lead (RF-10, RF-11): the e-mail is the only record.
+
+The site has no database, so the e-mail carries every field of the form plus
+the consent stamp (policy version and time, RF-13). The view sends it
+synchronously and tells the visitor when the provider fails, so nothing is
+lost silently.
+"""
 
 import logging
+from collections.abc import Mapping
+from datetime import datetime
+from typing import Any
 
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
-from django.utils import timezone
 
 from base.mail import (
-    backend_delivers,
     format_phone_for_display,
+    notification_recipients,
     sanitize_subject,
+    send_notification,
     sent_at_display,
 )
-from leads.models import Lead
+from leads.catalog import service_names
+from leads.choices import DemandType, DesiredDeadline, ReferralSource, Segment
 
 logger = logging.getLogger("leads.notifications")
 
 
-def lead_recipients() -> list[str]:
-    """List the recipients of the lead e-mail, without duplicates or blanks.
+def lead_context(data: Mapping[str, Any]) -> dict[str, Any]:
+    """Turn the cleaned form data into the values shown in the e-mail.
 
-    ``EMAIL_HOST_USER`` (the mailbox that validates incoming leads, 2026-12-08)
-    comes first, but only when it is an e-mail address: with the Resend the SMTP
-    user is ``resend`` (D-20). ``NOTIFICATION_RECIPIENTS`` follows.
+    Args:
+        data: ``LeadForm.cleaned_data``.
 
     Returns:
-        The e-mail addresses, in that order.
+        The fields with their public labels (segment, deadline, services...).
     """
-    host_user = settings.EMAIL_HOST_USER.strip()
-    candidates = [host_user if "@" in host_user else "", *settings.NOTIFICATION_RECIPIENTS]
-    cleaned = (address.strip() for address in candidates if address and address.strip())
-    return list(dict.fromkeys(cleaned))
+    referral = data.get("referral_source") or ""
+    return {
+        "cnpj": data["cnpj"],
+        "legal_name": data["legal_name"],
+        "trade_name": data.get("trade_name", ""),
+        "contact_name": data["contact_name"],
+        "job_title": data.get("job_title", ""),
+        "email": data["email"],
+        "phone": data["phone"],
+        "city": data["city"],
+        "state": data["state"],
+        "segment": Segment(data["segment"]).label,
+        "segment_other": data.get("segment_other", ""),
+        "services": service_names(list(data.get("services", []))),
+        "demand_type": DemandType(data["demand_type"]).label,
+        "desired_deadline": DesiredDeadline(data["desired_deadline"]).label,
+        "referral_source": ReferralSource(referral).label if referral else "",
+        "description": data["description"],
+    }
 
 
-def build_lead_email(lead: Lead) -> EmailMultiAlternatives:
-    """Build the text+HTML lead e-mail with the Admin link (RF-11)."""
-    subject = sanitize_subject(f"Novo lead — {lead.legal_name}")
-    admin_url = f"{settings.SITE_URL}/{settings.ADMIN_URL}leads/{lead.pk}/change/"
+def build_lead_email(data: Mapping[str, Any], *, received_at: datetime) -> EmailMultiAlternatives:
+    """Build the text+HTML lead e-mail (RF-11).
+
+    Args:
+        data: ``LeadForm.cleaned_data``.
+        received_at: When the form was received; shown with the consent stamp.
+
+    Returns:
+        The e-mail, addressed to the team, with ``Reply-To`` set to the client.
+    """
+    lead = lead_context(data)
+    cnpj = lead["cnpj"]
     context = {
         "lead": lead,
-        "sent_at": sent_at_display(lead.created_at),
-        "admin_url": admin_url,
-        "phone_display": format_phone_for_display(lead.phone),
-        "cnpj_display": (
-            f"{lead.cnpj[:2]}.{lead.cnpj[2:5]}.{lead.cnpj[5:8]}/{lead.cnpj[8:12]}-{lead.cnpj[12:]}"
-        ),
+        "sent_at": sent_at_display(received_at),
+        "policy_version": settings.PRIVACY_POLICY_VERSION,
+        "phone_display": format_phone_for_display(lead["phone"]),
+        "cnpj_display": f"{cnpj[:2]}.{cnpj[2:5]}.{cnpj[5:8]}/{cnpj[8:12]}-{cnpj[12:]}",
     }
-    text_body = render_to_string("leads/emails/lead_message.txt", context)
-    html_body = render_to_string("leads/emails/lead_message.html", context)
     email = EmailMultiAlternatives(
-        subject=subject,
-        body=text_body,
+        subject=sanitize_subject(f"Novo lead — {lead['legal_name']}"),
+        body=render_to_string("leads/emails/lead_message.txt", context),
         from_email=settings.DEFAULT_FROM_EMAIL,
-        to=lead_recipients(),
-        reply_to=[lead.email],
+        to=notification_recipients(),
+        reply_to=[lead["email"]],
     )
-    email.attach_alternative(html_body, "text/html")
+    email.attach_alternative(
+        render_to_string("leads/emails/lead_message.html", context), "text/html"
+    )
     return email
 
 
-def send_notification(lead: Lead) -> bool:
-    """Send one lead notification and stamp ``notified_at`` on success (RF-11).
+def send_lead_email(data: Mapping[str, Any], *, received_at: datetime) -> bool:
+    """Send the lead e-mail to the team (RF-11).
 
-    With a backend that does not deliver (``console``, ``dummy``) the e-mail is
-    handed over but ``notified_at`` stays empty, so the re-send delivers it
-    once a real backend is configured (D-20).
+    Args:
+        data: ``LeadForm.cleaned_data``.
+        received_at: When the form was received.
 
     Returns:
-        True when the lead is (or already was) notified, False on failure or
-        when the backend does not deliver.
+        True only when the e-mail had recipients and the backend accepted it.
+        False when no recipient is configured, when sending fails, or when the
+        configured backend does not deliver (with a warning in the log).
     """
-    if lead.notified_at is not None:
-        return True
-    try:
-        email = build_lead_email(lead)
-        email.send(fail_silently=False)
-    except Exception:
-        # Any provider failure must not lose the lead (it stays pending for
-        # the re-send). Log without personal data (RNF-08): only the key.
-        logger.exception("Lead notification failed for lead %s", lead.pk)
-        return False
-    if not backend_delivers():
-        logger.warning(
-            "Lead %s was not e-mailed: backend %s does not deliver; notified_at kept empty",
-            lead.pk,
-            settings.EMAIL_BACKEND,
-        )
-        return False
-    lead.notified_at = timezone.now()
-    lead.save(update_fields=["notified_at", "updated_at"])
-    return True
+    return send_notification(lambda: build_lead_email(data, received_at=received_at), logger)

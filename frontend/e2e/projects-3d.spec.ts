@@ -35,18 +35,23 @@ test.describe("orçamento de rede (RF-03, RNF-03)", () => {
     page.on("requestfinished", settle);
     page.on("requestfailed", settle);
 
+    const loadedModels = (count: number) =>
+      page.waitForFunction(
+        (expected) =>
+          performance
+            .getEntriesByType("resource")
+            .filter((r) => /\.glb/.test(r.name)).length >= expected,
+        count,
+        { timeout: 30_000 },
+      );
+
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/projetos");
+    await loadedModels(3);
     await page.evaluate(() =>
       window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
     );
-    await page.waitForFunction(
-      () =>
-        performance
-          .getEntriesByType("resource")
-          .filter((r) => /\.glb/.test(r.name)).length >= 6,
-      { timeout: 30_000 },
-    );
+    await loadedModels(6);
     await page.waitForLoadState("networkidle");
     expect(maxInflight).toBeLessThanOrEqual(2);
   });

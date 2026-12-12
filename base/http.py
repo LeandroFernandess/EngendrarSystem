@@ -17,7 +17,16 @@ MAX_BODY_BYTES = 16 * 1024
 def json_error(
     status: int, message: str, fields: Mapping[str, Sequence[object]] | None = None
 ) -> HttpResponse:
-    """Build the standard error body ``{"error": ..., "fields": {...}}`` (section 7.5)."""
+    """Build the standard error body ``{"error": ..., "fields": {...}}`` (section 7.5).
+
+    Args:
+        status: HTTP status code of the response.
+        message: Human-readable error message in pt-BR.
+        fields: Per-field error lists, when the error came from a form.
+
+    Returns:
+        The JSON response with the standard error contract.
+    """
     payload: dict[str, Any] = {"error": message}
     if fields:
         payload["fields"] = fields

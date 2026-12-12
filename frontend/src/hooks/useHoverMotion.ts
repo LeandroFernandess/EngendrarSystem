@@ -12,7 +12,7 @@ export type Edge = "left" | "right" | "top" | "bottom";
 
 const BUTTONS =
   ".btn-primary, .btn-outline, .btn-dark, .btn-whatsapp, .whatsapp-float";
-const NAV_LINKS = ".site-nav__link";
+const NAV_LINKS = ".site-nav__link, .site-footer__link";
 const DOTS = ".dot-btn";
 const TARGETS = `${BUTTONS}, ${NAV_LINKS}, ${DOTS}`;
 
@@ -114,8 +114,6 @@ function playButton(button: Element, direction: "in" | "out", edge: Edge) {
   state.timeline?.kill();
   if (!state.ready) {
     gsap.set(fill, { scaleX: 0, scaleY: 1, transformOrigin: ORIGIN.left });
-    // `y: 0` drops the pixel offset GSAP reads from the CSS rest transform
-    // (translateY(100%)), which would otherwise add to the percentage.
     gsap.set(text, { y: 0, yPercent: 0 });
     gsap.set(clone, { y: 0, yPercent: 100 });
     state.ready = true;
@@ -161,7 +159,9 @@ function playButton(button: Element, direction: "in" | "out", edge: Edge) {
  * Plays the hover of a round control: the fill circle grows from its center
  * (from `scale(0.6)`, never from nothing) and the glyph takes the hover
  * color; with `data-spin` the glyph also turns a quarter, unless the hover
- * came from the keyboard. The current step of a stepper has no hover.
+ * came from the keyboard. The current step of a stepper has no hover, but
+ * it still plays the leave: a step clicked while hovered becomes current with
+ * the fill on, and would show it again when another step becomes current.
  */
 function playDot(
   button: Element,
@@ -172,7 +172,8 @@ function playDot(
   const glyph = button.querySelector<HTMLElement>(".dot-glyph");
   const on = button.querySelector<HTMLElement>(".dot-glyph__on");
   if (!fill || !glyph || !on) return;
-  if (button.getAttribute("aria-current") === "step") return;
+  const current = button.getAttribute("aria-current") === "step";
+  if (current && direction === "in") return;
   const state = stateOf(button);
   state.timeline?.kill();
   if (!state.ready) {
@@ -200,9 +201,14 @@ function playDot(
   state.timeline = timeline;
 }
 
-/** Draws (in) or erases (out) the nav underline from the side of the cursor. */
+/**
+ * Draws (in) or erases (out) the underline of a header or footer link from
+ * the side of the cursor.
+ */
 function playUnderline(link: Element, direction: "in" | "out", side: Edge) {
-  const line = link.querySelector<HTMLElement>(".site-nav__underline");
+  const line = link.querySelector<HTMLElement>(
+    ".site-nav__underline, .site-footer__underline",
+  );
   if (!line) return;
   const state = stateOf(link);
   state.timeline?.kill();
@@ -227,7 +233,8 @@ function playUnderline(link: Element, direction: "in" | "out", side: Edge) {
 }
 
 /**
- * Hover and focus motion of the buttons and of the header links (RF-14, D-16).
+ * Hover and focus motion of the buttons, of the round controls and of the
+ * header and footer links (RF-14, D-16).
  *
  * One delegated listener pair on the document serves every `.btn-*` control
  * and nav link, so no call site wires anything. It exists only for devices

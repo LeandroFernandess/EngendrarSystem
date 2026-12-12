@@ -9,18 +9,18 @@ Responsável: {{ lead.contact_name }}{% if lead.job_title %} — {{ lead.job_tit
 E-mail: {{ lead.email }}
 Telefone: {{ phone_display }}
 Cidade/UF: {{ lead.city }}/{{ lead.state }}
-Segmento: {{ lead.get_segment_display }}{% if lead.segment_other %} ({{ lead.segment_other }}){% endif %}
+Segmento: {{ lead.segment }}{% if lead.segment_other %} ({{ lead.segment_other }}){% endif %}
 Serviços de interesse:
-{% for service in lead.services.all %}- {{ service.name }}
-{% endfor %}{% if not lead.services.all %}- (nenhum)
-{% endif %}
-Tipo de demanda: {{ lead.get_demand_type_display }}
-Prazo desejado: {{ lead.get_desired_deadline_display }}
-Como conheceu: {{ lead.get_referral_source_display|default:"—" }}
+{% for service in lead.services %}- {{ service }}
+{% empty %}- (nenhum)
+{% endfor %}
+Tipo de demanda: {{ lead.demand_type }}
+Prazo desejado: {{ lead.desired_deadline }}
+Como conheceu: {{ lead.referral_source|default:"—" }}
 
 Descrição:
 {{ lead.description }}
 
 ---
-Lead #{{ lead.pk }} · Admin: {{ admin_url }}
-Este e-mail foi enviado automaticamente pelo site.
+Consentimento com a Política de Privacidade (versão {{ policy_version }}) em {{ sent_at }}.
+Este e-mail é o único registro do lead: o site não guarda os dados.

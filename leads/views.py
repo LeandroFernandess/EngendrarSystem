@@ -8,32 +8,34 @@ from pathlib import Path
 
 import markdown as md_lib
 from django.conf import settings
-from django.db import transaction
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.utils import timezone
 from django.views.decorators.cache import cache_page
 from django.views.decorators.http import require_GET, require_http_methods
 
-from base.client_ip import get_client_ip, hash_ip
 from base.http import json_created, json_error, parse_json_body
 from base.ratelimit import check_rate_limit
 
 from . import localities, notifications
+from .catalog import SERVICES
 from .forms import LeadForm
-from .models import Lead, Service, Status
 
 SUCCESS_MESSAGE = "Recebemos sua solicitação. Entraremos em contato em até 1 dia útil."
+SEND_FAILED_MESSAGE = (
+    "Não conseguimos enviar sua solicitação agora. Tente de novo em alguns minutos "
+    "ou fale com a gente pelo WhatsApp."
+)
 
 POLICY_SOURCE = Path(settings.BASE_DIR) / "docs" / "politica-de-privacidade.md"
+PUBLIC_CONTENT_END = "<!-- FIM DO CONTEÚDO PÚBLICO"
 
 
 @require_GET
 def services_list(request: HttpRequest) -> JsonResponse:
-    """Handle GET /api/services/: the active services, ordered by display_order."""
-    services = Service.objects.filter(is_active=True).order_by("display_order", "name")
+    """Handle GET /api/services/: the official services, in display order."""
     data = [
         {"code": service.code, "name": service.name, "description": service.description}
-        for service in services
+        for service in SERVICES
     ]
     return JsonResponse(data, safe=False)
 
@@ -67,13 +69,23 @@ def municipalities_list(request: HttpRequest, state: str) -> JsonResponse:
 
 @require_http_methods(["POST"])
 def lead_create(request: HttpRequest) -> HttpResponse:
-    """Handle POST /api/leads/: validate, persist, then notify (RF-10, RF-11)."""
+    """Handle POST /api/leads/: validate, then e-mail the team (RF-10, RF-11).
+
+    Nothing is stored: the e-mail is the record.
+
+    Args:
+        request: The incoming request (JSON body, CSRF header).
+
+    Returns:
+        201 when the e-mail was sent (or the honeypot was filled), 400 with the
+        field errors, 429 past the rate limit, and 503 when the provider
+        failed, so the visitor can send again.
+    """
     data, error_response = parse_json_body(request)
     if error_response is not None:
         return error_response
     assert data is not None
 
-    # Honeypot: identical success, nothing recorded, nothing sent (RF-10).
     if data.get("website"):
         return json_created(SUCCESS_MESSAGE)
 
@@ -95,31 +107,8 @@ def lead_create(request: HttpRequest) -> HttpResponse:
             },
         )
 
-    cleaned = form.cleaned_data
-    lead = Lead.objects.create(
-        cnpj=cleaned["cnpj"],
-        legal_name=cleaned["legal_name"],
-        trade_name=cleaned.get("trade_name", ""),
-        contact_name=cleaned["contact_name"],
-        job_title=cleaned.get("job_title", ""),
-        email=cleaned["email"],
-        phone=cleaned["phone"],
-        city=cleaned["city"],
-        state=cleaned["state"],
-        segment=cleaned["segment"],
-        segment_other=cleaned.get("segment_other", ""),
-        demand_type=cleaned["demand_type"],
-        desired_deadline=cleaned["desired_deadline"],
-        description=cleaned["description"],
-        referral_source=cleaned.get("referral_source") or "",
-        status=Status.NEW,
-        privacy_consent_at=timezone.now(),
-        privacy_policy_version=settings.PRIVACY_POLICY_VERSION,
-        source_ip_hash=hash_ip(get_client_ip(request)),
-    )
-    lead.services.set(Service.objects.filter(code__in=cleaned["services"]))
-    # Persist first, send after commit (RF-10, RF-11, D-06).
-    transaction.on_commit(lambda: notifications.send_notification(lead))
+    if not notifications.send_lead_email(form.cleaned_data, received_at=timezone.now()):
+        return json_error(503, SEND_FAILED_MESSAGE)
     return json_created(SUCCESS_MESSAGE)
 
 
@@ -130,7 +119,9 @@ def privacy_policy(request: HttpRequest) -> JsonResponse:
 
     The Markdown file in ``docs/`` is the single source of the text; the
     response carries the published version stamp and the raw rendered HTML
-    for the SPA page.
+    for the SPA page. The draft header and the internal appendix are never
+    served: the text starts after the first horizontal rule and ends at the
+    public-content marker.
 
     Args:
         request: The incoming request.
@@ -142,12 +133,12 @@ def privacy_policy(request: HttpRequest) -> JsonResponse:
         source = POLICY_SOURCE.read_text(encoding="utf-8")
     except OSError:
         return JsonResponse({"error": "Política indisponível."}, status=500)
-    # Only the public content (after the first horizontal rule) is served;
-    # the draft header is internal (DP-08).
     content = source
     separator = "\n---\n"
     if separator in content:
         content = content.split(separator, 1)[1]
+    if PUBLIC_CONTENT_END in content:
+        content = content.split(PUBLIC_CONTENT_END, 1)[0]
     html = md_lib.markdown(content, extensions=["tables", "fenced_code"], output_format="html")
     response = JsonResponse({"version": settings.PRIVACY_POLICY_VERSION, "html": html})
     response["Cache-Control"] = "public, max-age=300"

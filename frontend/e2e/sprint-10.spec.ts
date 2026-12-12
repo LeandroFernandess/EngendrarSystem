@@ -9,21 +9,24 @@ import { expect, test, type Page } from "@playwright/test";
 const HERO_FILE = /hero-(mobile|desktop)-(\d+)\.(avif|webp)/;
 const ANIMATED_ROUTES = ["/", "/projetos", "/seja-cliente"] as const;
 
-/** Records every change of `data-phase` of the route bands, from first paint. */
+/** Records every change of `data-route-phase` of <main>, from first paint. */
 async function recordPhases(page: Page) {
   await page.addInitScript(() => {
     const w = window as unknown as { __phases: string[] };
     w.__phases = [];
     const watch = () => {
-      const bands = document.querySelector(".route-bands");
-      if (!bands) {
+      const main = document.querySelector("#conteudo");
+      if (!main) {
         requestAnimationFrame(watch);
         return;
       }
-      w.__phases.push(bands.getAttribute("data-phase") ?? "");
+      w.__phases.push(main.getAttribute("data-route-phase") ?? "");
       new MutationObserver(() =>
-        w.__phases.push(bands.getAttribute("data-phase") ?? ""),
-      ).observe(bands, { attributes: true, attributeFilter: ["data-phase"] });
+        w.__phases.push(main.getAttribute("data-route-phase") ?? ""),
+      ).observe(main, {
+        attributes: true,
+        attributeFilter: ["data-route-phase"],
+      });
     };
     watch();
   });
@@ -60,7 +63,7 @@ test.describe("hero com foto (RF-02)", () => {
     for (const tag of preloads) {
       expect(tag).toContain('fetchpriority="high"');
     }
-    for (const route of ["/projetos", "/seja-cliente", "/central-tecnica"]) {
+    for (const route of ["/projetos", "/seja-cliente"]) {
       const html = await (await request.get(route)).text();
       expect(html).not.toContain("hero-images");
       expect(html).not.toMatch(/preload" as="image" type="image\/avif"/);
@@ -299,7 +302,7 @@ test.describe("cena da parceria em /seja-cliente (RF-15)", () => {
         .getByRole("list", { name: "Etapas da parceria" })
         .getByRole("button"),
     ).toHaveCount(4);
-    for (const name of ["Sua empresa", "Engendrar"]) {
+    for (const name of ["Sua empresa", "Demanda técnica", "Engendrar"]) {
       await expect(scene.locator(".ps-tag", { hasText: name })).toHaveCount(1);
     }
     const panel = page.locator(".page-header__text .ps-panel");
@@ -374,17 +377,20 @@ test.describe("cena da parceria em /seja-cliente (RF-15)", () => {
     await page.goto("/seja-cliente");
     await page.getByRole("button", { name: /^Etapa 2:/ }).click();
     await expect(
-      page.getByRole("heading", { level: 2, name: "Você conhece a Engendrar" }),
+      page.getByRole("heading", {
+        level: 2,
+        name: "Você repassa a demanda técnica",
+      }),
     ).toBeVisible();
     await page.keyboard.press("ArrowRight");
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "Uma conversa sobre o problema",
+        name: "A Engendrar desenvolve a solução",
       }),
     ).toBeVisible();
     await expect(page.locator(".ps").getByRole("status")).toHaveText(
-      "Etapa 3 de 4: Uma conversa sobre o problema",
+      "Etapa 3 de 4: A Engendrar desenvolve a solução",
     );
   });
 
@@ -561,7 +567,7 @@ test.describe("hover não gruda em tela de toque (RF-14)", () => {
 test.describe("transição de rota (RF-14, RF-01)", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
-  test("o primeiro carregamento nunca tem faixa", async ({ page }) => {
+  test("o primeiro carregamento nunca anima a página", async ({ page }) => {
     await recordPhases(page);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     for (const route of ANIMATED_ROUTES) {
@@ -571,36 +577,36 @@ test.describe("transição de rota (RF-14, RF-01)", () => {
     }
   });
 
-  test("cobre, troca, revela e termina em até 700 ms, no topo e com foco no main", async ({
+  test("esmaece, troca, entra e termina em até 1 s, no topo e com foco no main", async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     await page.evaluate(() => window.scrollTo(0, 600));
     const result = await page.evaluate(async () => {
-      const bands = document.querySelector(".route-bands")!;
-      const first = document.querySelector(".route-band")!;
+      const main = document.querySelector("#conteudo")!;
+      const first = main.firstElementChild!;
       const seen: Array<{ t: number; phase: string; path: string }> = [];
       const start = performance.now();
       const link = Array.from(
         document.querySelectorAll<HTMLAnchorElement>(".site-nav__link"),
       ).find((a) => a.textContent?.includes("Projetos"))!;
       link.click();
-      let covered = 0;
-      for (let tick = 0; tick < 90; tick += 1) {
-        const phase = bands.getAttribute("data-phase") ?? "";
+      let faded = 0;
+      for (let tick = 0; tick < 150; tick += 1) {
+        const phase = main.getAttribute("data-route-phase") ?? "";
         const t = Math.round(performance.now() - start);
         if (seen.at(-1)?.phase !== phase) {
           seen.push({ t, phase, path: location.pathname });
         }
-        const scale = new DOMMatrix(getComputedStyle(first).transform).a;
-        if (scale > 0.9 && !covered) covered = t;
+        const opacity = Number(getComputedStyle(first).opacity);
+        if (opacity < 0.1 && !faded) faded = t;
         if (phase === "idle" && tick > 3) break;
         await new Promise((resolve) => setTimeout(resolve, 8));
       }
       return {
         seen,
-        covered,
+        faded,
         total: Math.round(performance.now() - start),
         scrollY: Math.round(window.scrollY),
         focus: document.activeElement?.id,
@@ -612,16 +618,16 @@ test.describe("transição de rota (RF-14, RF-01)", () => {
       result.seen
         .map((entry) => entry.phase)
         .filter((phase, index) => !(index === 0 && phase === "idle")),
-    ).toEqual(["covering", "revealing", "idle"]);
-    expect(result.covered).toBeGreaterThan(0);
-    expect(result.covered).toBeLessThanOrEqual(250);
-    expect(result.total).toBeLessThanOrEqual(700);
+    ).toEqual(["leaving", "arriving", "idle"]);
+    expect(result.faded).toBeGreaterThan(0);
+    expect(result.faded).toBeLessThanOrEqual(300);
+    expect(result.total).toBeLessThanOrEqual(1_000);
     expect(result.path).toBe("/projetos");
     expect(result.scrollY).toBe(0);
     expect(result.focus).toBe("conteudo");
   });
 
-  test("uma navegação durante a transição termina no destino mais recente, sem faixa presa", async ({
+  test("uma navegação durante a transição termina no destino mais recente, com a página visível e no lugar", async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -638,16 +644,17 @@ test.describe("transição de rota (RF-14, RF-01)", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Seja um cliente" }),
     ).toBeVisible();
-    await expect(page.locator(".route-bands")).toHaveAttribute(
-      "data-phase",
+    await expect(page.locator("#conteudo")).toHaveAttribute(
+      "data-route-phase",
       "idle",
       { timeout: 3_000 },
     );
-    for (const band of await page.locator(".route-band").all()) {
-      expect(
-        matrixScale(await band.evaluate((n) => getComputedStyle(n).transform))
-          .x,
-      ).toBeCloseTo(0, 1);
+    for (const section of await page.locator("#conteudo > *").all()) {
+      const style = await section.evaluate((n) => {
+        const computed = getComputedStyle(n);
+        return { opacity: computed.opacity, transform: computed.transform };
+      });
+      expect(style).toEqual({ opacity: "1", transform: "none" });
     }
     expect(errors.filter((message) => !/favicon/i.test(message))).toEqual([]);
   });
@@ -673,7 +680,7 @@ test.describe("transição de rota (RF-14, RF-01)", () => {
     expect(new Set(await phases(page))).toEqual(new Set(["idle"]));
   });
 
-  test("com movimento reduzido troca a rota sem faixa", async ({ page }) => {
+  test("com movimento reduzido troca a rota sem animar", async ({ page }) => {
     await recordPhases(page);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
@@ -781,7 +788,7 @@ test.describe("teclado, zoom e reflow nas três páginas alteradas (RNF-04)", ()
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "Uma conversa sobre o problema",
+        name: "A Engendrar desenvolve a solução",
       }),
     ).toBeVisible();
   });

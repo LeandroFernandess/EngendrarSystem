@@ -9,7 +9,6 @@ class CnpjTests(SimpleTestCase):
     """validate_cnpj_alphanumeric (IN RFB 2.229/2024)."""
 
     def test_prd_fixtures(self):
-        # Alphanumeric and Engendrar CNPJ checked during review (RF-10).
         """The CNPJs from the PRD (alphanumeric and numeric) are valid."""
         self.assertTrue(validate_cnpj_alphanumeric("12.ABC.345/01DE-35")[0])
         self.assertTrue(validate_cnpj_alphanumeric("70.166.313/0001-08")[0])

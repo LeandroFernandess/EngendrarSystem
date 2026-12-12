@@ -15,8 +15,29 @@ import {
   reducedMotion,
 } from "../lib/gsapMotion";
 
-/** Gap between the two bands, so the second one trails the first. */
-const BAND_STAGGER_S = 0.08;
+/** How far the leaving page rises while it fades, in px. */
+const LEAVE_RISE_PX = 12;
+
+/** How far below its place the arriving page starts, in px. */
+const ARRIVE_OFFSET_PX = 24;
+
+/** Gap between the first sections of the arriving page. */
+const SECTION_STAGGER_S = 0.06;
+
+/** Sections of the arriving page that enter one after the other. */
+const STAGGERED_SECTIONS = 3;
+
+/**
+ * Returns the sections of the page in `<main>` (each page renders its
+ * sections straight into it), or `<main>` itself when it has none.
+ *
+ * @param main - The `<main>` element.
+ * @returns The elements to animate.
+ */
+function pageSections(main: HTMLElement): HTMLElement[] {
+  const sections = Array.from(main.children) as HTMLElement[];
+  return sections.length > 0 ? sections : [main];
+}
 
 /**
  * Returns the first path segment: /projetos and /projetos/:slug are one page,
@@ -36,22 +57,23 @@ interface Options {
   redirecting: boolean;
   /** The outlet of the current location. */
   outlet: ReactNode;
+  /** `<main>`: it fades, moves and reports the phase in `data-route-phase`. */
   mainRef: RefObject<HTMLElement | null>;
-  /** Container of the two bands (accent first, ink second). */
-  bandsRef: RefObject<HTMLElement | null>;
 }
 
 /**
  * Animated transition between the public routes (RF-14, RF-01).
  *
- * When the first path segment changes, the old page stays on screen while two
- * bands (accent, then ink) cover it; with the page hidden the new one is
- * rendered, the scroll goes to the top and the focus to `<main>`, and the
- * bands leave through the opposite side. A navigation during the transition
- * is not queued: the bands finish covering and the page shown is the latest
- * destination. The first load, a legacy anchor redirect, the project modal
- * and reduced motion (`gsap.matchMedia`, followed live) skip the animation.
- * `data-phase` on the bands tells `idle`, `covering` or `revealing`.
+ * When the first path segment changes, the old page rises a little and fades
+ * out; with the page hidden the new one is rendered, the scroll goes to the
+ * top and the focus to `<main>`, and the new page rises into place while it
+ * fades in, its first sections one after the other. A navigation during the
+ * transition is not queued: the leave goes on from where it is and the page
+ * shown is the latest destination. The first load, a legacy anchor redirect,
+ * the project modal and reduced motion (`gsap.matchMedia`, followed live)
+ * skip the animation. `data-route-phase` on `<main>` tells `idle`, `leaving`
+ * or `arriving`; at rest no inline transform is left on the page, so fixed
+ * elements inside it (the project modal) keep the viewport as reference.
  *
  * @returns The content to render inside `<main>`.
  */
@@ -61,7 +83,6 @@ export function useRouteTransition({
   redirecting,
   outlet,
   mainRef,
-  bandsRef,
 }: Options): ReactNode {
   const group = routeGroup(pathname);
   const [settled, setSettled] = useState(group);
@@ -75,7 +96,7 @@ export function useRouteTransition({
   if (pending && !animated) setSettled(group);
   if (booting && !redirecting) setBooting(false);
   if (!pending && shown.pathname !== pathname) setShown({ pathname, outlet });
-  const covering = pending && animated;
+  const leaving = pending && animated;
 
   const latest = useRef({ group, hash, settled, pending });
   const skipArrive = useRef(false);
@@ -97,23 +118,14 @@ export function useRouteTransition({
     return () => mm.revert();
   }, []);
 
-  /** Covers the page with the two bands, then swaps to the latest route. */
+  /** Fades the old page out, then swaps to the latest route. */
   useGSAP(
     () => {
-      if (!covering) return;
-      const [accent, ink] = Array.from(
-        bandsRef.current?.children ?? [],
-      ) as HTMLElement[];
-      if (!accent || !ink || !bandsRef.current) return;
+      const main = mainRef.current;
+      if (!leaving || !main) return;
       timeline.current?.kill();
-      // From rest the bands start collapsed on the left; interrupting a reveal
-      // or a cover keeps them where they are and goes on from there.
-      if (bandsRef.current.dataset.phase === "idle") {
-        gsap.set([accent, ink], { scaleX: 0, transformOrigin: "0% 50%" });
-      }
-      bandsRef.current.dataset.phase = "covering";
-      const duration = durationOf("--duration-route-out") - BAND_STAGGER_S;
-      const ease = easeOf("--ease-in-out");
+      const sections = pageSections(main);
+      main.dataset.routePhase = "leaving";
       timeline.current = gsap
         .timeline({
           onComplete: () => {
@@ -123,42 +135,52 @@ export function useRouteTransition({
             setEpoch((value) => value + 1);
           },
         })
-        .to(accent, { scaleX: 1, duration, ease }, 0)
-        .to(ink, { scaleX: 1, duration, ease }, BAND_STAGGER_S);
+        .to(sections, {
+          autoAlpha: 0,
+          y: -LEAVE_RISE_PX,
+          duration: durationOf("--duration-route-out"),
+          ease: easeOf("--ease-out"),
+        });
     },
-    { dependencies: [covering], scope: bandsRef },
+    { dependencies: [leaving], scope: mainRef },
   );
 
-  /** With the new page in place: go to the top, focus <main>, uncover. */
+  /** With the new page in place: go to the top, focus <main>, fade it in. */
   useGSAP(
     () => {
-      if (epoch === 0) return;
+      const main = mainRef.current;
+      if (epoch === 0 || !main) return;
       if (!skipArrive.current) {
         scrolledGroup.current = latest.current.settled;
         if (!latest.current.hash && window.scrollY > 0) {
           window.scrollTo({ top: 0, behavior: "instant" });
         }
-        mainRef.current?.focus();
+        main.focus();
       }
-      const [accent, ink] = Array.from(
-        bandsRef.current?.children ?? [],
-      ) as HTMLElement[];
-      if (!accent || !ink || !bandsRef.current) return;
       timeline.current?.kill();
-      gsap.set([accent, ink], { transformOrigin: "100% 50%" });
-      bandsRef.current.dataset.phase = "revealing";
-      const duration = durationOf("--duration-route-in") - BAND_STAGGER_S;
-      const ease = easeOf("--ease-out");
+      const sections = pageSections(main);
+      main.dataset.routePhase = "arriving";
       timeline.current = gsap
         .timeline({
           onComplete: () => {
-            if (bandsRef.current) bandsRef.current.dataset.phase = "idle";
+            gsap.set(sections, { clearProps: "transform,opacity,visibility" });
+            main.dataset.routePhase = "idle";
           },
         })
-        .to(ink, { scaleX: 0, duration, ease }, 0)
-        .to(accent, { scaleX: 0, duration, ease }, BAND_STAGGER_S);
+        .fromTo(
+          sections,
+          { autoAlpha: 0, y: ARRIVE_OFFSET_PX },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: durationOf("--duration-route-in"),
+            ease: easeOf("--ease-out"),
+            stagger: (index) =>
+              Math.min(index, STAGGERED_SECTIONS - 1) * SECTION_STAGGER_S,
+          },
+        );
     },
-    { dependencies: [epoch], scope: bandsRef },
+    { dependencies: [epoch], scope: mainRef },
   );
 
   /**
