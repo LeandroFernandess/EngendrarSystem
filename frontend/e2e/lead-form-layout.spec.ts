@@ -119,12 +119,13 @@ test.describe("UF and city in the two-column row", () => {
       await expect(page.locator("#lead-city-error")).not.toBeEmpty();
       await expectAligned(page, `${size}, only city error`);
 
-      await page.locator("#lead-state").selectOption("");
       await page.locator("#lead-city").fill("Contagem");
+      await page.locator("#lead-state").selectOption("");
+      await expect(page.locator("#lead-city")).toBeDisabled();
+      await expect(page.locator("#lead-city")).toHaveValue("");
       await page.getByRole("button", { name: /enviar/i }).click();
       await expect(page.locator("#lead-state-error")).not.toBeEmpty();
-      await expect(page.locator("#lead-city-error")).toBeEmpty();
-      await expectAligned(page, `${size}, only UF error`);
+      await expectAligned(page, `${size}, UF cleared`);
     });
   }
 });

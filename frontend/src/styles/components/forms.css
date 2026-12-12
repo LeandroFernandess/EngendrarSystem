@@ -92,6 +92,14 @@
     border-color: color-mix(in srgb, var(--color-fg) 40%, var(--color-border));
   }
 
+  /* A field waiting for another (the city, until a UF is chosen). */
+  .form input:disabled {
+    border-color: var(--color-border);
+    background: var(--color-surface-soft);
+    color: var(--color-muted);
+    cursor: not-allowed;
+  }
+
   .form ::placeholder {
     color: var(--color-muted);
   }

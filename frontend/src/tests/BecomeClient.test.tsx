@@ -259,6 +259,23 @@ describe("BecomeClient (RF-10)", () => {
     expect(city).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("keeps the city disabled until a UF is chosen", async () => {
+    const user = userEvent.setup();
+    stubNetwork();
+    renderPage();
+    const city = screen.getByRole("combobox", { name: /Cidade/ });
+    expect(city).toBeDisabled();
+    expect(
+      screen.getByText("Selecione a UF para informar a cidade."),
+    ).toBeInTheDocument();
+    await selectOption(user, /^UF/, "MG");
+    expect(city).toBeEnabled();
+    await user.type(city, "Contagem");
+    await selectOption(user, /^UF/, "");
+    expect(city).toBeDisabled();
+    expect(city).toHaveValue("");
+  });
+
   it("clears the city when the UF changes", async () => {
     const user = userEvent.setup();
     stubNetwork();

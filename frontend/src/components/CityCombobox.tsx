@@ -14,8 +14,9 @@ interface Props {
  * City field of the lead form: an ARIA 1.2 combobox (input + listbox) whose
  * options are the municipalities of the selected UF (IBGE via the same-origin
  * proxy), filtered as the visitor types, ignoring accents and case. Without
- * a UF, or when the list is unavailable, it stays a plain text field — the
- * server validates the city as free text either way.
+ * UF the field is disabled, since the city belongs to a UF; when the list is
+ * unavailable it stays a plain text field, and the server validates the city
+ * as free text either way.
  */
 export default function CityCombobox({
   uf,
@@ -80,7 +81,7 @@ export default function CityCombobox({
     }
   };
 
-  let hint = "Selecione a UF para ver a lista de cidades.";
+  let hint = "Selecione a UF para informar a cidade.";
   if (uf && loadedUf !== uf) hint = "Carregando cidades…";
   else if (uf && cities.length === 0)
     hint = "Lista indisponível: digite o nome da cidade.";
@@ -103,6 +104,7 @@ export default function CityCombobox({
           aria-describedby="lead-city-hint lead-city-error"
           aria-invalid={invalid ? true : undefined}
           autoComplete="off"
+          disabled={uf === ""}
           maxLength={maxLength}
           value={value}
           onChange={(event) => {
