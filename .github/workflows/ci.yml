@@ -1,5 +1,4 @@
-# CI — Sprint 0.
-# The site has no database: the Django job needs only Python.
+# CI — Node 24 (the Hostinger runtime). The site has no database and no Python.
 name: CI
 
 on:
@@ -7,68 +6,50 @@ on:
   pull_request:
 
 jobs:
-  lint:
-    name: Lint (ruff, pyright)
+  server:
+    name: Server (types, lint, format, tests, build)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.15"
-          cache: pip
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
       - name: Install dependencies
-        run: pip install -r requirements-dev.txt
-      - name: ruff check
-        run: ruff check .
-      - name: ruff format --check
-        run: ruff format --check .
-      # Same engine and level as Pylance strict ([tool.pyright] in pyproject).
-      # --pythonpath points at the runner's Python, where the stubs are installed.
-      - name: pyright (strict)
-        run: npx --yes pyright@1.1.414 --pythonpath "$(which python)"
-
-  django:
-    name: Django (tests, coverage)
-    runs-on: ubuntu-latest
-    env:
-      # CI runs with DEBUG=False to enforce the production settings gate.
-      DEBUG: "False"
-      SECRET_KEY: ci-dummy-secret-key-0123456789abcdefghijklmnopqrstuvwxyz
-      ALLOWED_HOSTS: localhost,127.0.0.1
-      IP_HASH_SALT: ci-dummy-salt
-      NOTIFICATION_RECIPIENTS: ci@example.com
-      WHATSAPP_NUMBER: "5531999999999"
-      PRIVACY_POLICY_VERSION: ci-v0
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.15"
-          cache: pip
-      - name: Install dependencies
-        run: pip install -r requirements-dev.txt
-      # DEBUG=False uses the manifest storage: the shell and the project catalog need it.
-      - name: Collect static files
-        run: python manage.py collectstatic --noinput
-      - name: Test suite
-        run: coverage run manage.py test
-      - name: Coverage >= 90%
-        run: coverage report --fail-under=90
-      - name: Deployment check
-        run: |-
-          DEBUG=False \
-          SECRET_KEY=$(python -c "import secrets; print(secrets.token_urlsafe(64))") \
-          ALLOWED_HOSTS=example.com \
-          SITE_URL=https://example.com \
-          IP_HASH_SALT=ci-dummy-salt \
-          NOTIFICATION_RECIPIENTS=ci@example.com \
-          DEFAULT_FROM_EMAIL="Engendrar <nao-responda@example.com>" \
-          WHATSAPP_NUMBER=5531999999999 \
-          SECURE_SSL_REDIRECT=True SECURE_HSTS_SECONDS=31536000 \
-          SECURE_HSTS_INCLUDE_SUBDOMAINS=True SECURE_HSTS_PRELOAD=True \
-          CSRF_COOKIE_SECURE=True \
-          USE_PROXY_SSL_HEADER=True \
-          python manage.py check --deploy
+        run: npm ci
+      - name: tsc --noEmit
+        run: npm run typecheck
+      - name: eslint
+        run: npm run lint
+      - name: Prettier
+        run: npm run format:check
+      - name: Vitest (server)
+        run: npm test
+      # The same command the Hostinger runs; it must finish without starting the server.
+      - name: npm run build
+        run: npm run build
+      - name: Start in production mode and probe /health/
+        env:
+          NODE_ENV: production
+          PORT: "3000"
+          ALLOWED_HOSTS: localhost
+          SITE_URL: https://example.com
+          IP_HASH_SALT: ci-dummy-salt
+          NOTIFICATION_RECIPIENTS: ci@example.com
+          DEFAULT_FROM_EMAIL: Engendrar <nao-responda@example.com>
+          WHATSAPP_NUMBER: "5531999999999"
+          RESEND_API_KEY: re_ci_dummy
+        run: |
+          CSRF_SECRET=$(node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))") \
+            node dist/server/index.js &
+          for _ in $(seq 1 20); do
+            curl -fsS http://localhost:3000/health/ && exit 0
+            sleep 0.5
+          done
+          exit 1
 
   frontend:
     name: Front-end (lint, types, unit tests, build)
@@ -80,7 +61,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "26"
+          node-version: "24"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - name: Install dependencies
@@ -95,6 +76,46 @@ jobs:
         run: npm run test
       - name: vite build
         run: npm run build
+
+  e2e:
+    name: E2E (Playwright against the Node server)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm --prefix frontend ci
+      - name: vite build
+        run: npm --prefix frontend run build
+      - name: Install Chromium
+        run: npx --prefix frontend playwright install --with-deps chromium
+      - name: Playwright
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          retention-days: 7
+
+  runtime:
+    name: Runtime has no BACKUP/ or Python dependency
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Runtime check
+        run: node server/scripts/checkRuntime.mjs
 
   secrets:
     name: Secret scan (gitleaks)
@@ -114,15 +135,14 @@ jobs:
         run: ./gitleaks git --redact --no-banner --exit-code 1 --log-opts="--all"
 
   audit:
-    name: Dependency audit
+    name: Dependency audit (npm)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.15"
-          cache: pip
-      - name: Install dependencies
-        run: pip install -r requirements-dev.txt
-      - name: pip-audit
-        run: pip-audit --strict --skip-editable -r requirements.txt
+          node-version: "24"
+      - name: npm audit (server runtime)
+        run: npm audit --omit=dev --audit-level=moderate
+      - name: npm audit (front-end runtime)
+        run: npm --prefix frontend audit --omit=dev --audit-level=moderate
