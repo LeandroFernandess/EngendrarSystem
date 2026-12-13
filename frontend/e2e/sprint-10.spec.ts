@@ -6,7 +6,8 @@ import { expect, test, type Page } from "@playwright/test";
  * motion, touch and the lab INP.
  */
 
-const HERO_FILE = /hero-(mobile|desktop)-(\d+)\.(avif|webp)/;
+const HERO_FILE =
+  /hero-(mobile|desktop)-(\d+)(?:\.[A-Za-z0-9_-]+)?\.(avif|webp)/;
 const ANIMATED_ROUTES = ["/", "/projetos", "/seja-cliente"] as const;
 
 /** Records every change of `data-route-phase` of <main>, from first paint. */
