@@ -251,7 +251,7 @@ test.describe("hero com foto", () => {
 });
 
 test.describe("montagem 2.5D em /projetos", () => {
-  test("fica no cabeçalho, à direita do texto, com etapas, ações e painel na coluna do texto", async ({
+  test("fica no cabeçalho, à direita do texto, com etapas e ações, e o ciclo de vida fixo na coluna do texto", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -271,7 +271,23 @@ test.describe("montagem 2.5D em /projetos", () => {
     expect(bar.y + bar.height).toBeLessThanOrEqual(card.y + 1);
     expect(card.width / card.height).toBeGreaterThanOrEqual(1.5);
     await expect(scene.getByRole("button", { name: "Repetir" })).toBeVisible();
-    await expect(page.locator(".page-header__text .ps-panel")).toBeVisible();
+    await expect(page.locator(".page-header .ps-panel")).toHaveCount(0);
+    await expect(page.locator(".page-header .lede")).toHaveText(
+      "Conheça os projetos mecânicos desenvolvidos pela Engendrar. Explore modelos 3D, detalhamentos técnicos e soluções desenvolvidas para atender diferentes necessidades.",
+    );
+    const cycle = page.locator(".page-header__text .project-lifecycle");
+    await expect(
+      cycle.getByRole("heading", {
+        name: "Ciclo de vida de um projeto mecânico",
+      }),
+    ).toBeVisible();
+    await expect(cycle.getByRole("listitem")).toHaveText([
+      /Modelagem 3D\s*Peças e conjuntos mecânicos\./,
+      /Detalhamento técnico e BOM\s*Desenhos e listas de materiais\./,
+      /Documentação para fabricação\s*Arquivos de fabricação e instruções de montagem\./,
+    ]);
+    const cycleBox = (await cycle.boundingBox())!;
+    expect(cycleBox.x + cycleBox.width).toBeLessThanOrEqual(art!.x);
   });
 
   for (const [width, height] of [
@@ -867,8 +883,8 @@ test.describe("teclado, zoom e reflow nas três páginas alteradas", () => {
     await page.keyboard.press("ArrowRight");
     await expect(page.locator(".asm-stage")).toHaveAttribute("data-step", "3");
     await expect(
-      page.getByRole("heading", { level: 2, name: "Nervura" }),
-    ).toBeVisible();
+      page.getByRole("button", { name: /^Etapa 3: Nervura/ }),
+    ).toHaveAttribute("aria-current", "step");
   });
 
   for (const route of ANIMATED_ROUTES) {

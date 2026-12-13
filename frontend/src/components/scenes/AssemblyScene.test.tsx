@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import gsap from "gsap";
@@ -46,15 +45,9 @@ function show() {
   act(() => trigger([{ intersectionRatio: 0.8 }]));
 }
 
-/** The scene with a slot for its panel, as the header of /projetos gives it. */
+/** The scene as the header of /projetos renders it. */
 function Scene() {
-  const [slot, setSlot] = useState<HTMLElement | null>(null);
-  return (
-    <>
-      <div ref={setSlot} />
-      <AssemblyScene panelSlot={slot} />
-    </>
-  );
+  return <AssemblyScene />;
 }
 
 /** The step the stepper marks as current (1 to 6), or 0. */
@@ -107,8 +100,8 @@ function reduceMotion() {
 }
 
 const FAST = {
-  "--duration-scene-step": "40ms",
-  "--duration-scene-hold": "20ms",
+  "--duration-assembly-step": "40ms",
+  "--duration-assembly-hold": "20ms",
   "--duration-scene-part-in": "20ms",
   "--duration-scene-line": "20ms",
   "--duration-scene-badge": "20ms",
@@ -157,9 +150,6 @@ describe("AssemblyScene", () => {
     render(<Scene />);
     expect(observed).toBe(1);
     expect(currentStep()).toBe(0);
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
-      "Do modelo ao documento",
-    );
     for (const part of [
       "plate",
       "bracket",
@@ -172,11 +162,22 @@ describe("AssemblyScene", () => {
     }
   });
 
-  it("puts the step panel in the slot of the text column", () => {
+  it("describes the drawing with the text of the current step, without announcing it", async () => {
+    const user = userEvent.setup();
     render(<Scene />);
-    const panel = document.querySelector(".ps-panel");
-    expect(panel?.closest(".asm")).toBeNull();
-    expect(panel).toHaveTextContent("Montagem");
+    const drawing = screen.getByRole("img");
+    expect(drawing).toHaveAccessibleDescription(
+      /Acompanhe um suporte de fixação ganhar forma/,
+    );
+    await user.click(screen.getByRole("button", { name: /Etapa 3:/ }));
+    expect(drawing).toHaveAccessibleDescription(
+      "Nervura. Reforço triangular entre as abas do suporte: aumenta a rigidez e reduz a deformação sob carga.",
+    );
+  });
+
+  it("has no step panel: the header shows a fixed text instead", () => {
+    render(<Scene />);
+    expect(document.querySelector(".ps-panel")).toBeNull();
   });
 
   it("builds, explodes and ends on the drawing sheet, with nothing left running", async () => {
@@ -184,9 +185,6 @@ describe("AssemblyScene", () => {
     show();
     await waitFor(() => expect(currentStep()).toBe(6), { timeout: 6_000 });
     await settled();
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
-      "Documentação técnica",
-    );
     expect(
       document.querySelector<HTMLElement>(".asm-sheet")?.style.visibility,
     ).toBe("visible");

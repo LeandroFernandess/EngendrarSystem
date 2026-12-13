@@ -182,7 +182,10 @@ export function playStep(root: Element, n: number): gsap.core.Timeline {
 }
 
 /**
- * Drives the assembly scene with the shared scene player.
+ * Drives the assembly scene with the shared scene player. Its six steps keep
+ * the cadence of the four-step partnership scene: each step waits
+ * `--duration-assembly-step`, or its own animation plus a short hold when
+ * that is longer (the exploded view).
  *
  * @param root - The scene element holding the drawing.
  * @param contextSafe - The wrapper of the GSAP context that owns the tweens.
@@ -204,8 +207,8 @@ export function createAssemblyPlayer(
     stage: ".asm-stage",
     pauseAfter: (timeline) =>
       Math.max(
-        durationOf("--duration-scene-step"),
-        (timeline?.duration() ?? 0) + durationOf("--duration-scene-hold"),
+        durationOf("--duration-assembly-step"),
+        (timeline?.duration() ?? 0) + durationOf("--duration-assembly-hold"),
       ),
   });
 }

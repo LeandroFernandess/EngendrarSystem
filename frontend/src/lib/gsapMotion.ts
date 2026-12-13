@@ -30,6 +30,8 @@ const DURATION_FALLBACK_MS = {
   "--duration-scene-badge": 200,
   "--duration-scene-pack": 900,
   "--duration-scene-hold": 1100,
+  "--duration-assembly-step": 1500,
+  "--duration-assembly-hold": 400,
   "--duration-modal-in": 320,
   "--duration-modal-out": 200,
   "--duration-tab": 240,

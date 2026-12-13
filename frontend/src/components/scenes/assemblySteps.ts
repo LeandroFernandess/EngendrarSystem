@@ -1,10 +1,13 @@
-/** One step of the assembly scene: the title and what the scene shows. */
+/**
+ * One step of the assembly scene: the title (step buttons) and what the
+ * scene shows (the drawing's accessible description).
+ */
 export interface AssemblyStep {
   title: string;
   text: string;
 }
 
-/** Shown before the autoplay starts. */
+/** Describes the drawing before the autoplay starts. */
 export const ASSEMBLY_INTRO: AssemblyStep = {
   title: "Do modelo ao documento",
   text: "Acompanhe um suporte de fixação ganhar forma: a montagem peça por peça, a vista explodida e a documentação para fabricar.",

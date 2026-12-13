@@ -85,6 +85,8 @@
   --duration-scene-badge: 200ms; /* a badge or package appearing */
   --duration-scene-pack: 900ms; /* a package travelling a connector */
   --duration-scene-hold: 1100ms; /* the scene holding a finished step */
+  --duration-assembly-step: 1500ms; /* one step of the /projetos assembly autoplay */
+  --duration-assembly-hold: 400ms; /* the assembly holding a finished step */
   --duration-modal-in: 320ms; /* project modal, opening */
   --duration-modal-out: 200ms; /* project modal, closing */
   --duration-tab: 240ms; /* project modal, switching the media tab */

@@ -45,6 +45,42 @@ const SCOPE = [
   },
 ] as const;
 
+/** The three phases of a mechanical project, shown beside the assembly scene. */
+const LIFECYCLE = [
+  { title: "Modelagem 3D", text: "Peças e conjuntos mecânicos." },
+  {
+    title: "Detalhamento técnico e BOM",
+    text: "Desenhos e listas de materiais.",
+  },
+  {
+    title: "Documentação para fabricação",
+    text: "Arquivos de fabricação e instruções de montagem.",
+  },
+] as const;
+
+/**
+ * Fixed text in the header's text column: the life cycle of a mechanical
+ * project in three numbered columns (one column on a phone).
+ */
+const LIFECYCLE_BLOCK = (
+  <section className="project-lifecycle" aria-labelledby="ciclo-titulo">
+    <h2 id="ciclo-titulo" className="project-lifecycle__heading">
+      Ciclo de vida de um projeto mecânico
+    </h2>
+    <ol className="project-lifecycle__list">
+      {LIFECYCLE.map((item, index) => (
+        <li key={item.title} className="project-lifecycle__item">
+          <p className="project-lifecycle__index" aria-hidden="true">
+            {String(index + 1).padStart(2, "0")}
+          </p>
+          <h3 className="project-lifecycle__title">{item.title}</h3>
+          <p className="project-lifecycle__text">{item.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+);
+
 /**
  * Scope band between the header and the grid: what a project covers, from
  * the request to the shop floor. It also keeps the cards (and their 3D
@@ -99,7 +135,6 @@ const EMPTY_STATE = (
  */
 export default function Projects() {
   const { slug } = useParams();
-  const [panelSlot, setPanelSlot] = useState<HTMLElement | null>(null);
   const navigate = useNavigate();
   const gridRef = useRef<HTMLDivElement>(null);
   const previewsRef = useRef<ProjectPreviewLoader | null>(null);
@@ -190,10 +225,10 @@ export default function Projects() {
   const intro = (
     <PageHeader
       title="Projetos"
-      scene={<AssemblyScene panelSlot={panelSlot} />}
+      scene={<AssemblyScene />}
       extra={
         <>
-          <div ref={setPanelSlot} className="ps-panel-slot" />
+          {LIFECYCLE_BLOCK}
           <a
             href="#projetos-lista"
             className="text-link ps-form-link"
@@ -209,8 +244,9 @@ export default function Projects() {
         </>
       }
     >
-      Projetos reais desenvolvidos pela Engendrar. Abra um projeto para ver a
-      solução técnica, as imagens e o modelo 3D.
+      Conheça os projetos mecânicos desenvolvidos pela Engendrar. Explore
+      modelos 3D, detalhamentos técnicos e soluções desenvolvidas para atender
+      diferentes necessidades.
     </PageHeader>
   );
 
