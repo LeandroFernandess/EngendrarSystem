@@ -151,12 +151,6 @@ function FrontView() {
 
 /** Top view (from +z): x to the right, y down. */
 function TopView() {
-  const hidden = [
-    box(leg.x1, rib.reach, -rib.y, rib.y),
-    ...[-bolt.y, bolt.y].map((y) =>
-      box(leg.x1, leg.x1 + bolt.head, y - HEX_HALF, y + HEX_HALF),
-    ),
-  ];
   return (
     <g>
       <path
@@ -198,9 +192,6 @@ function TopView() {
             )}
           />
         </g>
-      ))}
-      {hidden.map((d) => (
-        <path key={d} className="asm-sheet__hidden" d={d} />
       ))}
     </g>
   );
