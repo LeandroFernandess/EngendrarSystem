@@ -3,7 +3,7 @@ import BrandMark from "../components/BrandMark";
 import ButtonFace from "../components/ButtonFace";
 
 /**
- * 404 page: served with HTTP 404 by Django (spa_not_found) and
+ * 404 page: served with HTTP 404 by the server (sendNotFound) and
  * matched by the catch-all route in client-side navigation.
  */
 export default function NotFound() {

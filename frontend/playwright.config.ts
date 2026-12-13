@@ -8,11 +8,13 @@ import { defineConfig, devices } from "@playwright/test";
  * the two mobile projects: "iPhone 13" (WebKit) and "Pixel 7" (Chromium), both
  * with touch and mobile emulation. WebKit needs `npx playwright install webkit` once.
  *
- * The suite starts its own Django on `E2E_PORT` (default 8000) with the
- * production build, or reuses a server already listening there. Set another
- * port when a development server (`VITE_DEV_MODE=True`) holds 8000.
+ * The suite starts its own Node server on `E2E_PORT` (default 3000) with the
+ * production build of the front-end (`npm run build` first), or reuses a
+ * server already listening there. Set another port when a development server
+ * (`VITE_DEV_MODE=true`) holds 3000. The server gets synthetic settings and
+ * the in-memory e-mail backend, so no test ever sends a real e-mail.
  */
-const port = process.env.E2E_PORT ?? "8000";
+const port = process.env.E2E_PORT ?? "3000";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -44,8 +46,25 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `cd .. && .venv/bin/python manage.py runserver ${port}`,
-    env: { VITE_DEV_MODE: "False" },
+    command: "cd .. && npx tsx server/index.ts",
+    env: {
+      NODE_ENV: "development",
+      PORT: port,
+      VITE_DEV_MODE: "false",
+      SITE_URL: `http://localhost:${port}`,
+      ALLOWED_HOSTS: "localhost,127.0.0.1",
+      CSRF_TRUSTED_ORIGINS: "",
+      SECURE_SSL_REDIRECT: "false",
+      CSRF_COOKIE_SECURE: "false",
+      EMAIL_BACKEND: "memory",
+      ALLOW_NON_DELIVERING_BACKEND: "true",
+      RESEND_API_KEY: "",
+      EMAIL_HOST_USER: "",
+      NOTIFICATION_RECIPIENTS: "equipe@engendrar.ind.br",
+      WHATSAPP_NUMBER: "5531999999999",
+      IP_HASH_SALT: "e2e-salt",
+      CSP_MODE: "report_only",
+    },
     url: `http://localhost:${port}/health/`,
     reuseExistingServer: true,
     timeout: 120_000,

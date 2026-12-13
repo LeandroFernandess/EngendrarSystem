@@ -2,7 +2,7 @@
  * API client for the SPA forms.
  *
  * CSRF: the SPA calls `GET /api/csrf/` once (204 + `csrftoken` cookie) and
- * sends the token in `X-CSRFToken` — the documented Django AJAX pattern.
+ * sends the token in `X-CSRFToken` (signed double-submit token, server/csrf.ts).
  */
 
 export interface ApiError {

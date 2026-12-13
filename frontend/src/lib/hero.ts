@@ -7,7 +7,7 @@ export interface HeroCrop {
   webp: string;
 }
 
-/** Hero photo data the Django shell embeds in `#hero-images` (D-17). */
+/** Hero photo data the server shell embeds in `#hero-images` (D-17). */
 export interface HeroData {
   crops: HeroCrop[];
   src: string;
