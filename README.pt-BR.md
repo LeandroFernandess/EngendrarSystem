@@ -63,32 +63,64 @@ mensagens de commit são em inglês.
 ## Estrutura do repositório
 
 ```text
-core/          projeto Django: settings (django-environ), URLs, WSGI/ASGI
-base/          infraestrutura compartilhada: middleware, validadores, limite de
-               requisições, leitura de JSON, checagens de e-mail
-pages/         shell da SPA (SEO por rota), sitemap, robots.txt, /health/, tag do Vite
-               (variantes do hero em pages/static/pages/hero/)
-projects/      catálogo estático (catalog.json + static/projects/), API de projetos
-leads/         serviços oficiais, formulário de lead, proxy de localidades do IBGE,
-               e-mail do lead, API da política de privacidade
-contacts/      API de contato por e-mail (sem página), redirect do WhatsApp, CSRF, e-mails
-templates/     shell da SPA e e-mails de notificação (CSS dos e-mails em emails/css/)
-frontend/      SPA React
-  public/          decoder Draco e a marca do e-mail
-  scripts/         geradores das funções da demo e da marca do e-mail
-  src/app/         rotas e layout global
-  src/components/  componentes de interface (scenes/ guarda as cenas 2.5D)
-  src/demo/        HTML do e-mail de lead e as funções da demo da Vercel
-  src/hooks/       movimento do hover e a transição animada entre rotas
-  src/features/    visualizador 3D e carregador das prévias dos projetos
-  src/pages/       um componente por rota
-  src/lib/         cliente da API, validação, localidades, utilitários de movimento
-  src/styles/      todas as folhas de estilo (ver "Folhas de estilo" abaixo)
-  e2e/             testes Playwright
-demo/          retrato estático publicado pela demo da Vercel
-docs/          deploy, variáveis de ambiente, relatórios, ADRs
-scripts/       demo estática, imagens do hero, medição Lighthouse
-assets/source/ foto original do hero (ignorada pelo Git)
+.
+├── .github/workflows/        CI: lint, testes, build, varredura de segredos e auditoria
+├── base/                     infraestrutura Django compartilhada: middleware, validadores,
+│                             limite de requisições, leitura de JSON e checagens de e-mail
+├── contacts/                 API de contato por e-mail, redirect do WhatsApp, CSRF e notificações
+├── core/                     projeto Django: settings, URLs, WSGI/ASGI
+├── demo/                     retrato estático publicado pela demo da Vercel
+│   ├── _demo/                respostas da API capturadas
+│   ├── _pages/               rotas HTML capturadas
+│   ├── api/                  funções serverless da demo
+│   └── static/               assets do build copiados
+├── docs/                     deploy, variáveis de ambiente, relatórios e ADRs
+│   ├── adr/                  registros de decisão de arquitetura
+│   ├── revisao/              material histórico da política (não publicado)
+│   └── screenshots/          evidências visuais
+├── frontend/                 SPA React/Vite
+│   ├── e2e/                  testes Playwright
+│   ├── public/               decoder Draco e marca do e-mail
+│   ├── scripts/              geradores das funções da demo e da marca do e-mail
+│   └── src/
+│       ├── app/              rotas e layout global
+│       ├── components/       componentes de interface
+│       │   └── scenes/       cenas 2.5D
+│       ├── demo/             funções da demo da Vercel e HTML do e-mail de lead
+│       ├── features/         prévias dos projetos e visualizador 3D
+│       │   ├── projects/
+│       │   └── viewer/
+│       ├── hooks/            movimento do hover e transições de rota
+│       ├── lib/              cliente da API, validação, localidades e utilitários de movimento
+│       ├── pages/            um componente por rota
+│       ├── styles/           tokens de design e folhas de estilo
+│       │   ├── base/
+│       │   ├── components/
+│       │   ├── layout/
+│       │   └── pages/
+│       └── tests/            suítes Vitest
+├── leads/                    serviços, formulário de lead, proxy do IBGE, e-mail e API da política
+├── pages/                    shell da SPA, SEO, sitemap, robots.txt, /health/ e tag do Vite
+│   ├── static/pages/hero/    variantes geradas do hero
+│   └── templatetags/         helpers de template
+├── projects/                 catálogo estático e API de projetos
+│   └── static/projects/      imagens e arquivos 3D dos projetos
+├── scripts/                  retrato da demo, geração do hero e medição Lighthouse
+├── templates/                shell da SPA e e-mails de notificação
+│   ├── contacts/
+│   ├── emails/
+│   ├── leads/
+│   └── pages/
+├── typings/                  stubs locais de tipo
+│   └── environ/              stubs do django-environ
+├── assets/source/            foto original do hero (ignorada pelo Git)
+├── manage.py
+├── PRD.md
+├── pyproject.toml
+├── README.md
+├── README.pt-BR.md
+├── requirements.txt
+└── requirements-dev.txt
 ```
 
 ## Primeiros passos

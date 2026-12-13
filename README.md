@@ -61,32 +61,64 @@ and commit messages are in English.
 ## Repository layout
 
 ```text
-core/          Django project: settings (django-environ), URLs, WSGI/ASGI
-base/          shared infrastructure: middleware, validators, rate limiting,
-               JSON body parsing, e-mail checks
-pages/         SPA shell (per-route SEO), sitemap, robots.txt, /health/, Vite tag
-               (hero variants in pages/static/pages/hero/)
-projects/      static catalog (catalog.json + static/projects/), projects API
-leads/         official services, lead form, IBGE localities proxy, lead e-mail,
-               privacy policy API
-contacts/      contact e-mail API (no page), WhatsApp redirect, CSRF bootstrap, e-mails
-templates/     SPA shell and notification e-mails (e-mail CSS in emails/css/)
-frontend/      React SPA
-  public/          Draco decoder and the e-mail brand mark
-  scripts/         demo function and e-mail mark builders
-  src/app/         routes and global layout
-  src/components/  UI components (scenes/ holds the 2.5D scenes)
-  src/demo/        lead e-mail HTML and the Vercel demo functions
-  src/hooks/       hover motion and the animated route transition
-  src/features/    3D viewer and the project preview loader
-  src/pages/       one component per route
-  src/lib/         API client, validation, localities, motion helpers
-  src/styles/      every stylesheet (see "Stylesheets" below)
-  e2e/             Playwright specs
-demo/          static snapshot published by the Vercel demo
-docs/          deployment, environment variables, reports, ADRs
-scripts/       static demo, hero image generation, Lighthouse measurement
-assets/source/ original hero photo (ignored by Git)
+.
+├── .github/workflows/        CI: lint, tests, build, secret scan and dependency audit
+├── base/                     shared Django infrastructure: middleware, validators,
+│                             rate limiting, JSON parsing and e-mail guards
+├── contacts/                 contact e-mail API, WhatsApp redirect, CSRF and notifications
+├── core/                     Django project: settings, URLs, WSGI/ASGI
+├── demo/                     static snapshot published by the Vercel demo
+│   ├── _demo/                captured API payloads
+│   ├── _pages/               captured HTML routes
+│   ├── api/                  demo serverless functions
+│   └── static/               copied build assets
+├── docs/                     deployment, environment variables, reports and ADRs
+│   ├── adr/                  architecture decision records
+│   ├── revisao/              historical policy material (not served)
+│   └── screenshots/          visual evidence
+├── frontend/                 React/Vite SPA
+│   ├── e2e/                  Playwright specs
+│   ├── public/               Draco decoder and e-mail brand assets
+│   ├── scripts/              demo-function and e-mail-mark builders
+│   └── src/
+│       ├── app/              routes and global layout
+│       ├── components/       UI components
+│       │   └── scenes/       2.5D scenes
+│       ├── demo/             Vercel demo functions and lead e-mail HTML
+│       ├── features/         project previews and the 3D viewer
+│       │   ├── projects/
+│       │   └── viewer/
+│       ├── hooks/            hover motion and route transitions
+│       ├── lib/              API client, validation, localities and motion helpers
+│       ├── pages/            one component per route
+│       ├── styles/           design tokens and stylesheets
+│       │   ├── base/
+│       │   ├── components/
+│       │   ├── layout/
+│       │   └── pages/
+│       └── tests/            Vitest suites
+├── leads/                    services, lead form, IBGE proxy, lead e-mail and privacy API
+├── pages/                    SPA shell, SEO, sitemap, robots.txt, /health/ and Vite tag
+│   ├── static/pages/hero/    generated hero variants
+│   └── templatetags/         template helpers
+├── projects/                 static catalog and projects API
+│   └── static/projects/      project images and 3D files
+├── scripts/                  demo snapshot, hero generation and Lighthouse checks
+├── templates/                SPA shell and notification e-mails
+│   ├── contacts/
+│   ├── emails/
+│   ├── leads/
+│   └── pages/
+├── typings/                  local type stubs
+│   └── environ/              django-environ stubs
+├── assets/source/            original hero photo (ignored by Git)
+├── manage.py
+├── PRD.md
+├── pyproject.toml
+├── README.md
+├── README.pt-BR.md
+├── requirements.txt
+└── requirements-dev.txt
 ```
 
 ## Getting started
