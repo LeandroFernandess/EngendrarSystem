@@ -3,8 +3,9 @@
 **English** · [Português (Brasil)](README.pt-BR.md)
 
 Corporate and lead-generation website of **Engendrar Soluções Mecânicas**, a
-mechanical design and 3D modeling company from Minas Gerais, Brazil. A Django back
-end serves the API and the HTML shell (with per-route SEO). The public pages are
+mechanical design and 3D modeling company from Minas Gerais, Brazil. A Node.js
+(Express + TypeScript) server serves the API and the HTML shell (with per-route
+SEO). The public pages are
 a React single-page app. The site uses no database: projects and services come
 from static catalogs and the forms only send e-mail.
 
@@ -14,7 +15,7 @@ and commit messages are in English.
 ## Features
 
 - **Home page ("Início"):** a hero with a technical-drawing photo as its
-  background (responsive AVIF/WebP crops, preloaded by the Django shell), plus
+  background (responsive AVIF/WebP crops, preloaded by the server shell), plus
   services, target audience, partnerships, differentials and calls to action.
 - **Projects:** a header with an isometric 2.5D scene of a fixing bracket
   that builds itself step by step, explodes into numbered items with their
@@ -52,21 +53,23 @@ and commit messages are in English.
 
 | Layer | Technology |
 | --- | --- |
-| Back end | Python 3.15, Django 6.1 (no database), Gunicorn, WhiteNoise |
+| Server | Node.js 24, Express 5, TypeScript (no database), EJS shell, Nodemailer |
 | Front end | React 19, TypeScript, Vite 8, Tailwind CSS 4, Three.js |
-| Tests | Django test runner + coverage, Vitest, Playwright, axe-core |
-| Quality | ruff (PEP 8, PEP 257, type hints), Pyright strict, Prettier, ESLint with TSDoc rules, `tsc` |
+| Tests | Vitest + Supertest (server), Vitest (front end), Playwright, axe-core |
+| Quality | Prettier, ESLint with TSDoc rules, `tsc` strict |
+| Hosting | Hostinger Node.js Web App (Express preset); Vercel for the demo |
 | Continuous integration | GitHub Actions |
+
+The previous Django back end is frozen in `BACKUP/legacy-django/` for
+reference only; the runtime never reads it.
 
 ## Repository layout
 
 ```text
 .
-├── .github/workflows/        CI: lint, tests, build, secret scan and dependency audit
-├── base/                     shared Django infrastructure: middleware, validators,
-│                             rate limiting, JSON parsing and e-mail guards
-├── contacts/                 contact e-mail API, WhatsApp redirect, CSRF and notifications
-├── core/                     Django project: settings, URLs, WSGI/ASGI
+├── .github/workflows/        CI: types, lint, tests, build, E2E, secret scan and audit
+├── BACKUP/                   frozen legacy code, never served nor imported
+│   └── legacy-django/        the former Django back end and its tests
 ├── demo/                     static snapshot published by the Vercel demo
 │   ├── _demo/                captured API payloads
 │   ├── _pages/               captured HTML routes
@@ -97,36 +100,33 @@ and commit messages are in English.
 │       │   ├── layout/
 │       │   └── pages/
 │       └── tests/            Vitest suites
-├── leads/                    services, lead form, IBGE proxy, lead e-mail and privacy API
-├── pages/                    SPA shell, SEO, sitemap, robots.txt, /health/ and Vite tag
-│   ├── static/pages/hero/    generated hero variants
-│   └── templatetags/         template helpers
-├── projects/                 static catalog and projects API
+├── pages/static/pages/hero/  generated hero variants
+├── projects/                 static catalog (catalog.json)
 │   └── static/projects/      project images and 3D files
-├── scripts/                  demo snapshot, hero generation and Lighthouse checks
-├── templates/                SPA shell and notification e-mails
-│   ├── contacts/
-│   ├── emails/
-│   ├── leads/
-│   └── pages/
-├── typings/                  local type stubs
-│   └── environ/              django-environ stubs
+├── scripts/                  Lighthouse checks
+├── server/                   Express + TypeScript server
+│   ├── emails/               notification e-mail templates and their CSS
+│   ├── routes/               API, SEO and shell routes
+│   ├── scripts/              mail test and runtime check
+│   ├── tests/                Vitest + Supertest suites and Django fixtures
+│   ├── validation/           form rules, validators and choice lists
+│   ├── views/                SPA shell (spa.ejs)
+│   ├── app.ts                middleware order and routes
+│   ├── config.ts             environment, fail-fast in production
+│   └── index.ts              entry point (listens on PORT)
 ├── assets/source/            original hero photo (ignored by Git)
-├── manage.py
+├── eslint.config.js
+├── package.json              server scripts and dependencies
 ├── PRD.md
-├── pyproject.toml
 ├── README.md
-├── README.pt-BR.md
-├── requirements.txt
-└── requirements-dev.txt
+└── README.pt-BR.md
 ```
 
 ## Getting started
 
 ### Requirements
 
-- Python 3.15
-- Node.js 26, for the front end
+- Node.js 24 (the Hostinger runtime; 22.12 or newer works)
 - Git
 
 ### 1. Environment variables
@@ -136,98 +136,98 @@ cp .env.example .env
 ```
 
 Fill in the values. `.env` is never committed; `.env.example` holds
-placeholders only. Every variable is described in
+placeholders only. The server reads `.env` only outside production; on the
+Hostinger every value is set in the hPanel. Every variable is described in
 [`docs/env-vars.md`](docs/env-vars.md).
 
 ### E-mail delivery (Resend)
 
-Lead and contact notifications go out through Django's SMTP backend. With
-`RESEND_API_KEY` filled in `.env`, the SMTP is the Resend's (`smtp.resend.com`,
-port 587, user `resend`); the `EMAIL_HOST*` values are then ignored. Three
-things must hold for a real delivery:
+Lead and contact notifications go out by SMTP (Nodemailer). With
+`RESEND_API_KEY` filled, the SMTP is the Resend's (`smtp.resend.com`, port 587,
+user `resend`); the `EMAIL_HOST*` values are then ignored. Three things must
+hold for a real delivery:
 
-- `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`. The `console`
-  backend only prints the message to the terminal. The site does not store the
-  form, so the e-mail is the only record of a lead.
+- `EMAIL_BACKEND=smtp`. The `console` backend only prints the message to the
+  terminal. The site does not store the form, so the e-mail is the only record
+  of a lead.
 - `DEFAULT_FROM_EMAIL` on the domain verified at `resend.com/domains`
   (`nao-responda@engendrar.ind.br`); `gmail.com` and similar are refused.
-- The server must be restarted after editing `.env`.
+- The server must be restarted after a change.
 
 ```bash
-.venv/bin/python manage.py check                # warns on a wrong combination
-.venv/bin/python manage.py send_test_email contato.engendrar@gmail.com
+npm run mail:test -- contato.engendrar@gmail.com
 ```
 
-`send_test_email` prints the backend, the host and the sender, and exits with a
+`mail:test` prints the backend, the host and the sender, and exits with a
 non-zero code and the provider's error on failure. The key and the SMTP
-password never appear in the output or the logs. See
+password never appear in the output or the logs. At start, the server warns
+about a key set with a non-SMTP backend or a free-provider sender. See
 [`docs/adr/0006-email-resend.md`](docs/adr/0006-email-resend.md) for the DNS
 records and the delivery check.
 
-### 2. Python environment
+### 2. Install
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements-dev.txt
+npm ci                       # server
+npm --prefix frontend ci     # front end
 ```
 
 ### 3. Run the site
 
 ```bash
-npm --prefix frontend install && npm --prefix frontend run build
-.venv/bin/python manage.py collectstatic --noinput
-.venv/bin/python manage.py runserver 8000
-# site:   http://localhost:8000
-# health: http://localhost:8000/health/  ->  {"status": "ok"}
+npm run build                # compiles the server and builds the front end
+npm start
+# site:   http://localhost:3000
+# health: http://localhost:3000/health/  ->  {"status": "ok"}
 ```
 
-`collectstatic` is required with `DEBUG=False`; for local hot reload, set
-`VITE_DEV_MODE=True` and use the Vite workflow below instead.
-
-There are no migrations and no database to prepare. The projects come from
-`projects/catalog.json` and their files from `projects/static/projects/`.
+`ALLOWED_HOSTS` in `.env` must include `localhost`. There are no migrations
+and no database to prepare. The projects come from `projects/catalog.json` and
+their files from `projects/static/projects/`.
 
 ## Front-end workflow
 
-Django renders the shell (`templates/pages/spa.html`) and loads the React
+The server renders the shell (`server/views/spa.ejs`) and loads the React
 bundle. `VITE_DEV_MODE` selects between two modes.
 
-**Development with hot reload** (`VITE_DEV_MODE=True` in `.env`):
+**Development with hot reload** (`VITE_DEV_MODE=true` in `.env`):
 
 ```bash
-.venv/bin/python manage.py runserver 8000   # Django on :8000
-npm --prefix frontend install   # first time only
+npm run dev                     # Node server on :3000 (tsx watch)
 npm --prefix frontend run dev   # Vite on :5173
 ```
 
-Always open the site on `:8000`. The Vite dev server proxies `/api` and
-`/static` to Django.
+Always open the site on `:3000`. The Vite dev server proxies `/api` and
+`/static` to the server (`SERVER_DEV_ORIGIN`).
 
 **Production-like build** (also used by the end-to-end tests):
 
 ```bash
-npm --prefix frontend run build
-.venv/bin/python manage.py collectstatic --noinput
-VITE_DEV_MODE=False .venv/bin/python manage.py runserver 8000
+npm run build
+VITE_DEV_MODE=false npm start
 ```
 
-The shell then emits the hashed assets from the Vite manifest, served by
-WhiteNoise with an immutable cache.
+The shell then emits the hashed assets from the Vite manifest, served with an
+immutable cache.
 
 ## Common commands
 
 | Command | Purpose |
 | --- | --- |
-| `.venv/bin/python manage.py <command>` | Run a management command |
-| `.venv/bin/python manage.py test` | Django test suite (run `manage.py collectstatic --noinput` first on a fresh clone or after changing static files) |
-| `.venv/bin/coverage run manage.py test && .venv/bin/coverage report` | Coverage (minimum 90%) |
-| `.venv/bin/ruff check . && .venv/bin/ruff format --check .` | Python lint and formatting |
-| `npx pyright@1.1.414` | Python type check, strict (same engine as Pylance) |
-| `npm --prefix frontend run format:check` | Prettier formatting check (`format` rewrites the files) |
-| `npm --prefix frontend run lint` | ESLint, including the TSDoc rules |
-| `npm --prefix frontend run typecheck` | TypeScript type check |
-| `npm --prefix frontend run test` | Vitest unit tests |
-| `npm --prefix frontend run test:e2e` | Playwright against the app on `:8000` (desktop Chromium, desktop WebKit for the select layout, and the two mobile projects) |
+| `npm run build` | Compiles the server (`tsc`) and builds the front end; never starts the server |
+| `npm start` | Runs `dist/server/index.js` on `PORT` |
+| `npm run dev` | Server with reload (`tsx watch`) |
+| `npm test` | Server suite (Vitest + Supertest, with the Django parity fixtures) |
+| `npm run typecheck` | Server type check, tests included |
+| `npm run lint` | ESLint on the server, including the TSDoc rules |
+| `npm run format:check` | Prettier on the server (`format` rewrites the files) |
+| `npm run mail:test -- <address>` | Sends one test e-mail through the configured backend |
+| `npm run check:runtime` | Fails if the server references `BACKUP/` or Python |
+| `npm --prefix frontend run format:check` | Front-end Prettier check (`format` rewrites the files) |
+| `npm --prefix frontend run lint` | Front-end ESLint, including the TSDoc rules |
+| `npm --prefix frontend run typecheck` | Front-end TypeScript type check |
+| `npm --prefix frontend run test` | Front-end Vitest unit tests |
+| `npm run test:e2e` | Playwright against the Node server on `:3000` (desktop Chromium, desktop WebKit for the select layout, and the two mobile projects) |
 | `npm --prefix frontend exec playwright install webkit` | Once: the WebKit browser of the "iPhone 13" project |
 | `npm --prefix frontend exec playwright test -- --project "iPhone 13" --project "Pixel 7"` | Only the touch flows (`e2e/mobile.spec.ts`) in WebKit and Chromium with touch and mobile emulation |
 
@@ -235,18 +235,11 @@ WhiteNoise with an immutable cache.
 
 - **Language:** identifiers, comments, docstrings and commit messages are in
   English. User-facing text is in Brazilian Portuguese.
-- **Python:** `ruff` enforces PEP 8 (style, naming, imports at the top in
-  order), PEP 257 docstrings in the Google convention and type hints in modern
-  syntax (PEP 484, 585 and 604). `ruff format` formats the code at 100 columns.
-  Every module, class and function has a docstring whose summary is in the
-  imperative mood ("Return the ...", while test methods state the
-  behavior they check); multi-line docstrings carry `Args`,
-  `Returns` and `Raises` sections that match the code. Type hints are required in application code but not
-  on test methods.
-- **Type checking:** Pyright runs in strict mode, the same engine and level as
-  Pylance, configured in `[tool.pyright]` of `pyproject.toml`. Django types come
-  from `django-stubs`; `typings/` holds a local stub for `django-environ`.
-- **TypeScript:** Prettier formats the code with its defaults (80 columns), and
+- **Server:** TypeScript strict (`module: NodeNext`), ESLint with the TSDoc
+  rules and Prettier at 100 columns. Every exported function and class has a
+  TSDoc comment. The form rules mirror the former Django forms (messages,
+  whitespace and length semantics); the parity tests guard them.
+- **Front end:** Prettier formats the code with its defaults (80 columns), and
   every function, class and method has a TSDoc comment, enforced by
   `eslint-plugin-jsdoc`. Summaries of functions and methods use the third
   person ("Returns the ..."); components and classes are described as nouns.
@@ -274,8 +267,7 @@ styles/
 
 Each file opens with a header comment and is split into commented sections.
 E-mail templates cannot load external stylesheets, so their CSS lives in
-`templates/emails/css/` and is included inside each template's `<style>`
-element.
+`server/emails/css/` and is included inside each e-mail's `<style>` element.
 
 ### Motion and the hero image
 
@@ -310,32 +302,29 @@ rules the code follows:
 ### CSP in development
 
 In production the Content-Security-Policy is strict (same origin only, no
-inline script or style). With the Vite dev server (`DEBUG=True` and
-`VITE_DEV_MODE=True`) the policy also allows the dev server origin, its
+inline script or style). With the Vite dev server (outside production and
+`VITE_DEV_MODE=true`) the policy also allows the dev server origin, its
 websocket and a per-request nonce, so the browser console stays clean while
-you develop; `'unsafe-inline'` is never added. `build_csp_policy` in
-`core/settings.py` builds it and [ADR-0005](docs/adr/0005-dev-csp.md) explains
+you develop; `'unsafe-inline'` is never added. `cspDirectives` in
+`server/security.ts` builds it and [ADR-0005](docs/adr/0005-dev-csp.md) explains
 it.
 
-The home hero photo is not in the repository (only its variants are). To
-change it, point the script at the new original; it writes the AVIF/WebP
-crops and `manifest.json` to `pages/static/pages/hero/`, and fails if a
-variant is over its weight limit (150 KiB, or 70 KiB for the 720 px mobile
-crop):
-
-```bash
-.venv/bin/python scripts/build_hero_images.py path/to/original.jpeg
-```
+The home hero photo is not in the repository (only its variants are). The
+AVIF/WebP crops and `manifest.json` live in `pages/static/pages/hero/` (150 KiB
+per variant, or 70 KiB for the 720 px mobile crop). Their generator was a
+Python script and is frozen in `BACKUP/legacy-django/scripts/`; changing the
+photo needs it ported to Node first.
 
 ## Content
 
 - **Projects:** each project is an entry of `projects/catalog.json` (texts,
   cover, gallery and 3D model, with the width and height of every image), in
   display order. The files live in `projects/static/projects/<slug>/`. To ship
-  a change: edit the JSON and the files, run `collectstatic` and deploy. A test
+  a change: edit the JSON and the files and deploy (the server hashes the file
+  names at start). A test
   checks that every file exists, that the sizes match and that the models are
   binary glTF.
-- **Services:** the official list lives in `leads/catalog.py`.
+- **Services:** the official list lives in `server/validation/choices.ts`.
 - **Leads and contacts:** they reach `NOTIFICATION_RECIPIENTS` (and
   `EMAIL_HOST_USER`, when it is an address) by e-mail, with the client as
   `Reply-To` and the accepted policy version. Nothing is stored on the server.
@@ -365,8 +354,10 @@ shape `{"error": "...", "fields": {...}}`.
 
 Every business rule has at least one automated test:
 
-- **Django suite:** settings, the project catalog, API contracts, validators,
-  team e-mails and commands.
+- **Server (Vitest + Supertest):** parity with responses and e-mails captured
+  from the former Django back end, API contracts, validators, CSRF, rate
+  limits, body limits, static files, SEO, security headers, configuration and
+  the team e-mails.
 - **Vitest:** components, validation, the API client, the viewer lifecycle and
   a scan that keeps every color and animation duration in the design tokens.
 - **Playwright:** responsiveness from 320 to 1920 px, keyboard navigation,
@@ -378,29 +369,30 @@ Every business rule has at least one automated test:
   a lab INP check with the CPU throttled 4x. The timing checks depend on a
   quiet CPU; a full run with `--workers=2` can flake, so isolate the failing
   spec with `cd frontend && npx playwright test <spec> --workers=1`. Playwright
-  starts Django from `.venv` on its own; build the front end first with
-  `npm --prefix frontend run build`.
+  starts the Node server on its own (synthetic settings, in-memory e-mail);
+  build the front end first with `npm --prefix frontend run build`.
 
 ## Continuous integration
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and
-pull request:
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on Node 24 on every
+push and pull request:
 
-1. `ruff check`, `ruff format --check` and Pyright (strict).
-2. Django: tests with `DEBUG=False`, coverage of at least 90%, and
-   `check --deploy`.
-3. Front end: Prettier, ESLint, `tsc`, Vitest and `vite build`.
-4. Secret scan with gitleaks.
-5. Dependency audit with `pip-audit`.
+1. Server: `tsc`, ESLint, Prettier, Vitest, `npm run build` and a production
+   start probed on `/health/`.
+2. Front end: Prettier, ESLint, `tsc`, Vitest and `vite build`.
+3. Playwright against the Node server.
+4. A runtime check that the server never references `BACKUP/` or Python.
+5. Secret scan with gitleaks and `npm audit` of the runtime dependencies.
 
 ## Deployment
 
-The app is stateless (no database, no uploads): it needs Python, the front-end
-build, `collectstatic` and Gunicorn behind HTTPS. The production target is
-Hostinger; the app itself remains provider-agnostic.
+The app is stateless (no database, no uploads). Production is a Hostinger
+Node.js Web App (Express preset, Node 24, build command `build`, entry file
+`dist/server/index.js`), with the variables set in the hPanel.
 
-- [`docs/deploy.md`](docs/deploy.md): what the server needs, and the Vercel demo
+- [`docs/deploy.md`](docs/deploy.md): the Hostinger setup, and the Vercel demo
 - [`docs/env-vars.md`](docs/env-vars.md): environment variables
+- [`docs/migracao-hostinger-node.md`](docs/migracao-hostinger-node.md): the Django → Node migration plan and its record
 
 > **Go-live blocker:** the privacy policy is a v1.1 draft under legal review
 > (DP-08) and still has `[PREENCHER]` fields. The demo serves it for visual

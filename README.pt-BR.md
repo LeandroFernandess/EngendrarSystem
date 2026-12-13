@@ -4,7 +4,8 @@
 
 Site institucional e de captação de clientes da **Engendrar Soluções
 Mecânicas**, empresa de projeto mecânico e modelagem 3D de Minas Gerais. Um
-back-end Django serve a API e o shell HTML (com SEO por rota). As páginas
+servidor Node.js (Express + TypeScript) serve a API e o shell HTML (com SEO por
+rota). As páginas
 públicas são uma SPA em React. O site não usa banco de dados: os projetos e os
 serviços vêm de catálogos estáticos e os formulários só enviam e-mail.
 
@@ -14,7 +15,7 @@ mensagens de commit são em inglês.
 ## Funcionalidades
 
 - **Início:** hero com a foto de um desenho técnico ao fundo (recortes AVIF/WebP
-  responsivos, pré-carregados pelo shell do Django), além de serviços, público
+  responsivos, pré-carregados pelo shell do servidor), além de serviços, público
   atendido, parcerias, diferenciais e chamadas para ação.
 - **Projetos:** cabeçalho com uma cena isométrica 2.5D de um suporte de
   fixação que se monta etapa por etapa, se separa em vista explodida com os
@@ -54,81 +55,80 @@ mensagens de commit são em inglês.
 
 | Camada | Tecnologia |
 | --- | --- |
-| Back-end | Python 3.15, Django 6.1 (sem banco de dados), Gunicorn, WhiteNoise |
+| Servidor | Node.js 24, Express 5, TypeScript (sem banco de dados), shell EJS, Nodemailer |
 | Front-end | React 19, TypeScript, Vite 8, Tailwind CSS 4, Three.js |
-| Testes | Test runner do Django + coverage, Vitest, Playwright, axe-core |
-| Qualidade | ruff (PEP 8, PEP 257, anotações de tipo), Pyright strict, Prettier, ESLint com regras TSDoc, `tsc` |
+| Testes | Vitest + Supertest (servidor), Vitest (front-end), Playwright, axe-core |
+| Qualidade | Prettier, ESLint com regras TSDoc, `tsc` strict |
+| Hospedagem | Web App Node.js da Hostinger (preset Express); Vercel para a demo |
 | Integração contínua | GitHub Actions |
+
+O back-end Django anterior está congelado em `BACKUP/legacy-django/` apenas
+como referência; o runtime nunca o lê.
 
 ## Estrutura do repositório
 
 ```text
 .
-├── .github/workflows/        CI: lint, testes, build, varredura de segredos e auditoria
-├── base/                     infraestrutura Django compartilhada: middleware, validadores,
-│                             limite de requisições, leitura de JSON e checagens de e-mail
-├── contacts/                 API de contato por e-mail, redirect do WhatsApp, CSRF e notificações
-├── core/                     projeto Django: settings, URLs, WSGI/ASGI
-├── demo/                     retrato estático publicado pela demo da Vercel
-│   ├── _demo/                respostas da API capturadas
+├── .github/workflows/        CI: tipos, lint, testes, build, E2E, segredos e auditoria
+├── BACKUP/                   código legado congelado, nunca servido nem importado
+│   └── legacy-django/        o antigo back-end Django e os testes dele
+├── demo/                     retrato estático publicado pela demo na Vercel
+│   ├── _demo/                payloads capturados da API
 │   ├── _pages/               rotas HTML capturadas
 │   ├── api/                  funções serverless da demo
-│   └── static/               assets do build copiados
+│   └── static/               arquivos copiados do build
 ├── docs/                     deploy, variáveis de ambiente, relatórios e ADRs
 │   ├── adr/                  registros de decisão de arquitetura
-│   ├── revisao/              material histórico da política (não publicado)
+│   ├── revisao/              material histórico da política (não servido)
 │   └── screenshots/          evidências visuais
 ├── frontend/                 SPA React/Vite
-│   ├── e2e/                  testes Playwright
-│   ├── public/               decoder Draco e marca do e-mail
+│   ├── e2e/                  specs do Playwright
+│   ├── public/               decodificador Draco e marca do e-mail
 │   ├── scripts/              geradores das funções da demo e da marca do e-mail
 │   └── src/
 │       ├── app/              rotas e layout global
 │       ├── components/       componentes de interface
 │       │   └── scenes/       cenas 2.5D
-│       ├── demo/             funções da demo da Vercel e HTML do e-mail de lead
-│       ├── features/         prévias dos projetos e visualizador 3D
+│       ├── demo/             funções da demo na Vercel e HTML do e-mail de lead
+│       ├── features/         prévias de projetos e o visualizador 3D
 │       │   ├── projects/
 │       │   └── viewer/
 │       ├── hooks/            movimento do hover e transições de rota
-│       ├── lib/              cliente da API, validação, localidades e utilitários de movimento
+│       ├── lib/              cliente da API, validação, localidades e movimento
 │       ├── pages/            um componente por rota
 │       ├── styles/           tokens de design e folhas de estilo
 │       │   ├── base/
 │       │   ├── components/
 │       │   ├── layout/
 │       │   └── pages/
-│       └── tests/            suítes Vitest
-├── leads/                    serviços, formulário de lead, proxy do IBGE, e-mail e API da política
-├── pages/                    shell da SPA, SEO, sitemap, robots.txt, /health/ e tag do Vite
-│   ├── static/pages/hero/    variantes geradas do hero
-│   └── templatetags/         helpers de template
-├── projects/                 catálogo estático e API de projetos
+│       └── tests/            suítes do Vitest
+├── pages/static/pages/hero/  variantes geradas do hero
+├── projects/                 catálogo estático (catalog.json)
 │   └── static/projects/      imagens e arquivos 3D dos projetos
-├── scripts/                  retrato da demo, geração do hero e medição Lighthouse
-├── templates/                shell da SPA e e-mails de notificação
-│   ├── contacts/
-│   ├── emails/
-│   ├── leads/
-│   └── pages/
-├── typings/                  stubs locais de tipo
-│   └── environ/              stubs do django-environ
+├── scripts/                  checagens do Lighthouse
+├── server/                   servidor Express + TypeScript
+│   ├── emails/               modelos dos e-mails de notificação e o CSS deles
+│   ├── routes/               rotas da API, de SEO e do shell
+│   ├── scripts/              teste de e-mail e checagem do runtime
+│   ├── tests/                suítes Vitest + Supertest e fixtures do Django
+│   ├── validation/           regras dos formulários, validadores e listas
+│   ├── views/                shell da SPA (spa.ejs)
+│   ├── app.ts                ordem dos middlewares e rotas
+│   ├── config.ts             ambiente, fail-fast em produção
+│   └── index.ts              ponto de entrada (escuta em PORT)
 ├── assets/source/            foto original do hero (ignorada pelo Git)
-├── manage.py
+├── eslint.config.js
+├── package.json              scripts e dependências do servidor
 ├── PRD.md
-├── pyproject.toml
 ├── README.md
-├── README.pt-BR.md
-├── requirements.txt
-└── requirements-dev.txt
+└── README.pt-BR.md
 ```
 
 ## Primeiros passos
 
 ### Requisitos
 
-- Python 3.15
-- Node.js 26, para o front-end
+- Node.js 24 (o runtime da Hostinger; 22.12 ou mais novo funciona)
 - Git
 
 ### 1. Variáveis de ambiente
@@ -137,98 +137,98 @@ mensagens de commit são em inglês.
 cp .env.example .env
 ```
 
-Preencha os valores. O `.env` nunca é versionado; o `.env.example` tem só
-valores de exemplo. Todas as variáveis estão descritas em
+Preencha os valores. O `.env` nunca é commitado; o `.env.example` só tem
+marcadores. O servidor só lê o `.env` fora de produção; na Hostinger todos os
+valores ficam no hPanel. Cada variável está descrita em
 [`docs/env-vars.md`](docs/env-vars.md).
 
 ### E-mail (Resend)
 
-As notificações de lead e de contato saem pelo backend SMTP do Django. Com
-`RESEND_API_KEY` preenchida no `.env`, o SMTP é o da Resend (`smtp.resend.com`,
-porta 587, usuário `resend`) e os `EMAIL_HOST*` são ignorados. Para a entrega
+As notificações de lead e de contato saem por SMTP (Nodemailer). Com a
+`RESEND_API_KEY` preenchida, o SMTP é o da Resend (`smtp.resend.com`, porta
+587, usuário `resend`) e os valores `EMAIL_HOST*` são ignorados. Para a entrega
 real, três coisas precisam valer:
 
-- `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`. O backend
-  `console` só imprime a mensagem no terminal. Como o site não guarda o
-  formulário, o e-mail é o único registro do lead.
+- `EMAIL_BACKEND=smtp`. O backend `console` só imprime a mensagem no terminal.
+  O site não guarda o formulário, então o e-mail é o único registro do lead.
 - `DEFAULT_FROM_EMAIL` no domínio verificado em `resend.com/domains`
   (`nao-responda@engendrar.ind.br`); `gmail.com` e afins são recusados.
-- O servidor precisa ser reiniciado depois de editar o `.env`.
+- Reiniciar o servidor depois de mudar a configuração.
 
 ```bash
-.venv/bin/python manage.py check                # avisa de combinação errada
-.venv/bin/python manage.py send_test_email contato.engendrar@gmail.com
+npm run mail:test -- contato.engendrar@gmail.com
 ```
 
-O `send_test_email` mostra o backend, o host e o remetente e, em falha, sai com
-código diferente de zero e o erro do provedor. A chave e a senha SMTP nunca
-aparecem na saída nem nos logs. Os registros DNS e a verificação da entrega
-estão em [`docs/adr/0006-email-resend.md`](docs/adr/0006-email-resend.md).
+O `mail:test` mostra o backend, o host e o remetente, e termina com código
+diferente de zero e o erro do provedor quando falha. A chave e a senha do SMTP
+nunca aparecem na saída nem nos logs. No start, o servidor avisa quando a chave
+convive com um backend que não é SMTP ou com um remetente de provedor gratuito.
+Veja [`docs/adr/0006-email-resend.md`](docs/adr/0006-email-resend.md) para os
+registros de DNS e a conferência da entrega.
 
-### 2. Ambiente Python
+### 2. Instalar
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements-dev.txt
+npm ci                       # servidor
+npm --prefix frontend ci     # front-end
 ```
 
 ### 3. Subir o site
 
 ```bash
-npm --prefix frontend install && npm --prefix frontend run build
-.venv/bin/python manage.py collectstatic --noinput
-.venv/bin/python manage.py runserver 8000
-# site:   http://localhost:8000
-# health: http://localhost:8000/health/  ->  {"status": "ok"}
+npm run build                # compila o servidor e gera o front-end
+npm start
+# site:   http://localhost:3000
+# health: http://localhost:3000/health/  ->  {"status": "ok"}
 ```
 
-O `collectstatic` é necessário com `DEBUG=False`; para recarga automática local,
-use `VITE_DEV_MODE=True` e o fluxo do Vite abaixo.
-
-Não há migrações nem banco para preparar. Os projetos vêm de
-`projects/catalog.json` e os arquivos deles de `projects/static/projects/`.
+O `ALLOWED_HOSTS` do `.env` precisa incluir `localhost`. Não há migrations nem
+banco para preparar. Os projetos vêm de `projects/catalog.json` e os arquivos
+de `projects/static/projects/`.
 
 ## Fluxo do front-end
 
-O Django renderiza o shell (`templates/pages/spa.html`) e carrega o bundle
-React. `VITE_DEV_MODE` escolhe entre dois modos.
+O servidor renderiza o shell (`server/views/spa.ejs`) e carrega o bundle
+React. O `VITE_DEV_MODE` escolhe entre dois modos.
 
-**Desenvolvimento com recarga automática** (`VITE_DEV_MODE=True` no `.env`):
+**Desenvolvimento com recarga automática** (`VITE_DEV_MODE=true` no `.env`):
 
 ```bash
-.venv/bin/python manage.py runserver 8000   # Django em :8000
-npm --prefix frontend install   # só na primeira vez
+npm run dev                     # servidor Node em :3000 (tsx watch)
 npm --prefix frontend run dev   # Vite em :5173
 ```
 
-Abra sempre o site em `:8000`. O servidor do Vite repassa `/api` e `/static`
-para o Django.
+Abra sempre o site em `:3000`. O servidor do Vite repassa `/api` e `/static`
+para o servidor Node (`SERVER_DEV_ORIGIN`).
 
-**Build igual ao de produção** (também usado nos testes ponta a ponta):
+**Build parecido com produção** (também usado pelos testes ponta a ponta):
 
 ```bash
-npm --prefix frontend run build
-.venv/bin/python manage.py collectstatic --noinput
-VITE_DEV_MODE=False .venv/bin/python manage.py runserver 8000
+npm run build
+VITE_DEV_MODE=false npm start
 ```
 
-O shell passa a emitir os assets com hash do manifesto do Vite, servidos pelo
-WhiteNoise com cache imutável.
+O shell passa a emitir os arquivos com hash do manifesto do Vite, servidos com
+cache imutável.
 
 ## Comandos úteis
 
-| Comando | Finalidade |
+| Comando | Para quê |
 | --- | --- |
-| `.venv/bin/python manage.py <comando>` | Roda um comando de gestão |
-| `.venv/bin/python manage.py test` | Suíte Django (rode antes `manage.py collectstatic --noinput` num clone novo ou depois de mudar arquivos estáticos) |
-| `.venv/bin/coverage run manage.py test && .venv/bin/coverage report` | Cobertura (mínimo de 90%) |
-| `.venv/bin/ruff check . && .venv/bin/ruff format --check .` | Lint e formatação do Python |
-| `npx pyright@1.1.414` | Verificação de tipos do Python, modo strict (o mesmo motor do Pylance) |
-| `npm --prefix frontend run format:check` | Verificação de formatação do Prettier (`format` reescreve os arquivos) |
-| `npm --prefix frontend run lint` | ESLint, incluindo as regras TSDoc |
-| `npm --prefix frontend run typecheck` | Verificação de tipos do TypeScript |
-| `npm --prefix frontend run test` | Testes unitários com Vitest |
-| `npm --prefix frontend run test:e2e` | Playwright contra o app em `:8000` (Chromium desktop, WebKit desktop para o layout dos selects e os dois projetos móveis) |
+| `npm run build` | Compila o servidor (`tsc`) e gera o front-end; nunca inicia o servidor |
+| `npm start` | Roda `dist/server/index.js` na `PORT` |
+| `npm run dev` | Servidor com recarga (`tsx watch`) |
+| `npm test` | Suíte do servidor (Vitest + Supertest, com as fixtures de paridade do Django) |
+| `npm run typecheck` | Tipos do servidor, testes incluídos |
+| `npm run lint` | ESLint do servidor, com as regras TSDoc |
+| `npm run format:check` | Prettier do servidor (`format` reescreve os arquivos) |
+| `npm run mail:test -- <endereço>` | Envia um e-mail de teste pelo backend configurado |
+| `npm run check:runtime` | Falha se o servidor referenciar `BACKUP/` ou Python |
+| `npm --prefix frontend run format:check` | Prettier do front-end (`format` reescreve os arquivos) |
+| `npm --prefix frontend run lint` | ESLint do front-end, com as regras TSDoc |
+| `npm --prefix frontend run typecheck` | Verificação de tipos do front-end |
+| `npm --prefix frontend run test` | Testes unitários do front-end (Vitest) |
+| `npm run test:e2e` | Playwright contra o servidor Node em `:3000` (Chromium desktop, WebKit desktop para o layout dos selects e os dois projetos móveis) |
 | `npm --prefix frontend exec playwright install webkit` | Uma vez: o navegador WebKit do projeto "iPhone 13" |
 | `npm --prefix frontend exec playwright test -- --project "iPhone 13" --project "Pixel 7"` | Só os fluxos de toque (`e2e/mobile.spec.ts`) em WebKit e Chromium com emulação de toque e de celular |
 
@@ -236,18 +236,12 @@ WhiteNoise com cache imutável.
 
 - **Idioma:** identificadores, comentários, docstrings e mensagens de commit em
   inglês. Textos exibidos ao usuário em português.
-- **Python:** o `ruff` exige a PEP 8 (estilo, nomes, imports no topo e em
-  ordem), docstrings da PEP 257 no padrão Google e anotações de tipo na sintaxe
-  atual (PEPs 484, 585 e 604). O `ruff format` formata o código em 100 colunas.
-  Todo módulo, classe e função tem docstring com o resumo no imperativo
-  ("Return the ...", enquanto os métodos de teste descrevem o comportamento
-  verificado); docstrings de várias linhas trazem as seções `Args`,
-  `Returns` e `Raises` de acordo com o código. As anotações de tipo valem para o código da aplicação,
-  mas não para os métodos de teste.
-- **Verificação de tipos:** o Pyright roda em modo strict, o mesmo motor e nível
-  do Pylance, configurado em `[tool.pyright]` no `pyproject.toml`. Os tipos do
-  Django vêm do `django-stubs`; `typings/` guarda um stub local do `django-environ`.
-- **TypeScript:** o Prettier formata o código com o padrão dele (80 colunas), e
+- **Servidor:** TypeScript strict (`module: NodeNext`), ESLint com as regras
+  TSDoc e Prettier em 100 colunas. Toda função e classe exportada tem
+  comentário TSDoc. As regras dos formulários espelham os antigos formulários
+  do Django (mensagens, espaços e contagem de caracteres); os testes de
+  paridade as protegem.
+- **Front-end:** o Prettier formata o código com o padrão dele (80 colunas), e
   toda função, classe e método tem comentário TSDoc, exigido pelo
   `eslint-plugin-jsdoc`. Resumos de funções e métodos ficam na terceira pessoa
   ("Returns the ..."); componentes e classes são descritos como substantivos.
@@ -289,20 +283,17 @@ As regras que o código segue:
 ### CSP em desenvolvimento
 
 Em produção a Content-Security-Policy é estrita (só a mesma origem, sem script
-nem estilo inline). Com o servidor do Vite (`DEBUG=True` e `VITE_DEV_MODE=True`)
+nem estilo inline). Com o servidor do Vite (fora de produção e `VITE_DEV_MODE=true`)
 a política também aceita a origem do servidor, o websocket e um nonce por
 requisição, e o console do navegador fica limpo enquanto você desenvolve;
-`'unsafe-inline'` nunca entra. Quem monta a política é `build_csp_policy`, em
-`core/settings.py`, e o [ADR-0005](docs/adr/0005-dev-csp.md) explica a decisão.
+`'unsafe-inline'` nunca entra. Quem monta a política é `cspDirectives`, em
+`server/security.ts`, e o [ADR-0005](docs/adr/0005-dev-csp.md) explica a decisão.
 
-A foto do hero da home não está no repositório (só as variantes). Para trocá-la,
-aponte o script para o novo original; ele grava os recortes AVIF/WebP e o
-`manifest.json` em `pages/static/pages/hero/` e falha se alguma variante passar
-do limite de peso (150 KiB, ou 70 KiB no recorte mobile de 720 px):
-
-```bash
-.venv/bin/python scripts/build_hero_images.py caminho/do/original.jpeg
-```
+A foto do hero da home não está no repositório (só as variantes). Os recortes
+AVIF/WebP e o `manifest.json` ficam em `pages/static/pages/hero/` (150 KiB por
+variante, ou 70 KiB no recorte mobile de 720 px). O gerador era um script
+Python e está congelado em `BACKUP/legacy-django/scripts/`; trocar a foto exige
+portá-lo para Node antes.
 
 ### Folhas de estilo
 
@@ -323,18 +314,18 @@ styles/
 
 Cada arquivo abre com um comentário de cabeçalho e é dividido em seções
 comentadas. Os templates de e-mail não carregam folhas externas, então o CSS
-deles fica em `templates/emails/css/` e é incluído no `<style>` de cada
-template.
+deles fica em `server/emails/css/` e é incluído no `<style>` de cada
+e-mail.
 
 ## Conteúdo
 
 - **Projetos:** cada projeto é uma entrada de `projects/catalog.json` (textos,
   capa, galeria e modelo 3D, com largura e altura de cada imagem), na ordem de
   exibição. Os arquivos ficam em `projects/static/projects/<slug>/`. Para
-  publicar uma mudança: editar o JSON e os arquivos, rodar `collectstatic` e
-  fazer o deploy. Um teste confere que todo arquivo existe, que as dimensões
+  publicar uma mudança: editar o JSON e os arquivos e fazer o deploy (o
+  servidor calcula os nomes com hash no start). Um teste confere que todo arquivo existe, que as dimensões
   batem e que os modelos são glTF binário.
-- **Serviços:** a lista oficial fica em `leads/catalog.py`.
+- **Serviços:** a lista oficial fica em `server/validation/choices.ts`.
 - **Leads e contatos:** chegam por e-mail a `NOTIFICATION_RECIPIENTS` (e a
   `EMAIL_HOST_USER`, quando é um endereço), com `Reply-To` do cliente e a
   versão da política aceita. Nada é gravado no servidor.
@@ -364,8 +355,10 @@ Os erros seguem o formato JSON `{"error": "...", "fields": {...}}`.
 
 Toda regra de negócio tem ao menos um teste automatizado:
 
-- **Suíte Django:** settings, catálogo de projetos, contratos da API,
-  validadores, e-mails para a equipe e comandos.
+- **Servidor (Vitest + Supertest):** paridade com respostas e e-mails
+  capturados do antigo back-end Django, contratos da API, validadores, CSRF,
+  limites de requisição e de corpo, estáticos, SEO, cabeçalhos de segurança,
+  configuração e os e-mails para a equipe.
 - **Vitest:** componentes, validação, cliente da API, ciclo de vida do
   visualizador e uma varredura que mantém todas as cores e durações de animação
   nos tokens de design.
@@ -378,29 +371,30 @@ Toda regra de negócio tem ao menos um teste automatizado:
   INP de laboratório com a CPU 4x mais lenta. As checagens de tempo dependem
   de uma CPU livre; uma execução completa com `--workers=2` pode oscilar, então
   isole a spec com `cd frontend && npx playwright test <spec> --workers=1`.
-  O Playwright sobe o Django do `.venv` sozinho; gere antes o build com
-  `npm --prefix frontend run build`.
+  O Playwright sobe o servidor Node sozinho (configuração sintética, e-mail em
+  memória); gere antes o build com `npm --prefix frontend run build`.
 
 ## Integração contínua
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda a cada push e pull
-request:
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda no Node 24 a cada
+push e pull request:
 
-1. `ruff check`, `ruff format --check` e Pyright (strict).
-2. Django: testes com `DEBUG=False`, cobertura mínima de 90% e
-   `check --deploy`.
-3. Front-end: Prettier, ESLint, `tsc`, Vitest e `vite build`.
-4. Varredura de segredos com gitleaks.
-5. Auditoria de dependências com `pip-audit`.
+1. Servidor: `tsc`, ESLint, Prettier, Vitest, `npm run build` e um start de
+   produção sondado em `/health/`.
+2. Front-end: Prettier, ESLint, `tsc`, Vitest e `vite build`.
+3. Playwright contra o servidor Node.
+4. Checagem de que o servidor nunca referencia `BACKUP/` nem Python.
+5. Varredura de segredos com gitleaks e `npm audit` das dependências de runtime.
 
 ## Deploy
 
-O app não tem estado (sem banco, sem uploads): basta Python, o build do front,
-`collectstatic` e Gunicorn atrás de HTTPS. O destino de produção é a Hostinger;
-o app continua independente do provedor.
+O app não tem estado (sem banco, sem uploads). A produção é um Web App Node.js
+da Hostinger (preset Express, Node 24, comando de build `build`, entry file
+`dist/server/index.js`), com as variáveis no hPanel.
 
-- [`docs/deploy.md`](docs/deploy.md): o que o servidor precisa e a demo da Vercel
+- [`docs/deploy.md`](docs/deploy.md): a configuração da Hostinger e a demo da Vercel
 - [`docs/env-vars.md`](docs/env-vars.md): variáveis de ambiente
+- [`docs/migracao-hostinger-node.md`](docs/migracao-hostinger-node.md): o plano de migração Django → Node e o registro dela
 
 > **Bloqueio do go-live:** a política de privacidade é um rascunho v1.1 em
 > revisão jurídica (DP-08) e ainda tem campos `[PREENCHER]`. A demo a serve
