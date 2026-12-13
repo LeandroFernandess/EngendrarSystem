@@ -1,0 +1,11 @@
+/* =============================================================================
+   Lead notification e-mail: the lead has more fields than a contact message,
+   so the card is wider and multi-line values align to the top of their row.
+   Included after notification.css.
+   ========================================================================== */
+
+.card,
+.footer { max-width: 620px; }
+.label { width: 38%; }
+.label,
+.value { vertical-align: top; }
