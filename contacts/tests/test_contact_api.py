@@ -34,6 +34,11 @@ class ContactApiBase(SimpleTestCase):
         self.assertEqual(response.status_code, 204)
         return self.client.cookies["csrftoken"].value
 
+    def test_csrf_endpoint_is_not_cacheable(self):
+        """The CSRF bootstrap response is never cached by a shared proxy."""
+        response = self.client.get("/api/csrf/")
+        self.assertIn("no-store", response.headers["Cache-Control"])
+
     def post_contact(self, payload: Mapping[str, object], token: bool = True):
         """Post a contact as the SPA does (JSON, CSRF header)."""
         headers = {"Content-Type": "application/json"}
@@ -160,6 +165,23 @@ class ContactApiTests(ContactApiBase):
             headers={"X-CSRFToken": token},
         )
         self.assertEqual(response.status_code, 415)
+
+    @override_settings(
+        DEBUG=False,
+        ALLOW_NON_DELIVERING_BACKEND=False,
+        EMAIL_BACKEND="django.core.mail.backends.console.EmailBackend",
+    )
+    def test_production_does_not_report_success_with_a_non_delivering_backend(self):
+        """A non-delivering backend in production returns 503, not a false 201."""
+        response = self.post_contact(VALID)
+        self.assertEqual(response.status_code, 503)
+
+    @override_settings(RATE_LIMIT_CONTACT="1/h")
+    def test_honeypot_submissions_count_toward_the_rate_limit(self):
+        """The honeypot cannot bypass the rate-limit window."""
+        payload = {**VALID, "website": "http://spam.example"}
+        self.assertEqual(self.post_contact(payload).status_code, 201)
+        self.assertEqual(self.post_contact(payload).status_code, 429)
 
     @override_settings(RATE_LIMIT_CONTACT="5/h")
     def test_rate_limit_returns_429_with_retry_after(self):

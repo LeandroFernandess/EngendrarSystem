@@ -9,6 +9,7 @@ catalogs, and the forms only send e-mail.
 """
 
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -58,6 +59,8 @@ env = environ.Env(
 environ.Env.read_env(BASE_DIR / ".env")
 
 DEBUG = env.bool("DEBUG")
+TESTING = "test" in sys.argv
+ALLOW_NON_DELIVERING_BACKEND = env.bool("ALLOW_NON_DELIVERING_BACKEND", default=DEBUG or TESTING)
 _secret_key = env.str("SECRET_KEY")
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS")
@@ -91,9 +94,9 @@ def validate_production_settings(
     if debug:
         return []
     missing: list[str] = []
-    if not secret_key:
+    if not secret_key or len(secret_key) < 50:
         missing.append("SECRET_KEY")
-    if not allowed_hosts:
+    if not allowed_hosts or "*" in allowed_hosts:
         missing.append("ALLOWED_HOSTS")
     if not ip_hash_salt:
         missing.append("IP_HASH_SALT")

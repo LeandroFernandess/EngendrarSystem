@@ -1,8 +1,9 @@
 """Sitemap, robots.txt, JSON-LD and hero preload."""
 
 from django.conf import settings
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 
+from pages.seo import json_ld
 from projects.catalog import load_catalog
 
 SITE_URL = settings.SITE_URL
@@ -73,6 +74,13 @@ class JsonLdTests(SimpleTestCase):
         self.assertIn('"addressLocality": "Cataguases"', content)
         self.assertIn('"name": "Contagem"', content)
         self.assertIn('"email": "contato.engendrar@gmail.com"', content)
+
+    @override_settings(SITE_URL="https://example.com/</script><script>alert(1)</script>")
+    def test_json_ld_escapes_html_metacharacters(self):
+        """SITE_URL cannot close the JSON-LD script element."""
+        rendered = json_ld()
+        self.assertNotIn("</script>", rendered)
+        self.assertIn("\\u003c/script\\u003e", rendered)
 
 
 class ContactRouteTests(SimpleTestCase):

@@ -107,6 +107,32 @@ class ValidateProductionSettingsTests(SimpleTestCase):
         )
         self.assertEqual(missing, [])
 
+    def test_short_secret_key_is_rejected_in_production(self):
+        """A short SECRET_KEY is as unsafe as a missing one."""
+        missing = validate_production_settings(
+            debug=False,
+            secret_key="short",
+            allowed_hosts=["example.com.br"],
+            ip_hash_salt="salt",
+            notification_recipients=["equipe@example.com.br"],
+            email_host_user="resend",
+            whatsapp_number="5531999999999",
+        )
+        self.assertEqual(missing, ["SECRET_KEY"])
+
+    def test_wildcard_allowed_hosts_is_rejected_in_production(self):
+        """A wildcard Host allowlist defeats Django's Host validation."""
+        missing = validate_production_settings(
+            debug=False,
+            secret_key="x" * 50,
+            allowed_hosts=["*"],
+            ip_hash_salt="salt",
+            notification_recipients=["equipe@example.com.br"],
+            email_host_user="resend",
+            whatsapp_number="5531999999999",
+        )
+        self.assertEqual(missing, ["ALLOWED_HOSTS"])
+
 
 class StatelessSettingsTests(SimpleTestCase):
     """The site runs without a database: in-memory cache, no admin or sessions."""

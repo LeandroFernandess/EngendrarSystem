@@ -14,6 +14,7 @@ from django.conf import settings
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_http_methods
 
@@ -42,6 +43,7 @@ WHATSAPP_MESSAGES = {
 
 @require_GET
 @ensure_csrf_cookie
+@never_cache
 def csrf_token(request: HttpRequest) -> HttpResponse:
     """Handle GET /api/csrf/: answer 204 with the csrftoken cookie."""
     return HttpResponse(status=204)
@@ -55,9 +57,6 @@ def contact_create(request: HttpRequest) -> HttpResponse:
         return error_response
     assert data is not None
 
-    if data.get("website"):
-        return json_created(SUCCESS_MESSAGE)
-
     allowed, retry_after = check_rate_limit(request, "contact", settings.RATE_LIMIT_CONTACT)
     if not allowed:
         return JsonResponse(
@@ -65,6 +64,9 @@ def contact_create(request: HttpRequest) -> HttpResponse:
             status=429,
             headers={"Retry-After": str(retry_after)},
         )
+
+    if data.get("website"):
+        return json_created(SUCCESS_MESSAGE)
 
     form = ContactForm(data)
     if not form.is_valid():

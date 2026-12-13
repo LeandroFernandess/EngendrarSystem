@@ -33,7 +33,7 @@ jobs:
     env:
       # CI runs with DEBUG=False to enforce the production settings gate.
       DEBUG: "False"
-      SECRET_KEY: ci-dummy-secret-key
+      SECRET_KEY: ci-dummy-secret-key-0123456789abcdefghijklmnopqrstuvwxyz
       ALLOWED_HOSTS: localhost,127.0.0.1
       IP_HASH_SALT: ci-dummy-salt
       NOTIFICATION_RECIPIENTS: ci@example.com
@@ -62,6 +62,7 @@ jobs:
           SITE_URL=https://example.com \
           IP_HASH_SALT=ci-dummy-salt \
           NOTIFICATION_RECIPIENTS=ci@example.com \
+          DEFAULT_FROM_EMAIL="Engendrar <nao-responda@example.com>" \
           WHATSAPP_NUMBER=5531999999999 \
           SECURE_SSL_REDIRECT=True SECURE_HSTS_SECONDS=31536000 \
           SECURE_HSTS_INCLUDE_SUBDOMAINS=True SECURE_HSTS_PRELOAD=True \

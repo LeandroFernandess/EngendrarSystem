@@ -190,6 +190,16 @@ class LeadApiTests(LeadApiBase):
         )
         self.assertEqual(response.status_code, 413)
 
+    @override_settings(
+        DEBUG=False,
+        ALLOW_NON_DELIVERING_BACKEND=False,
+        EMAIL_BACKEND="django.core.mail.backends.console.EmailBackend",
+    )
+    def test_production_does_not_report_success_with_a_non_delivering_backend(self):
+        """A non-delivering backend in production returns 503, not a false 201."""
+        response = self.post_lead(VALID)
+        self.assertEqual(response.status_code, 503)
+
     @override_settings(RATE_LIMIT_LEADS="5/h")
     def test_rate_limit_429_with_retry_after(self):
         """Past the limit the answer is 429 with Retry-After."""

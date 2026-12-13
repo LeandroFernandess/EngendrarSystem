@@ -89,9 +89,6 @@ def lead_create(request: HttpRequest) -> HttpResponse:
         return error_response
     assert data is not None
 
-    if data.get("website"):
-        return json_created(SUCCESS_MESSAGE)
-
     allowed, retry_after = check_rate_limit(request, "leads", settings.RATE_LIMIT_LEADS)
     if not allowed:
         return JsonResponse(
@@ -99,6 +96,9 @@ def lead_create(request: HttpRequest) -> HttpResponse:
             status=429,
             headers={"Retry-After": str(retry_after)},
         )
+
+    if data.get("website"):
+        return json_created(SUCCESS_MESSAGE)
 
     form = LeadForm(data)
     if not form.is_valid():
@@ -138,10 +138,15 @@ def privacy_policy(request: HttpRequest) -> JsonResponse:
         return JsonResponse({"error": "Política indisponível."}, status=500)
     content = source
     separator = "\n---\n"
-    if separator in content:
-        content = content.split(separator, 1)[1]
     if PUBLIC_CONTENT_END in content:
         content = content.split(PUBLIC_CONTENT_END, 1)[0]
+        # The published policy may or may not still carry the old draft banner
+        # before the first horizontal rule. The marker is authoritative; the
+        # separator only removes a draft header when it appears before it.
+        if separator in content:
+            content = content.split(separator, 1)[1]
+    elif separator in content:
+        content = content.split(separator, 1)[1]
     html = md_lib.markdown(content, extensions=["tables", "fenced_code"], output_format="html")
     response = JsonResponse({"version": settings.PRIVACY_POLICY_VERSION, "html": html})
     response["Cache-Control"] = "public, max-age=300"

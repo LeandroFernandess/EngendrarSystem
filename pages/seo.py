@@ -104,4 +104,8 @@ def json_ld() -> str:
             {"@type": "State", "name": "Minas Gerais"},
         ],
     }
-    return mark_safe(json.dumps(data, ensure_ascii=False))
+    serialized = json.dumps(data, ensure_ascii=False)
+    # JSON is embedded in a <script> block; escaping these characters keeps a
+    # misconfigured or compromised SITE_URL from closing the element.
+    serialized = serialized.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    return mark_safe(serialized)

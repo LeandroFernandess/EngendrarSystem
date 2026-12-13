@@ -14,6 +14,7 @@ NON_DELIVERING_BACKENDS = frozenset(
     {
         "django.core.mail.backends.console.EmailBackend",
         "django.core.mail.backends.dummy.EmailBackend",
+        "django.core.mail.backends.locmem.EmailBackend",
     }
 )
 _SUBJECT_STRIP_RE = re.compile(r"[\x00-\x1f\x7f\r\n\t]+")
@@ -57,7 +58,13 @@ def notification_recipients() -> list[str]:
 
 
 def send_notification(build: Callable[[], EmailMultiAlternatives], logger: logging.Logger) -> bool:
-    """Build and send a team notification, treating an empty recipient list as failure.
+    """Build and send a team notification, failing closed in production.
+
+    The console and dummy backends accept a message without delivering it. In
+    production, reporting success would make the visitor believe a lead was
+    sent when it exists nowhere; the request then has to fail so the visitor
+    can retry. In local development the console backend may still be used for
+    inspection, but the warning is logged.
 
     Args:
         build: Callable that returns the message to send.
@@ -65,11 +72,22 @@ def send_notification(build: Callable[[], EmailMultiAlternatives], logger: loggi
 
     Returns:
         True only when the message had recipients and the backend accepted it.
-        False when there is no recipient, when sending raises, or when the
-        configured backend does not deliver (with a warning in the log). The
-        error log carries only the exception class, never its message (SMTP
-        errors may embed recipient addresses).
+        False when there are no recipients, when sending raises, or when a
+        non-delivering backend is configured outside development. The error
+        log carries only the exception class, never its message (SMTP errors
+        may embed recipient addresses).
     """
+    if not backend_delivers():
+        if not settings.DEBUG and not settings.ALLOW_NON_DELIVERING_BACKEND:
+            logger.error(
+                "Notification e-mail not sent: backend %s does not deliver",
+                settings.EMAIL_BACKEND,
+            )
+            return False
+        logger.warning(
+            "Notification e-mail backend %s does not deliver; using it for development or tests",
+            settings.EMAIL_BACKEND,
+        )
     email = build()
     if not email.recipients():
         logger.error("Notification e-mail not sent: no recipients configured")
@@ -79,11 +97,6 @@ def send_notification(build: Callable[[], EmailMultiAlternatives], logger: loggi
     except Exception as error:
         logger.error("Notification e-mail failed: %s", type(error).__name__)
         return False
-    if not backend_delivers():
-        logger.warning(
-            "Notification e-mail not delivered: backend %s does not deliver",
-            settings.EMAIL_BACKEND,
-        )
     return True
 
 
@@ -94,6 +107,7 @@ def backend_delivers() -> bool:
     never deliver it, so a notification sent through them must stay pending.
 
     Returns:
-        False for ``console`` and ``dummy``; True for any other backend (SMTP, ``locmem``).
+        False for ``console``, ``dummy`` and ``locmem``; True for a backend that
+        actually delivers (SMTP, for production).
     """
     return settings.EMAIL_BACKEND not in NON_DELIVERING_BACKENDS

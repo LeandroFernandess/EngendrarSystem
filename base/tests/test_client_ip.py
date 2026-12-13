@@ -29,6 +29,20 @@ class GetClientIpTests(SimpleTestCase):
         request = self.factory.get("/", HTTP_X_FORWARDED_FOR="10.0.0.9, 189.5.100.20 ")
         self.assertEqual(get_client_ip(request), "189.5.100.20")
 
+    def test_invalid_forwarded_value_falls_back_to_remote_addr(self):
+        """A malformed X-Forwarded-For cannot create an arbitrary rate-limit key."""
+        request = self.factory.get(
+            "/",
+            HTTP_X_FORWARDED_FOR="10.0.0.9, not-an-ip",
+            REMOTE_ADDR="201.44.10.2",
+        )
+        self.assertEqual(get_client_ip(request), "201.44.10.2")
+
+    def test_ipv6_is_normalized(self):
+        """IPv6 values are canonicalized before hashing."""
+        request = self.factory.get("/", HTTP_X_FORWARDED_FOR="2001:0db8::1")
+        self.assertEqual(get_client_ip(request), "2001:db8::1")
+
 
 @override_settings(IP_HASH_SALT="test-salt")
 class HashIpTests(SimpleTestCase):

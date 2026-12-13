@@ -157,3 +157,15 @@ class NonDeliveringBackendTests(SimpleTestCase):
         sent, output = self.send_with("django.core.mail.backends.dummy.EmailBackend")
         self.assertTrue(sent)
         self.assertIn("does not deliver", "\n".join(output))
+
+    @override_settings(DEBUG=False, ALLOW_NON_DELIVERING_BACKEND=False)
+    def test_production_fails_closed_with_a_non_delivering_backend(self):
+        """Production never reports success when the backend cannot deliver."""
+        with (
+            override_settings(EMAIL_BACKEND="django.core.mail.backends.console.EmailBackend"),
+            self.assertLogs("leads.notifications", level="ERROR") as logs,
+        ):
+            sent = send()
+        self.assertFalse(sent)
+        self.assertIn("does not deliver", "\n".join(logs.output))
+        self.assertEqual(len(mail.outbox), 0)

@@ -6,7 +6,8 @@ from django.http import HttpRequest, HttpResponse
 
 PERMISSIONS_POLICY = (
     "accelerometer=(), camera=(), gyroscope=(), magnetometer=(), "
-    "microphone=(), payment=(), usb=(), xr-spatial-tracking=()"
+    "microphone=(), payment=(), usb=(), xr-spatial-tracking=(), "
+    "geolocation=(), fullscreen=(), clipboard-read=(), clipboard-write=()"
 )
 
 

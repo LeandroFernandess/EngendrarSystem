@@ -35,7 +35,9 @@ class SecurityHeaderTests(SimpleTestCase):
     def assert_headers(self, path: str):
         """Assert the security headers shared by every response."""
         response = self.client.get(path)
-        self.assertIn("Permissions-Policy", response.headers)
+        policy = response.headers["Permissions-Policy"]
+        for feature in ("camera=()", "geolocation=()", "clipboard-write=()"):
+            self.assertIn(feature, policy)
         self.assertEqual(response.headers["Referrer-Policy"], "strict-origin-when-cross-origin")
         self.assertEqual(response.headers["Cross-Origin-Opener-Policy"], "same-origin")
         self.assertEqual(response.headers["X-Frame-Options"], "DENY")
