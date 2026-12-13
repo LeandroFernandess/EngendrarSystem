@@ -19,9 +19,10 @@ mensagens de commit são em inglês.
 - **Projetos:** cabeçalho com uma cena isométrica 2.5D de um suporte de
   fixação que se monta etapa por etapa, se separa em vista explodida com os
   itens numerados e a lista de materiais e termina na folha de documentação
-  técnica, com o texto de cada etapa abaixo da introdução; uma faixa sobre o
-  escopo de um projeto (da solicitação à fabricação) e, abaixo dela, a grade
-  do portfólio com prévias 3D sob
+  técnica, com o texto de cada etapa abaixo da introdução; a seção
+  **"Do modelo 3D à fabricação"** com as quatro etapas do fluxo (modelagem 3D,
+  detalhamento técnico, documentação para fabricação e acompanhamento/revisão)
+  e, abaixo dela, a grade do portfólio com prévias 3D sob
   demanda (Three.js e decoder Draco próprio, no máximo dois modelos carregando
   ao mesmo tempo) e um modal com o modelo ampliado, a ficha técnica e a galeria
   de imagens.
@@ -30,9 +31,10 @@ mensagens de commit são em inglês.
   e cidade pela API do IBGE, via proxy na mesma origem e com lista estática de
   reserva. Também tem honeypot, CSRF, limite de requisições e consentimento
   LGPD. O lead não é gravado: ele chega à equipe por e-mail, e se o envio
-  falhar o visitante vê o erro e pode tentar de novo. Uma cena 2.5D ao lado do texto de abertura conta a história em quatro
-  etapas: um cliente com um problema no processo conhece a Engendrar, conversa
-  com a equipe e tem o problema resolvido. Os controles ficam acima do card e o
+  falhar o visitante vê o erro e pode tentar de novo. Uma cena 2.5D ao lado do
+  texto de abertura conta a história em quatro etapas: o cliente entra em
+  contato, repassa a demanda técnica, a Engendrar desenvolve a solução e o
+  cliente recebe a solução documentada. Os controles ficam acima do card e o
   texto da etapa preenche a coluna do texto.
 - **Movimento:** o GSAP cuida do hover dos botões (um preenchimento que entra
   pelo lado do cursor e um rótulo que rola, também nos botões de WhatsApp e nos
@@ -65,22 +67,28 @@ core/          projeto Django: settings (django-environ), URLs, WSGI/ASGI
 base/          infraestrutura compartilhada: middleware, validadores, limite de
                requisições, leitura de JSON, checagens de e-mail
 pages/         shell da SPA (SEO por rota), sitemap, robots.txt, /health/, tag do Vite
+               (variantes do hero em pages/static/pages/hero/)
 projects/      catálogo estático (catalog.json + static/projects/), API de projetos
 leads/         serviços oficiais, formulário de lead, proxy de localidades do IBGE,
                e-mail do lead, API da política de privacidade
 contacts/      API de contato por e-mail (sem página), redirect do WhatsApp, CSRF, e-mails
 templates/     shell da SPA e e-mails de notificação (CSS dos e-mails em emails/css/)
 frontend/      SPA React
+  public/          decoder Draco e a marca do e-mail
+  scripts/         geradores das funções da demo e da marca do e-mail
   src/app/         rotas e layout global
   src/components/  componentes de interface (scenes/ guarda as cenas 2.5D)
+  src/demo/        HTML do e-mail de lead e as funções da demo da Vercel
   src/hooks/       movimento do hover e a transição animada entre rotas
   src/features/    visualizador 3D e carregador das prévias dos projetos
   src/pages/       um componente por rota
   src/lib/         cliente da API, validação, localidades, utilitários de movimento
   src/styles/      todas as folhas de estilo (ver "Folhas de estilo" abaixo)
   e2e/             testes Playwright
+demo/          retrato estático publicado pela demo da Vercel
 docs/          deploy, variáveis de ambiente, relatórios, ADRs
 scripts/       demo estática, imagens do hero, medição Lighthouse
+assets/source/ foto original do hero (ignorada pelo Git)
 ```
 
 ## Primeiros passos
@@ -136,10 +144,14 @@ python3 -m venv .venv
 
 ```bash
 npm --prefix frontend install && npm --prefix frontend run build
+.venv/bin/python manage.py collectstatic --noinput
 .venv/bin/python manage.py runserver 8000
 # site:   http://localhost:8000
 # health: http://localhost:8000/health/  ->  {"status": "ok"}
 ```
+
+O `collectstatic` é necessário com `DEBUG=False`; para recarga automática local,
+use `VITE_DEV_MODE=True` e o fluxo do Vite abaixo.
 
 Não há migrações nem banco para preparar. Os projetos vêm de
 `projects/catalog.json` e os arquivos deles de `projects/static/projects/`.
@@ -164,6 +176,7 @@ para o Django.
 
 ```bash
 npm --prefix frontend run build
+.venv/bin/python manage.py collectstatic --noinput
 VITE_DEV_MODE=False .venv/bin/python manage.py runserver 8000
 ```
 
@@ -183,7 +196,7 @@ WhiteNoise com cache imutável.
 | `npm --prefix frontend run lint` | ESLint, incluindo as regras TSDoc |
 | `npm --prefix frontend run typecheck` | Verificação de tipos do TypeScript |
 | `npm --prefix frontend run test` | Testes unitários com Vitest |
-| `npm --prefix frontend run test:e2e` | Playwright contra o app em `:8000` (Chromium desktop mais os dois projetos móveis) |
+| `npm --prefix frontend run test:e2e` | Playwright contra o app em `:8000` (Chromium desktop, WebKit desktop para o layout dos selects e os dois projetos móveis) |
 | `npm --prefix frontend exec playwright install webkit` | Uma vez: o navegador WebKit do projeto "iPhone 13" |
 | `npm --prefix frontend exec playwright test -- --project "iPhone 13" --project "Pixel 7"` | Só os fluxos de toque (`e2e/mobile.spec.ts`) em WebKit e Chromium com emulação de toque e de celular |
 
@@ -331,7 +344,8 @@ Toda regra de negócio tem ao menos um teste automatizado:
   limpo (sem erro, aviso nem violação de CSP), o modal de projeto animado, a
   caixa do menu mobile, a folga do botão flutuante de WhatsApp e uma checagem de
   INP de laboratório com a CPU 4x mais lenta. As checagens de tempo dependem
-  de uma CPU livre: se alguma oscilar, rode `npx playwright test --workers=2`.
+  de uma CPU livre; uma execução completa com `--workers=2` pode oscilar, então
+  isole a spec com `cd frontend && npx playwright test <spec> --workers=1`.
   O Playwright sobe o Django do `.venv` sozinho; gere antes o build com
   `npm --prefix frontend run build`.
 
@@ -350,15 +364,17 @@ request:
 ## Deploy
 
 O app não tem estado (sem banco, sem uploads): basta Python, o build do front,
-`collectstatic` e Gunicorn atrás de HTTPS. A hospedagem ainda não foi
-escolhida.
+`collectstatic` e Gunicorn atrás de HTTPS. O destino de produção é a Hostinger;
+o app continua independente do provedor.
 
 - [`docs/deploy.md`](docs/deploy.md): o que o servidor precisa e a demo da Vercel
 - [`docs/env-vars.md`](docs/env-vars.md): variáveis de ambiente
 
-> **Bloqueio do go-live:** a política de privacidade é um rascunho v1.1 à
-> espera de revisão jurídica (DP-08). Publique, e atualize
-> `PRIVACY_POLICY_VERSION`, só depois dessa revisão.
+> **Bloqueio do go-live:** a política de privacidade é um rascunho v1.1 em
+> revisão jurídica (DP-08) e ainda tem campos `[PREENCHER]`. A demo a serve
+> apenas para validação visual; a publicação em produção continua bloqueada até
+> a revisão e o preenchimento dos campos. Depois de qualquer mudança no texto,
+> atualize `PRIVACY_POLICY_VERSION` antes de publicar.
 
 ## Documentação
 

@@ -19,8 +19,10 @@ and commit messages are in English.
 - **Projects:** a header with an isometric 2.5D scene of a fixing bracket
   that builds itself step by step, explodes into numbered items with their
   parts list and ends on its technical drawing sheet, with the text of each
-  step under the intro; a band on the scope of a project (from the request
-  to the shop floor), and below it the portfolio grid with lazy 3D previews
+  step under the intro; a section titled **"Do modelo 3D à fabricação"** with
+  the four stages of the mechanical flow (3D modeling, technical detailing,
+  fabrication documentation and follow-up/review), and below it the portfolio
+  grid with lazy 3D previews
   (Three.js and a self-hosted Draco decoder, at most two models loading at
   once) and a modal with the enlarged model, a technical sheet and an image
   gallery.
@@ -30,10 +32,10 @@ and commit messages are in English.
   fallback. It also has a honeypot, CSRF, rate limiting and LGPD consent. The
   lead is not stored: it reaches the team by e-mail, and when the send fails
   the visitor sees the error and can try again. A 2.5D
-  scene beside the opening text tells the story in four steps: a client with a
-  problem in the process meets Engendrar, talks to the team and gets the
-  problem solved. The controls sit above the card and the step text fills the
-  text column.
+  scene beside the opening text tells the story in four steps: the client
+  gets in touch, sends the technical demand, Engendrar develops the solution
+  and the client receives the documented solution. The controls sit above the
+  card and the step text fills the text column.
 - **Motion:** GSAP drives the button hover (a fill that comes in from the side
   of the cursor and a rolling label, also on the WhatsApp buttons and on the
   controls of the scenes), the header link underline, the animated transition
@@ -63,22 +65,28 @@ core/          Django project: settings (django-environ), URLs, WSGI/ASGI
 base/          shared infrastructure: middleware, validators, rate limiting,
                JSON body parsing, e-mail checks
 pages/         SPA shell (per-route SEO), sitemap, robots.txt, /health/, Vite tag
+               (hero variants in pages/static/pages/hero/)
 projects/      static catalog (catalog.json + static/projects/), projects API
 leads/         official services, lead form, IBGE localities proxy, lead e-mail,
                privacy policy API
 contacts/      contact e-mail API (no page), WhatsApp redirect, CSRF bootstrap, e-mails
 templates/     SPA shell and notification e-mails (e-mail CSS in emails/css/)
 frontend/      React SPA
+  public/          Draco decoder and the e-mail brand mark
+  scripts/         demo function and e-mail mark builders
   src/app/         routes and global layout
   src/components/  UI components (scenes/ holds the 2.5D scenes)
+  src/demo/        lead e-mail HTML and the Vercel demo functions
   src/hooks/       hover motion and the animated route transition
   src/features/    3D viewer and the project preview loader
   src/pages/       one component per route
   src/lib/         API client, validation, localities, motion helpers
   src/styles/      every stylesheet (see "Stylesheets" below)
   e2e/             Playwright specs
+demo/          static snapshot published by the Vercel demo
 docs/          deployment, environment variables, reports, ADRs
 scripts/       static demo, hero image generation, Lighthouse measurement
+assets/source/ original hero photo (ignored by Git)
 ```
 
 ## Getting started
@@ -135,10 +143,14 @@ python3 -m venv .venv
 
 ```bash
 npm --prefix frontend install && npm --prefix frontend run build
+.venv/bin/python manage.py collectstatic --noinput
 .venv/bin/python manage.py runserver 8000
 # site:   http://localhost:8000
 # health: http://localhost:8000/health/  ->  {"status": "ok"}
 ```
+
+`collectstatic` is required with `DEBUG=False`; for local hot reload, set
+`VITE_DEV_MODE=True` and use the Vite workflow below instead.
 
 There are no migrations and no database to prepare. The projects come from
 `projects/catalog.json` and their files from `projects/static/projects/`.
@@ -163,6 +175,7 @@ Always open the site on `:8000`. The Vite dev server proxies `/api` and
 
 ```bash
 npm --prefix frontend run build
+.venv/bin/python manage.py collectstatic --noinput
 VITE_DEV_MODE=False .venv/bin/python manage.py runserver 8000
 ```
 
@@ -182,7 +195,7 @@ WhiteNoise with an immutable cache.
 | `npm --prefix frontend run lint` | ESLint, including the TSDoc rules |
 | `npm --prefix frontend run typecheck` | TypeScript type check |
 | `npm --prefix frontend run test` | Vitest unit tests |
-| `npm --prefix frontend run test:e2e` | Playwright against the app on `:8000` (desktop Chromium plus the two mobile projects) |
+| `npm --prefix frontend run test:e2e` | Playwright against the app on `:8000` (desktop Chromium, desktop WebKit for the select layout, and the two mobile projects) |
 | `npm --prefix frontend exec playwright install webkit` | Once: the WebKit browser of the "iPhone 13" project |
 | `npm --prefix frontend exec playwright test -- --project "iPhone 13" --project "Pixel 7"` | Only the touch flows (`e2e/mobile.spec.ts`) in WebKit and Chromium with touch and mobile emulation |
 
@@ -331,7 +344,8 @@ Every business rule has at least one automated test:
   a clean console (no error, warning or CSP violation), the animated project
   modal, the mobile menu box, the clearance of the floating WhatsApp button and
   a lab INP check with the CPU throttled 4x. The timing checks depend on a
-  quiet CPU: if one flakes, run `npx playwright test --workers=2`. Playwright
+  quiet CPU; a full run with `--workers=2` can flake, so isolate the failing
+  spec with `cd frontend && npx playwright test <spec> --workers=1`. Playwright
   starts Django from `.venv` on its own; build the front end first with
   `npm --prefix frontend run build`.
 
@@ -350,14 +364,17 @@ pull request:
 ## Deployment
 
 The app is stateless (no database, no uploads): it needs Python, the front-end
-build, `collectstatic` and Gunicorn behind HTTPS. The hosting is not chosen
-yet.
+build, `collectstatic` and Gunicorn behind HTTPS. The production target is
+Hostinger; the app itself remains provider-agnostic.
 
 - [`docs/deploy.md`](docs/deploy.md): what the server needs, and the Vercel demo
 - [`docs/env-vars.md`](docs/env-vars.md): environment variables
 
-> **Go-live blocker:** the privacy policy is a v1.1 draft awaiting legal review
-> (DP-08). Publish it, and bump `PRIVACY_POLICY_VERSION`, only after that review.
+> **Go-live blocker:** the privacy policy is a v1.1 draft under legal review
+> (DP-08) and still has `[PREENCHER]` fields. The demo serves it for visual
+> validation only; production publication remains blocked until the review and
+> the fields are completed. After any text change, bump
+> `PRIVACY_POLICY_VERSION` before publishing.
 
 ## Documentation
 
