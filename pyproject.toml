@@ -59,4 +59,3 @@ venv = ".venv"
 # Local stubs for third-party packages without type information.
 stubPath = "typings"
 include = ["base", "contacts", "core", "leads", "pages", "projects", "scripts", "manage.py"]
-exclude = ["**/__pycache__"]

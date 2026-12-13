@@ -25,14 +25,10 @@ frontend/playwright-report/
 
 # Editors / OS
 .DS_Store
-.idea/
 .vscode/
 
 # Local working notes, kept out of the repository
-NOTES.MD
-PROMPT_PRD.md
 PRD.md
-INIT.md
 
 # Original hero photo (D-17): only the generated variants are versioned
 /assets/source/
