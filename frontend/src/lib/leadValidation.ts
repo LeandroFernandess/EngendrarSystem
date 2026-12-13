@@ -1,6 +1,6 @@
 /**
  * Client-side validation of the "Seja um cliente" form — mirrors
- * `leads/forms.py` exactly; the server stays the source of truth.
+ * `server/validation/lead.ts` exactly; the server stays the source of truth.
  */
 
 import { isValidCnpj } from "./cnpj";

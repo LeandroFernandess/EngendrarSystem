@@ -1,6 +1,6 @@
 /**
  * States and municipalities for the lead form, from the same-origin proxy of
- * the IBGE Localidades API (server: leads/localities.py). Results are cached
+ * the IBGE Localidades API (server: server/localities.ts). Results are cached
  * in memory for the session; failures fall back to the static UF list and
  * to a free-text city.
  */

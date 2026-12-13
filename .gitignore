@@ -28,7 +28,10 @@ frontend/playwright-report/
 .vscode/
 
 # Local working notes, kept out of the repository
-PRD.md
+PRD.md 
+
+# Local backup of the repository (kept out of the repository)
+/BACKUP/
 
 # Original hero photo (D-17): only the generated variants are versioned
 /assets/source/

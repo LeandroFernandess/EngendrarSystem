@@ -19,8 +19,9 @@ and commit messages are in English.
   services, target audience, partnerships, differentials and calls to action.
 - **Projects:** a header with an isometric 2.5D scene of a fixing bracket
   that builds itself step by step, explodes into numbered items with their
-  parts list and ends on its technical drawing sheet, with the text of each
-  step under the intro; a section titled **"Do modelo 3D à fabricação"** with
+  parts list and ends on its technical drawing sheet, beside a fixed
+  "Ciclo de vida de um projeto mecânico" in three numbered columns (3D
+  modeling, technical detailing and BOM, fabrication documentation); a section titled **"Do modelo 3D à fabricação"** with
   the four stages of the mechanical flow (3D modeling, technical detailing,
   fabrication documentation and follow-up/review), and below it the portfolio
   grid with lazy 3D previews
@@ -60,15 +61,16 @@ and commit messages are in English.
 | Hosting | Hostinger Node.js Web App (Express preset); Vercel for the demo |
 | Continuous integration | GitHub Actions |
 
-The previous Django back end is frozen in `BACKUP/legacy-django/` for
-reference only; the runtime never reads it.
+The previous Django back end was frozen in `BACKUP/legacy-django/` for
+reference only; the runtime never reads it. The folder is kept locally and
+ignored by Git: recover it with `git checkout 00fc6fe -- BACKUP`.
 
 ## Repository layout
 
 ```text
 .
 ├── .github/workflows/        CI: types, lint, tests, build, E2E, secret scan and audit
-├── BACKUP/                   frozen legacy code, never served nor imported
+├── BACKUP/                   local frozen legacy code (ignored by Git, commit 00fc6fe)
 │   └── legacy-django/        the former Django back end and its tests
 ├── demo/                     static snapshot published by the Vercel demo
 │   ├── _demo/                captured API payloads
@@ -117,7 +119,7 @@ reference only; the runtime never reads it.
 ├── assets/source/            original hero photo (ignored by Git)
 ├── eslint.config.js
 ├── package.json              server scripts and dependencies
-├── PRD.md
+├── PRD.md                    product requirements (local, ignored by Git)
 ├── README.md
 └── README.pt-BR.md
 ```
@@ -126,7 +128,8 @@ reference only; the runtime never reads it.
 
 ### Requirements
 
-- Node.js 24 (the Hostinger runtime; 22.12 or newer works)
+- Node.js 24, the Hostinger and CI runtime (`engines` accepts 22.12 or newer,
+  untested)
 - Git
 
 ### 1. Environment variables
@@ -312,7 +315,8 @@ it.
 The home hero photo is not in the repository (only its variants are). The
 AVIF/WebP crops and `manifest.json` live in `pages/static/pages/hero/` (150 KiB
 per variant, or 70 KiB for the 720 px mobile crop). Their generator was a
-Python script and is frozen in `BACKUP/legacy-django/scripts/`; changing the
+Python script and is frozen in `BACKUP/legacy-django/scripts/` (commit
+`00fc6fe`); changing the
 photo needs it ported to Node first.
 
 ## Content

@@ -1,6 +1,7 @@
 /**
  * Shared e-mail and phone helpers for the lead form . The
- * server (`contacts/forms.py`, `leads/forms.py`) stays the source of truth.
+ * server (`server/validation/contact.ts`, `server/validation/lead.ts`) stays
+ * the source of truth.
  */
 
 /** Keeps only the digits, the same normalization the server applies. */

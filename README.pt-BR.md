@@ -20,7 +20,9 @@ mensagens de commit são em inglês.
 - **Projetos:** cabeçalho com uma cena isométrica 2.5D de um suporte de
   fixação que se monta etapa por etapa, se separa em vista explodida com os
   itens numerados e a lista de materiais e termina na folha de documentação
-  técnica, com o texto de cada etapa abaixo da introdução; a seção
+  técnica, ao lado do texto fixo "Ciclo de vida de um projeto mecânico" em
+  três colunas numeradas (modelagem 3D, detalhamento técnico e BOM,
+  documentação para fabricação); a seção
   **"Do modelo 3D à fabricação"** com as quatro etapas do fluxo (modelagem 3D,
   detalhamento técnico, documentação para fabricação e acompanhamento/revisão)
   e, abaixo dela, a grade do portfólio com prévias 3D sob
@@ -62,15 +64,16 @@ mensagens de commit são em inglês.
 | Hospedagem | Web App Node.js da Hostinger (preset Express); Vercel para a demo |
 | Integração contínua | GitHub Actions |
 
-O back-end Django anterior está congelado em `BACKUP/legacy-django/` apenas
-como referência; o runtime nunca o lê.
+O back-end Django anterior foi congelado em `BACKUP/legacy-django/` apenas
+como referência; o runtime nunca o lê. A pasta fica só na máquina local e é
+ignorada pelo Git: recupere com `git checkout 00fc6fe -- BACKUP`.
 
 ## Estrutura do repositório
 
 ```text
 .
 ├── .github/workflows/        CI: tipos, lint, testes, build, E2E, segredos e auditoria
-├── BACKUP/                   código legado congelado, nunca servido nem importado
+├── BACKUP/                   código legado local (ignorado pelo Git, commit 00fc6fe)
 │   └── legacy-django/        o antigo back-end Django e os testes dele
 ├── demo/                     retrato estático publicado pela demo na Vercel
 │   ├── _demo/                payloads capturados da API
@@ -119,7 +122,7 @@ como referência; o runtime nunca o lê.
 ├── assets/source/            foto original do hero (ignorada pelo Git)
 ├── eslint.config.js
 ├── package.json              scripts e dependências do servidor
-├── PRD.md
+├── PRD.md                    requisitos do produto (local, ignorado pelo Git)
 ├── README.md
 └── README.pt-BR.md
 ```
@@ -128,7 +131,8 @@ como referência; o runtime nunca o lê.
 
 ### Requisitos
 
-- Node.js 24 (o runtime da Hostinger; 22.12 ou mais novo funciona)
+- Node.js 24, o runtime da Hostinger e do CI (o `engines` aceita 22.12 ou mais
+  novo, sem teste)
 - Git
 
 ### 1. Variáveis de ambiente
@@ -292,7 +296,8 @@ requisição, e o console do navegador fica limpo enquanto você desenvolve;
 A foto do hero da home não está no repositório (só as variantes). Os recortes
 AVIF/WebP e o `manifest.json` ficam em `pages/static/pages/hero/` (150 KiB por
 variante, ou 70 KiB no recorte mobile de 720 px). O gerador era um script
-Python e está congelado em `BACKUP/legacy-django/scripts/`; trocar a foto exige
+Python e está congelado em `BACKUP/legacy-django/scripts/` (commit
+`00fc6fe`); trocar a foto exige
 portá-lo para Node antes.
 
 ### Folhas de estilo

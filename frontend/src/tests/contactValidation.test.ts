@@ -23,7 +23,7 @@ describe("maskPhone", () => {
   });
 });
 
-describe("validateContactEmail — mirrors contacts/forms.py", () => {
+describe("validateContactEmail — mirrors server/validation/contact.ts", () => {
   it("rejects an invalid address", () => {
     expect(validateContactEmail("a@b")).toEqual([false, "E-mail inválido."]);
     expect(validateContactEmail("")).toEqual([false, "E-mail inválido."]);
