@@ -85,21 +85,24 @@ export default function Home() {
       <ServicesSection />
       <section id="publico" className="shell section">
         <div className="audience">
-          <div className="audience__intro">
-            <h2 className="scroll-text section-title">Público atendido</h2>
-            <p className="scroll-text lede">
-              Apoio técnico externo para quem precisa de capacidade técnica
-              dedicada, sem ampliar o quadro interno.
+          <div className="audience__head">
+            <h2 className="section-title">Público atendido</h2>
+            <p className="brand-rule audience__statement">
+              Apoio técnico especializado para pequenas empresas que não possuem
+              projetista mecânico interno.
             </p>
           </div>
-          <ul className="audience__list">
-            {AUDIENCE.map((item) => (
-              <li key={item.title}>
-                <h3 className="scroll-text audience__name">{item.title}</h3>
-                <p className="scroll-text audience__need">{item.need}</p>
+          <ol className="audience__list">
+            {AUDIENCE.map((item, index) => (
+              <li key={item.title} className="audience__item">
+                <span className="audience__index" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h3 className="audience__name">{item.title}</h3>
+                <p className="audience__need">{item.need}</p>
               </li>
             ))}
-          </ul>
+          </ol>
         </div>
       </section>
       <section id="parcerias" className="partners">
