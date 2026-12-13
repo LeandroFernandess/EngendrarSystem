@@ -1,0 +1,128 @@
+# CI — Sprint 0.
+# The site has no database: the Django job needs only Python.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    name: Lint (ruff, pyright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: ruff check
+        run: ruff check .
+      - name: ruff format --check
+        run: ruff format --check .
+      # Same engine and level as Pylance strict ([tool.pyright] in pyproject).
+      # --pythonpath points at the runner's Python, where the stubs are installed.
+      - name: pyright (strict)
+        run: npx --yes pyright@1.1.414 --pythonpath "$(which python)"
+
+  django:
+    name: Django (tests, coverage)
+    runs-on: ubuntu-latest
+    env:
+      # CI runs with DEBUG=False to enforce the production settings gate.
+      DEBUG: "False"
+      SECRET_KEY: ci-dummy-secret-key-0123456789abcdefghijklmnopqrstuvwxyz
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      IP_HASH_SALT: ci-dummy-salt
+      NOTIFICATION_RECIPIENTS: ci@example.com
+      WHATSAPP_NUMBER: "5531999999999"
+      PRIVACY_POLICY_VERSION: ci-v0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      # DEBUG=False uses the manifest storage: the shell and the project catalog need it.
+      - name: Collect static files
+        run: python manage.py collectstatic --noinput
+      - name: Test suite
+        run: coverage run manage.py test
+      - name: Coverage >= 90%
+        run: coverage report --fail-under=90
+      - name: Deployment check
+        run: |-
+          DEBUG=False \
+          SECRET_KEY=$(python -c "import secrets; print(secrets.token_urlsafe(64))") \
+          ALLOWED_HOSTS=example.com \
+          SITE_URL=https://example.com \
+          IP_HASH_SALT=ci-dummy-salt \
+          NOTIFICATION_RECIPIENTS=ci@example.com \
+          DEFAULT_FROM_EMAIL="Engendrar <nao-responda@example.com>" \
+          WHATSAPP_NUMBER=5531999999999 \
+          SECURE_SSL_REDIRECT=True SECURE_HSTS_SECONDS=31536000 \
+          SECURE_HSTS_INCLUDE_SUBDOMAINS=True SECURE_HSTS_PRELOAD=True \
+          CSRF_COOKIE_SECURE=True \
+          USE_PROXY_SSL_HEADER=True \
+          python manage.py check --deploy
+
+  frontend:
+    name: Front-end (lint, types, unit tests, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Prettier
+        run: npm run format:check
+      - name: eslint
+        run: npm run lint
+      - name: tsc --noEmit
+        run: npm run typecheck
+      - name: Vitest
+        run: npm run test
+      - name: vite build
+        run: npm run build
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Full-history scan: the action fails on force pushes that rewrite the root commit.
+      - name: Install gitleaks
+        run: |
+          curl -fsSL -o gitleaks.tar.gz \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz
+          tar -xzf gitleaks.tar.gz gitleaks
+          rm gitleaks.tar.gz
+      - name: gitleaks (full history)
+        run: ./gitleaks git --redact --no-banner --exit-code 1 --log-opts="--all"
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: pip-audit
+        run: pip-audit --strict --skip-editable -r requirements.txt
