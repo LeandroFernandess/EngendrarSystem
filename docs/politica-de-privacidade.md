@@ -1,11 +1,5 @@
 # Política de Privacidade
 
-> **Status:** rascunho v1.1 para revisão técnica e jurídica (DP-08). Revisão de 2026-12-11: os pontos `[VALIDAR]` foram conferidos contra o código desta versão; o que depende de análise jurídica ou de confirmação da operação continua marcado. Os campos `[PREENCHER]` seguem pendentes. Não publicar antes da revisão jurídica e do preenchimento.
-> **Fonte da página:** `/politica-de-privacidade`. Só o texto entre a linha horizontal abaixo e a marcação `FIM DO CONTEÚDO PÚBLICO` é servido por `/api/privacy-policy/`; o apêndice interno não é publicado.
-> **Liberação:** esta versão descreve o site sem publicidade, como ele está hoje. A redação sobre Meta Pixel e consentimento de publicidade só deve ser publicada quando o mecanismo e o rastreamento estiverem implementados e testados. Atualizar `PRIVACY_POLICY_VERSION` na publicação.
-
----
-
 **Versão 1.1 — vigente a partir de 12/12/2026**
 
 Esta Política explica quais dados pessoais a Engendrar Soluções Mecânicas trata por meio do site <https://engendrar.ind.br> e de suas atividades de atendimento e relacionamento comercial B2B, para que os usa, com quem compartilha, por quanto tempo guarda e como você pode exercer seus direitos. Ela segue a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018 — LGPD) e o Marco Civil da Internet (Lei nº 12.965/2014).
@@ -21,7 +15,7 @@ Esta Política explica quais dados pessoais a Engendrar Soluções Mecânicas tr
 | Atendimento | Contagem/MG e região |
 | Canal de privacidade | <contato.engendrar@gmail.com> |
 
-Os pedidos e dúvidas sobre dados pessoais são atendidos pelo canal de privacidade acima. Quando atendidos os requisitos da Resolução CD/ANPD nº 2/2022, aplica-se a dispensa de indicação de encarregado prevista para agentes de tratamento de pequeno porte. [VALIDAR: enquadramento e eventual indicação de encarregado antes da publicação.]
+Os pedidos e dúvidas sobre dados pessoais são atendidos pelo canal de privacidade acima. Quando atendidos os requisitos da Resolução CD/ANPD nº 2/2022, aplica-se a dispensa de indicação de encarregado prevista para agentes de tratamento de pequeno porte.
 
 ## 2. Quais dados coletamos
 
@@ -34,8 +28,6 @@ Os pedidos e dúvidas sobre dados pessoais são atendidos pelo canal de privacid
 - Cidade e UF;
 - Descrição da sua necessidade e como conheceu a Engendrar;
 - Dados da empresa: CNPJ, razão social, nome fantasia, segmento, serviços de interesse, tipo de demanda e prazo desejado. Dados exclusivamente relativos a pessoas jurídicas não são, por si só, dados pessoais. Quando informações empresariais identificarem ou permitirem identificar uma pessoa natural, serão tratadas conforme a LGPD.
-
-**Canal de contato:** esta versão não tem um formulário de contato separado; o endereço `/contato` leva ao formulário "Seja um cliente". Se uma mensagem chegar pelo canal de contato, coletamos nome ou empresa, telefone, e-mail e mensagem.
 
 Pedimos para você não incluir no campo de descrição ou de mensagem dados pessoais sensíveis (como dados de saúde) ou dados de outras pessoas.
 
@@ -83,14 +75,12 @@ Não realizamos decisões exclusivamente automatizadas que produzam efeitos sobr
 
 Compartilhamos os dados necessários com prestadores e plataformas utilizados nas finalidades descritas nesta Política:
 
-- **Hospedagem:** [PREENCHER: provedor de hospedagem da versão de produção]. O site não mantém banco de dados; a demonstração pública, sem tratamento de dados reais, roda na Vercel.
+- **Hospedagem:** <https://www.hostinger.com/br/1>. O site não mantém banco de dados.
 - **Envio de e-mail:** Resend, para entregar as notificações dos formulários ao e-mail de atendimento.
 - **Comunicação e atendimento:** Google (Gmail), para receber, responder e organizar as solicitações.
 - **WhatsApp:** comunicação e atendimento comercial pela plataforma WhatsApp (Meta).
-- **Apoio à operação comercial:** [PREENCHER: serviços de IA efetivamente utilizados, incluindo OpenAI/ChatGPT Work se houver tratamento de dados pessoais, finalidade e condições aplicáveis]. [VALIDAR: uso efetivo de planilhas e CRM na operação, com finalidade e condições.]
-- **Armazenamento de cópias de segurança:** [PREENCHER: provedor e estratégia de backup aplicáveis aos e-mails e às configurações].
 
-Alguns desses provedores podem processar dados fora do Brasil. Quando houver transferência internacional sujeita à LGPD, serão adotados mecanismos válidos nos termos do art. 33 e da Resolução CD/ANPD nº 19/2024. [PREENCHER: países ou regiões, destinatários, finalidades, mecanismos e informações de transparência aplicáveis a cada transferência, após verificar contratos e condições dos serviços.]
+Alguns desses provedores podem processar dados fora do Brasil. Quando houver transferência internacional sujeita à LGPD, serão adotados mecanismos válidos nos termos do art. 33 e da Resolução CD/ANPD nº 19/2024.
 
 Também podemos compartilhar dados com autoridades públicas quando houver obrigação legal ou ordem judicial.
 
@@ -106,11 +96,9 @@ O site não grava os formulários em banco de dados: o e-mail de notificação �
 | Solicitações que viraram contrato | Durante a relação comercial e, depois, pelos prazos exigidos por lei (por exemplo, fiscais e contratuais) |
 | Mensagens recebidas pelo canal de contato | 1 ano a partir do envio; depois os dados pessoais são eliminados ou anonimizados |
 | Registros de acesso (IP, data e hora) | 6 meses (Marco Civil da Internet, art. 15) |
-| Contatos de prospecção sem relacionamento ativo | [PREENCHER: prazo de retenção a definir, com revisão periódica] |
 | Hash do IP para prevenção de spam | Não é armazenado: existe apenas na memória do servidor, pelo tempo da janela de contagem (até 24 horas) |
 | Versão e data da ciência desta Política | Guardadas junto com a solicitação, pelos prazos acima |
 | Registro mínimo de oposição ou descadastramento | Enquanto necessário para impedir novos contatos indesejados, com revisão periódica |
-| Cópias de segurança | [PREENCHER: prazo de retenção das cópias] |
 
 Ao término dos prazos, os dados serão eliminados ou efetivamente anonimizados, salvo necessidade de conservação autorizada pela LGPD. A anonimização exige que a identificação não seja razoavelmente possível, inclusive a partir de campos de texto livre e da combinação de informações. Os prazos se aplicam também às cópias operacionais em ferramentas comerciais, observados os ciclos de backup e as obrigações legais.
 
@@ -160,7 +148,6 @@ Como não há recursos não essenciais nesta versão, não há o que aceitar ou 
 - Proteção contra envio forjado (CSRF) nos formulários, política de segurança de conteúdo (CSP), limite de requisições por IP e campo anti-spam.
 - Identificador de IP dos formulários calculado por hash com sal secreto, apenas em memória; endereço IP nunca guardado pelo site.
 - Coleta limitada ao necessário para atender você.
-- Cópias de segurança: [PREENCHER: como os e-mails e as configurações são copiados, criptografados e por quanto tempo].
 
 Nenhum sistema é totalmente imune a incidentes. Se ocorrer um incidente de segurança que possa trazer risco ou dano relevante a você, comunicaremos você e a ANPD, conforme o art. 48 da LGPD e os critérios e prazos da Resolução CD/ANPD nº 15/2024.
 
@@ -181,41 +168,6 @@ Engendrar Soluções Mecânicas Ltda — CNPJ 70.166.313/0001-08 — Cataguases/
 <!-- FIM DO CONTEÚDO PÚBLICO — não remover: o endpoint /api/privacy-policy/ corta o texto aqui. -->
 
 ---
-
-# Apêndice interno — Não publicar
-
-## Validações técnicas desta revisão (2026-12-11)
-
-| Afirmação da política | Evidência no repositório | Conclusão |
-| --- | --- | --- |
-| Não há Meta Pixel, GA4, API de Conversões nem análise de audiência | Nenhuma referência a `fbq`, `gtag`, `analytics` ou pixel em `frontend/src` e `core/`; a CSP de produção usa `script-src 'self'` (`core/settings.py`) | Confirmado; a redação de publicidade foi retirada até a ativação. |
-| Não há painel de cookies nem link de preferências | `Footer.tsx` só tem Política de Privacidade e LinkedIn; nenhum componente de consentimento em `frontend/src` | Confirmado; o texto diz que não há o que aceitar ou rejeitar nesta versão. |
-| Não há captura de UTM | Nenhum uso de `utm_` em `frontend/src`; os botões usam só `origem` (`/api/whatsapp/?origem=…`) | Confirmado; UTM pode aparecer apenas no log de acesso do servidor. |
-| Cookies reais e durações | `GET /api/csrf/` responde 204 com `csrftoken` (`max-age=31449600`, 1 ano, `path=/`); `SESSION_COOKIE_AGE` não é usado e não há `SessionMiddleware` | Confirmado: só `csrftoken`. A linha `sessionid` da v1.1 foi removida. |
-| Rascunho do formulário | `BecomeClient.tsx` grava `lead-draft` em `sessionStorage`, limpa ao enviar ou esvaziar | Confirmado. |
-| Hash do IP não é armazenado | `base/client_ip.py`: `SHA-256(ip + IP_HASH_SALT)`; `base/ratelimit.py` usa o hash só como chave do `LocMemCache`; `DATABASES = {}` | Confirmado; o texto deixou de dizer que o identificador é "guardado". |
-| Site sem banco de dados | `DATABASES = {}` em `core/settings.py`; `manage.py check` sem checagem de banco; `docs/deploy.md`: "O site não usa banco de dados" | Confirmado; retenção e anonimização são operacionais (e-mail), não automáticas. |
-| Sem área administrativa ou login | `INSTALLED_APPS` sem `admin`/`auth`; sem `SessionMiddleware`; `core/urls.py` sem rota de Admin | Confirmado; a seção 7 não descreve mais `sessionid`. |
-| Formulário de contato separado | `core/urls.py` redireciona `/contato` para `/seja-cliente`; `App.tsx` idem; só a API `/api/contact/` permanece | Confirmado; o texto trata o caminho como canal legado. |
-| WhatsApp com mensagem pré-preenchida | `contacts/views.py`: `wa.me/<número>?text=` com texto fixo por `origem`; nenhum campo do formulário entra na URL | Confirmado; o marcador `[VALIDAR]` foi resolvido. |
-| Sem decisões exclusivamente automatizadas | Nenhuma pontuação, qualificação ou decisão automática no código; só limite de requisições e honeypot | Confirmado. |
-| HTTPS/HSTS/CSRF na configuração | `manage.py check --deploy` sem avisos de segurança com `DEBUG=False`, HSTS e `CSRF_COOKIE_SECURE=True` | Confirmado no app; hospedagem de produção ainda pendente. |
-
-## Checklist de liberação V1.1
-
-- [ ] Preencher domínio, endereço da matriz, data de vigência, hospedagem de produção, backup e demais campos pendentes.
-- [ ] Validar juridicamente o enquadramento como agente de pequeno porte e o canal de direitos (DP-08).
-- [ ] Definir o prazo de retenção dos contatos de prospecção e das cópias de segurança.
-- [ ] Confirmar o uso efetivo de planilhas, CRM e serviços de IA na operação e incluí-los na seção 4 (ou remover a menção).
-- [ ] Documentar a avaliação de legítimo interesse para prospecção, verificar origem e pertinência de contatos profissionais e cruzar a lista de bloqueio antes de novos contatos.
-- [ ] Validar contratos, destinatários, papéis e transferências internacionais dos fornecedores (Resend, Google, WhatsApp), inclusive serviços de IA; minimizar dados enviados e não encaminhar informações técnicas confidenciais desnecessárias.
-- [ ] Confirmar e implementar os prazos de retenção, exclusão e anonimização, inclusive em textos livres, e-mails e backups.
-- [ ] Implementar consentimento granular e painel de cookies antes de ativar qualquer Meta Pixel: aceitar, rejeitar e gerenciar com destaque equivalente; publicidade desativada por padrão; revogação acessível no rodapé; registrar escolha, data e versão.
-- [ ] Testar ausência de requisições ao Pixel antes da autorização, após rejeição e após revogação; evitar envio de dados de formulários, URLs com dados pessoais e correspondência avançada não autorizada.
-- [ ] Separar ciência da política de eventual consentimento promocional; revisar as bases legais dos formulários B2B.
-- [ ] Verificar permissões de acesso ao e-mail de atendimento, HTTPS, CSRF, backups e recuperação na hospedagem escolhida; ajustar a seção 8 ao que for confirmado.
-- [ ] Definir o procedimento de atendimento aos titulares e de resposta a incidentes.
-- [ ] Obter revisão jurídica, retirar marcações internas, publicar somente o texto público e atualizar `PRIVACY_POLICY_VERSION`.
 
 ## Referências para revisão
 
