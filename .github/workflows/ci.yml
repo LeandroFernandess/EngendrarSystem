@@ -19,9 +19,9 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
       - name: ruff check
-        run: ruff check.
+        run: ruff check .
       - name: ruff format --check
-        run: ruff format --check.
+        run: ruff format --check .
       # Same engine and level as Pylance strict ([tool.pyright] in pyproject).
       # --pythonpath points at the runner's Python, where the stubs are installed.
       - name: pyright (strict)
