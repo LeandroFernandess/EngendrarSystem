@@ -25,6 +25,7 @@ frontend/playwright-report/
 
 # Editors / OS
 .DS_Store
+.claude/
 .vscode/
 
 # Local working notes, kept out of the repository
