@@ -63,10 +63,14 @@ def spa_shell(request: HttpRequest, route: str, slug: str | None = None) -> Http
         route: Public route, such as ``/projetos/{slug}``.
         slug: Project slug, when the route is a project detail.
 
+    Every shell carries the hero data, so the home hero has its photo even when
+    the visit starts on another route and reaches "Início" without a reload;
+    only the home shell preloads it (LCP).
+
     Returns:
         The shell with SEO, JSON-LD, cover preload and hero data.
     """
-    hero = hero_images() if route == "/" else None
+    hero = hero_images()
     seo = seo_for_route(route, slug)
     seo["image"], seo["image_alt"] = _og_image(route, slug, hero)
     return render(
@@ -77,6 +81,7 @@ def spa_shell(request: HttpRequest, route: str, slug: str | None = None) -> Http
             "json_ld": json_ld(),
             "cover_preload": _first_published_cover() if route == "/projetos" else None,
             "hero": hero,
+            "hero_preload": route == "/",
         },
     )
 
@@ -96,7 +101,13 @@ def spa_not_found(request: HttpRequest, exception: Exception | None = None) -> H
     response = render(
         request,
         SHELL_TEMPLATE,
-        {"seo": seo, "json_ld": json_ld(), "cover_preload": None, "hero": None},
+        {
+            "seo": seo,
+            "json_ld": json_ld(),
+            "cover_preload": None,
+            "hero": hero_images(),
+            "hero_preload": False,
+        },
     )
     response.status_code = 404
     return response

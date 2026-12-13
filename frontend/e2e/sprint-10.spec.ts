@@ -50,7 +50,7 @@ function matrixScale(transform: string): { x: number; y: number } {
 }
 
 test.describe("hero com foto (RF-02)", () => {
-  test("só a rota / carrega os preloads do hero, um por recorte", async ({
+  test("só a rota / carrega os preloads do hero, um por recorte; todas levam os dados", async ({
     request,
   }) => {
     const home = await (await request.get("/")).text();
@@ -65,10 +65,35 @@ test.describe("hero com foto (RF-02)", () => {
     }
     for (const route of ["/projetos", "/seja-cliente"]) {
       const html = await (await request.get(route)).text();
-      expect(html).not.toContain("hero-images");
+      expect(html).toContain('id="hero-images"');
       expect(html).not.toMatch(/preload" as="image" type="image\/avif"/);
     }
   });
+
+  for (const start of ["/projetos", "/seja-cliente"]) {
+    test(`a foto do hero aparece ao chegar em Início vindo de ${start}, sem recarregar`, async ({
+      page,
+    }) => {
+      await page.goto(start);
+      await page
+        .getByRole("banner")
+        .getByRole("link", { name: "Início", exact: true })
+        .click();
+      await expect(page).toHaveURL(/\/$/);
+      const image = page.locator(".home-hero__image");
+      await expect(image).toBeVisible();
+      await expect
+        .poll(() =>
+          image.evaluate(
+            (node: HTMLImageElement) => node.complete && node.naturalWidth > 0,
+          ),
+        )
+        .toBe(true);
+      expect(
+        await image.evaluate((node: HTMLImageElement) => node.currentSrc),
+      ).toMatch(HERO_FILE);
+    });
+  }
 
   for (const [width, crop] of [
     [360, "mobile"],

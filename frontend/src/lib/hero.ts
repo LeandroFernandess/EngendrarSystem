@@ -18,8 +18,9 @@ export interface HeroData {
 /**
  * Reads the hero data from the JSON block of the shell.
  *
- * @returns The data, or null when the shell has no hero (other routes, or
- * the variants were not generated).
+ * @returns The data, or null when the shell has no hero (the variants were
+ * not generated). Every route embeds it, so "Início" reached without a
+ * reload still has its photo.
  */
 export function readHeroData(): HeroData | null {
   const text = document.getElementById("hero-images")?.textContent;

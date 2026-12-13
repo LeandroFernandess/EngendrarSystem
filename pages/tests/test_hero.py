@@ -60,13 +60,13 @@ class HeroShellTests(SimpleTestCase):
             self.assertIn('fetchpriority="high"', link)
             self.assertIn('imagesizes="100vw"', link)
 
-    def test_other_routes_have_no_hero_preload_or_data(self):
-        """Only the home shell carries the hero preloads and data."""
+    def test_other_routes_carry_the_hero_data_without_preload(self):
+        """Other shells carry the hero data for a later SPA visit to "Início", but no preload."""
         for route in ("/projetos", "/seja-cliente", "/rota-inexistente"):
             with self.subTest(route=route):
                 html = self.client.get(route).content.decode()
                 self.assertEqual(PRELOAD.findall(html), [])
-                self.assertNotIn("hero-images", html)
+                self.assertIn('<script id="hero-images" type="application/json">', html)
 
     def test_home_embeds_the_hero_data_as_json(self):
         """The shell passes the same URLs to React in a JSON block."""

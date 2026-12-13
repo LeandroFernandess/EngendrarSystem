@@ -103,7 +103,7 @@ def _fallback_file(desktop: Mapping[str, object]) -> str:
 
 
 def hero_images() -> HeroImages | None:
-    """Build the hero data for the home shell.
+    """Build the hero data the shell embeds (every route; only the home preloads it).
 
     Returns:
         The crops (mobile first), the fallback image and its size, or None when

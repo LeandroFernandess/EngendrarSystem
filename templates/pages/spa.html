@@ -22,9 +22,11 @@
   <link rel="preload" as="image" href="{{ cover_preload.url }}" fetchpriority="high">
   {% endif %}
   {% if hero %}
+  {% if hero_preload %}
   {% for crop in hero.crops %}
   <link rel="preload" as="image" type="image/avif" imagesrcset="{{ crop.avif }}" imagesizes="{{ crop.sizes }}" media="{{ crop.media }}" fetchpriority="high">
   {% endfor %}
+  {% endif %}
   {{ hero|json_script:"hero-images" }}
   {% endif %}
   <script type="application/ld+json"{% csp_nonce_attr %}>{{ json_ld }}</script>
