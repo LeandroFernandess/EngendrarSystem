@@ -4,6 +4,29 @@
    ========================================================================== */
 
 @layer components {
+  /* --- Scope band ------------------------------------------------------------------------
+     Between the header and the grid, in the rhythm of the home sections: a
+     slab title, the lede and four steps under brand rules. */
+  .project-scope {
+    @apply border-b border-border;
+  }
+
+  .project-scope__list {
+    @apply mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4;
+  }
+
+  .project-scope__index {
+    @apply font-display text-sm font-bold tracking-[0.08em] text-fg-soft;
+  }
+
+  .project-scope__title {
+    @apply mt-2 font-display text-xl font-bold leading-snug;
+  }
+
+  .project-scope__text {
+    @apply mt-3 leading-relaxed text-fg-soft;
+  }
+
   /* --- Grid --------------------------------------------------------------------------- */
   .projects {
     @apply py-14;

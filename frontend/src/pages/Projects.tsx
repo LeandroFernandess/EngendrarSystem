@@ -25,6 +25,58 @@ async function createViewer(
   return initViewer3D(container, modelUrl, options);
 }
 
+/** The four parts of the scope of a project, from the request to the shop floor. */
+const SCOPE = [
+  {
+    title: "Escopo e requisitos",
+    text: "Entendemos a necessidade, as condições de uso e as restrições do local antes do primeiro traço.",
+  },
+  {
+    title: "Modelagem 3D",
+    text: "O conjunto é modelado peça por peça, com a montagem conferida no modelo antes de ir para o papel.",
+  },
+  {
+    title: "Documentação técnica",
+    text: "Desenhos de fabricação com vistas, cotas e lista de materiais, com os itens normalizados identificados.",
+  },
+  {
+    title: "Apoio à fabricação",
+    text: "Acompanhamos a fabricação e a montagem com as equipes de engenharia e de manutenção.",
+  },
+] as const;
+
+/**
+ * Scope band between the header and the grid: what a project covers, from
+ * the request to the shop floor. It also keeps the cards (and their 3D
+ * previews) out of the first screen, so they show on scroll. The title and
+ * the lede do not use the scroll-driven entrance: they can sit on the fold
+ * of the first screen, where a half-faded text would fail contrast.
+ */
+const SCOPE_SECTION = (
+  <section className="project-scope" aria-labelledby="escopo-titulo">
+    <div className="shell section">
+      <h2 id="escopo-titulo" className="section-title">
+        Projetos desenvolvidos do escopo à fabricação
+      </h2>
+      <p className="lede">
+        Cada projeto abaixo percorreu as mesmas etapas da montagem acima: um
+        escopo claro, o modelo 3D e a documentação pronta para fabricar.
+      </p>
+      <ol className="project-scope__list">
+        {SCOPE.map((item, index) => (
+          <li key={item.title} className="scroll-text brand-rule">
+            <p className="project-scope__index" aria-hidden="true">
+              {String(index + 1).padStart(2, "0")}
+            </p>
+            <h3 className="project-scope__title">{item.title}</h3>
+            <p className="project-scope__text">{item.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+);
+
 const EMPTY_STATE = (
   <div className="projects-empty">
     <p className="projects-empty__text">
@@ -137,7 +189,6 @@ export default function Projects() {
   const intro = (
     <PageHeader
       title="Projetos"
-      fill
       scene={<AssemblyScene panelSlot={panelSlot} />}
       extra={
         <>
@@ -166,6 +217,7 @@ export default function Projects() {
     return (
       <>
         {intro}
+        {SCOPE_SECTION}
         <section id="projetos-lista" className="shell projects">
           <p className="visually-hidden" role="status">
             Carregando projetos…
@@ -192,6 +244,7 @@ export default function Projects() {
   return (
     <>
       {intro}
+      {SCOPE_SECTION}
       <section id="projetos-lista" className="shell projects">
         {projects.length === 0 ? (
           EMPTY_STATE

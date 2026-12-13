@@ -16,13 +16,14 @@ and commit messages are in English.
 - **Home page ("Início"):** a hero with a technical-drawing photo as its
   background (responsive AVIF/WebP crops, preloaded by the Django shell), plus
   services, target audience, partnerships, differentials and calls to action.
-- **Projects:** a first-screen header with an isometric 2.5D scene of a
-  fixing bracket that builds itself step by step, explodes into numbered
-  items and ends on its technical drawing sheet, with the text of each step
-  under the intro; below the first screen, the portfolio grid with lazy 3D
-  previews (Three.js and a self-hosted Draco decoder, at most two models
-  loading at once) and a modal
-  with the enlarged model, a technical sheet and an image gallery.
+- **Projects:** a header with an isometric 2.5D scene of a fixing bracket
+  that builds itself step by step, explodes into numbered items with their
+  parts list and ends on its technical drawing sheet, with the text of each
+  step under the intro; a band on the scope of a project (from the request
+  to the shop floor), and below it the portfolio grid with lazy 3D previews
+  (Three.js and a self-hosted Draco decoder, at most two models loading at
+  once) and a modal with the enlarged model, a technical sheet and an image
+  gallery.
 - **Become a client (`/seja-cliente`):** a lead form with server-side
   validation mirrored on the client: alphanumeric CNPJ, phone rules, and states
   and cities from the IBGE API through a same-origin proxy with a static

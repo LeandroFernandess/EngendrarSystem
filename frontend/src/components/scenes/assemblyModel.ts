@@ -597,3 +597,6 @@ export const BALLOONS: readonly Balloon[] = ITEMS.map(({ item, part }) => {
   const [ox, oy] = BALLOON_OFFSETS[item];
   return { item, at, center: [at[0] + ox, at[1] + oy] as const };
 });
+
+/** The viewBox of the scene: steps 1 to 5 framed whole, with a margin (x, y, width, height). */
+export const VIEW = frame([1, 2, 3, 4, 5], 24);

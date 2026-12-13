@@ -354,7 +354,7 @@ test.describe("hover sem resíduo do estado de repouso (RF-14, RNF-11)", () => {
 test.describe("montagem sem linha de centro (RF-03, RNF-11)", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
-  test("na etapa 5 a vista explodida numera os seis itens e a etapa 6 mostra a folha", async ({
+  test("na etapa 5 a vista explodida numera os seis itens com nome e quantidade, e a etapa 6 mostra a folha", async ({
     page,
   }) => {
     await page.goto("/projetos");
@@ -369,6 +369,12 @@ test.describe("montagem sem linha de centro (RF-03, RNF-11)", () => {
     });
     await expect(page.locator(".asm-balloon")).toHaveCount(6);
     await expect(page.locator(".asm-centerline")).toHaveCount(0);
+    const legend = page.getByRole("table", {
+      name: "Lista de materiais da vista explodida",
+    });
+    await expect(legend).toBeVisible();
+    await expect(legend.locator("tbody tr")).toHaveCount(6);
+    await expect(legend).toContainText("DIN 933 - M20 - 2,5 - 55");
     await page
       .getByRole("button", { name: /^Etapa 6: Documentação técnica/ })
       .click();

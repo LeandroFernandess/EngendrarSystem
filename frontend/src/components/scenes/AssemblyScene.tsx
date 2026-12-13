@@ -6,13 +6,13 @@ import ButtonFace from "../ButtonFace";
 import DotFace from "../DotFace";
 import ActionIcon from "./ActionIcon";
 import AssemblySheet from "./AssemblySheet";
-import { BALLOONS, frame, LAYERS } from "./assemblyModel";
+import { BALLOONS, ITEMS, LAYERS, VIEW } from "./assemblyModel";
 import { createAssemblyPlayer } from "./assemblyPlayer";
 import { ASSEMBLY_INTRO, ASSEMBLY_STEPS } from "./assemblySteps";
 import type { PlayMode, Player } from "./scenePlayer";
 
 const STEP_COUNT = ASSEMBLY_STEPS.length;
-const [VX, VY, VW, VH] = frame([1, 2, 3, 4, 5], 24);
+const [VX, VY, VW, VH] = VIEW;
 const GRID_PAD = 200;
 
 /**
@@ -185,7 +185,10 @@ export default function AssemblyScene({
               mask="url(#asm-grid-mask)"
             />
 
-            <g className="asm-world">
+            <g
+              className="asm-world"
+              style={{ transformOrigin: `${VX + VW}px ${VY}px` }}
+            >
               {LAYERS.map((layer) => (
                 <g key={layer.key} className="asm-part" data-part={layer.part}>
                   {layer.shank !== undefined && (
@@ -224,6 +227,29 @@ export default function AssemblyScene({
               </g>
             </g>
           </svg>
+          <table className="asm-legend">
+            <caption className="visually-hidden">
+              Lista de materiais da vista explodida
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col">Descrição</th>
+                <th scope="col">Qtd.</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ITEMS.map(({ item, name, qty }) => (
+                <tr key={item}>
+                  <td>
+                    <span className="asm-legend__item">{item}</span>
+                  </td>
+                  <td>{name}</td>
+                  <td>{qty}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
           <div className="asm-sheet">
             <AssemblySheet />
           </div>

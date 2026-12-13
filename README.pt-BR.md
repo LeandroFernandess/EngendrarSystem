@@ -16,11 +16,12 @@ mensagens de commit são em inglês.
 - **Início:** hero com a foto de um desenho técnico ao fundo (recortes AVIF/WebP
   responsivos, pré-carregados pelo shell do Django), além de serviços, público
   atendido, parcerias, diferenciais e chamadas para ação.
-- **Projetos:** cabeçalho do tamanho da primeira tela, com uma cena
-  isométrica 2.5D de um suporte de fixação que se monta etapa por etapa, se
-  separa em vista explodida com os itens numerados e termina na folha de
-  documentação técnica, com o texto de cada etapa abaixo da introdução; a grade
-  do portfólio, abaixo da primeira tela, com prévias 3D sob
+- **Projetos:** cabeçalho com uma cena isométrica 2.5D de um suporte de
+  fixação que se monta etapa por etapa, se separa em vista explodida com os
+  itens numerados e a lista de materiais e termina na folha de documentação
+  técnica, com o texto de cada etapa abaixo da introdução; uma faixa sobre o
+  escopo de um projeto (da solicitação à fabricação) e, abaixo dela, a grade
+  do portfólio com prévias 3D sob
   demanda (Three.js e decoder Draco próprio, no máximo dois modelos carregando
   ao mesmo tempo) e um modal com o modelo ampliado, a ficha técnica e a galeria
   de imagens.

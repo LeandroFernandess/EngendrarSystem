@@ -33,16 +33,6 @@
     @apply mt-6 lg:mt-8;
   }
 
-  /* --- First screen (fill) -------------------------------------------------------------
-     Like the hero of the home page, the band takes the whole first screen
-     under the fixed header, so the content under it (the project cards of
-     /projetos) only shows on scroll. */
-  .page-header--fill {
-    display: grid;
-    min-height: calc(100svh - var(--spacing-header));
-    align-items: center;
-  }
-
   /* Below 1024 px the text and the extra block are not one column: the title
      and the lede come first, then the scene, then the extra block (the step
      panel), which is how the page reads on a phone. */

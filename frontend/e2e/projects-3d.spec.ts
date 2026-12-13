@@ -47,6 +47,7 @@ test.describe("orçamento de rede (RF-03, RNF-03)", () => {
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/projetos");
+    await page.locator(".projects").scrollIntoViewIfNeeded();
     await loadedModels(3);
     await page.evaluate(() =>
       window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),

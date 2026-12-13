@@ -30,8 +30,10 @@ const PARTS: readonly PartId[] = [
 /** Everything that moves in the scene, at one moment. */
 export interface SceneState {
   parts: Record<PartId, PartState>;
-  /** Opacity of the item balloons of the exploded view. */
+  /** Opacity of the item balloons and the parts list of the exploded view. */
   balloons: number;
+  /** How far the drawing has shrunk to make room for the parts list (0 to 1). */
+  shrink: number;
   /** Opacity of the drawing sheet (it also rises in as it shows). */
   sheet: number;
   /** Opacity of the 3D drawing (it steps back behind the sheet). */
@@ -50,6 +52,7 @@ export function stateAt(n: number): SceneState {
   return {
     parts,
     balloons: n === EXPLODE_STEP ? 1 : 0,
+    shrink: n === EXPLODE_STEP ? 1 : 0,
     sheet: n >= SHEET_STEP ? 1 : 0,
     world: n >= SHEET_STEP ? 0.18 : 1,
   };
@@ -86,8 +89,13 @@ export function render(root: Element, state: SceneState) {
   });
   const balloons = root.querySelector<SVGGElement>(".asm-balloons");
   if (balloons) fade(balloons, state.balloons);
+  const legend = root.querySelector<HTMLElement>(".asm-legend");
+  if (legend) fade(legend, state.balloons);
   const world = root.querySelector<SVGGElement>(".asm-world");
-  if (world) world.style.opacity = String(state.world);
+  if (world) {
+    world.style.opacity = String(state.world);
+    world.style.setProperty("--asm-shrink", state.shrink.toFixed(4));
+  }
   const sheet = root.querySelector<HTMLElement>(".asm-sheet");
   if (sheet) {
     fade(sheet, state.sheet);
@@ -151,6 +159,17 @@ export function playStep(root: Element, n: number): gsap.core.Timeline {
         duration: durationOf("--duration-scene-badge"),
       },
       target.balloons > 0 ? 1.15 + travel : 0,
+    );
+  }
+  if (target.shrink !== live.shrink) {
+    timeline.to(
+      live,
+      {
+        shrink: target.shrink,
+        duration: travel,
+        ease: easeOf("--ease-in-out"),
+      },
+      0,
     );
   }
   if (target.world !== live.world) {

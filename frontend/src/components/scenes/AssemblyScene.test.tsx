@@ -193,6 +193,9 @@ describe("AssemblyScene (RF-03)", () => {
     expect(
       document.querySelector<SVGElement>(".asm-balloons")?.style.visibility,
     ).toBe("hidden");
+    expect(
+      document.querySelector<HTMLElement>(".asm-legend")?.style.visibility,
+    ).toBe("hidden");
     expect(screen.getByRole("button", { name: "Continuar" })).toBeDisabled();
   });
 
@@ -222,6 +225,17 @@ describe("AssemblyScene (RF-03)", () => {
       document.querySelector<SVGElement>(".asm-balloons")?.style.visibility,
     ).toBe("visible");
     expect(document.querySelectorAll(".asm-balloon")).toHaveLength(6);
+    const legend = screen.getByRole("table", {
+      name: "Lista de materiais da vista explodida",
+    });
+    expect(legend.style.visibility).toBe("visible");
+    expect(legend.querySelectorAll("tbody tr")).toHaveLength(6);
+    expect(legend).toHaveTextContent("Suporte para fixação");
+    expect(
+      document
+        .querySelector<SVGGElement>(".asm-world")
+        ?.style.getPropertyValue("--asm-shrink"),
+    ).toBe("1.0000");
   }, 12_000);
 
   it("draws the sheet with the six items of the parts list", () => {

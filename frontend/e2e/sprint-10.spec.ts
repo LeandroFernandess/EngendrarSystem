@@ -253,7 +253,7 @@ test.describe("montagem 2.5D em /projetos (RF-03)", () => {
     [1920, 1080],
     [390, 844],
   ] as const) {
-    test(`os cards dos projetos só aparecem com a rolagem (${width}x${height})`, async ({
+    test(`a seção de escopo deixa os cards para a rolagem, com o cabeçalho no padrão (${width}x${height})`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height });
@@ -264,6 +264,20 @@ test.describe("montagem 2.5D em /projetos (RF-03)", () => {
         (node) => node.getBoundingClientRect().top,
       );
       expect(top).toBeGreaterThanOrEqual(height - 1);
+      const scope = page.locator(".project-scope");
+      await expect(
+        scope.getByRole("heading", {
+          level: 2,
+          name: "Projetos desenvolvidos do escopo à fabricação",
+        }),
+      ).toBeAttached();
+      await expect(scope.locator(".project-scope__list > li")).toHaveCount(4);
+      if (width >= 1024) {
+        const header = await page
+          .locator(".page-header")
+          .evaluate((node) => node.getBoundingClientRect().bottom);
+        expect(header).toBeLessThan(height);
+      }
       await page.getByRole("link", { name: "Ver os projetos" }).click();
       await expect(page.locator(".project-card").first()).toBeInViewport();
     });
