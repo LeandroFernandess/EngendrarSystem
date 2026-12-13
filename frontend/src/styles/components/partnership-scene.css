@@ -2,7 +2,9 @@
    Partnership scene (RF-15): the 2.5D drawing, legend and controls in the
    header of /seja-cliente, in landscape: the control bar and the legend sit
    above the card, and the step panel lives in the text column (it is
-   portaled there). The isometric faces are in iso-faces.css. Tokens only
+   portaled there). The bar, its actions and the panel are shared with the
+   assembly scene of /projetos (assembly-scene.css). The isometric faces are
+   in iso-faces.css. Tokens only
    (RNF-02); the lines differ by color and by pattern, never by color alone
    (PRD 8.3).
    ========================================================================== */

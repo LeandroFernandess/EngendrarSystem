@@ -363,7 +363,7 @@ test.describe("controles das cenas (RF-03, RF-15, RF-14)", () => {
   }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     for (const [route, name] of [
-      ["/projetos", "Vista explodida"],
+      ["/projetos", "Repetir"],
       ["/seja-cliente", "Repetir"],
     ] as const) {
       await page.goto(route);
@@ -641,7 +641,7 @@ test.describe("modal de projeto animado (RF-04, D-19)", () => {
 
 test.describe("cabeçalhos com cena em paisagem (RF-03, RF-15)", () => {
   for (const [route, bar, card] of [
-    ["/projetos", ".asm-bar", ".asm-stage"],
+    ["/projetos", ".asm .ps-bar", ".asm-stage"],
     ["/seja-cliente", ".ps-bar", ".ps-stage"],
   ] as const) {
     for (const [width, height] of [
@@ -718,7 +718,7 @@ test.describe("cabeçalhos com cena em paisagem (RF-03, RF-15)", () => {
         });
         expect(small).toEqual([]);
         const rows = await page.evaluate(() => {
-          const bar = document.querySelector(".asm-bar, .ps-bar")!;
+          const bar = document.querySelector(".ps-bar")!;
           const tops = new Set(
             Array.from(bar.querySelectorAll("button")).map((button) =>
               Math.round(button.getBoundingClientRect().top / 4),

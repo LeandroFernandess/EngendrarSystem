@@ -119,8 +119,8 @@ test("CSP Report-Only: zero violations on the partnership scene and the assembly
   await page.getByRole("button", { name: "Repetir" }).click();
   await page.waitForTimeout(2_500);
   await page.goto("/projetos");
-  await page.getByRole("button", { name: "Vista explodida" }).click();
-  await page.getByRole("button", { name: "Montar de novo" }).click();
+  await page.getByRole("button", { name: /^Etapa 5:/ }).click();
+  await page.getByRole("button", { name: "Repetir" }).click();
   await page.waitForTimeout(1_500);
   const found = await page.evaluate(
     () =>

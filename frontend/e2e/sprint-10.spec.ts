@@ -225,7 +225,7 @@ test.describe("hero com foto (RF-02)", () => {
 });
 
 test.describe("montagem 2.5D em /projetos (RF-03)", () => {
-  test("fica no cabeçalho, à direita do texto, com controles e vista explodida", async ({
+  test("fica no cabeçalho, à direita do texto, com etapas, ações e painel na coluna do texto", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -239,19 +239,35 @@ test.describe("montagem 2.5D em /projetos (RF-03)", () => {
       scene
         .getByRole("list", { name: "Etapas da montagem" })
         .getByRole("button"),
-    ).toHaveCount(5);
-    const bar = (await scene.locator(".asm-bar").boundingBox())!;
+    ).toHaveCount(6);
+    const bar = (await scene.locator(".ps-bar").boundingBox())!;
     const card = (await scene.locator(".asm-stage").boundingBox())!;
     expect(bar.y + bar.height).toBeLessThanOrEqual(card.y + 1);
     expect(card.width / card.height).toBeGreaterThanOrEqual(1.5);
-    await expect(
-      scene.getByRole("button", { name: "Vista explodida" }),
-    ).toBeVisible();
-    await expect(
-      scene.getByRole("button", { name: "Montar de novo" }),
-    ).toBeVisible();
-    await expect(page.locator(".projects").first()).toBeVisible();
+    await expect(scene.getByRole("button", { name: "Repetir" })).toBeVisible();
+    await expect(page.locator(".page-header__text .ps-panel")).toBeVisible();
   });
+
+  for (const [width, height] of [
+    [1280, 900],
+    [1920, 1080],
+    [390, 844],
+  ] as const) {
+    test(`os cards dos projetos só aparecem com a rolagem (${width}x${height})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/projetos");
+      const grid = page.locator(".projects");
+      await expect(page.locator(".project-card").first()).toBeAttached();
+      const top = await grid.evaluate(
+        (node) => node.getBoundingClientRect().top,
+      );
+      expect(top).toBeGreaterThanOrEqual(height - 1);
+      await page.getByRole("link", { name: "Ver os projetos" }).click();
+      await expect(page.locator(".project-card").first()).toBeInViewport();
+    });
+  }
 
   test("só monta quando metade da cena entra na tela (360px)", async ({
     page,
@@ -264,15 +280,17 @@ test.describe("montagem 2.5D em /projetos (RF-03)", () => {
     await expect(stage).toHaveAttribute("data-step", "0");
     await stage.scrollIntoViewIfNeeded();
     await page.evaluate(() => window.scrollBy(0, 200));
-    await expect(stage).toHaveAttribute("data-step", "5", { timeout: 8_000 });
+    await expect(stage).toHaveAttribute("data-step", "6", { timeout: 20_000 });
+    await expect(page.locator(".asm-sheet")).toHaveCSS("opacity", "1");
   });
 
-  test("com movimento reduzido abre completa e sem autoplay", async ({
+  test("com movimento reduzido abre na folha de documentação e sem autoplay", async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/projetos");
-    await expect(page.locator(".asm-stage")).toHaveAttribute("data-step", "5");
+    await expect(page.locator(".asm-stage")).toHaveAttribute("data-step", "6");
+    await expect(page.locator(".asm-sheet")).toHaveCSS("opacity", "1");
   });
 });
 
@@ -725,8 +743,10 @@ test.describe("INP de laboratório com CPU 4× (RNF-03)", () => {
     await page.getByRole("link", { name: "Projetos" }).first().click();
     await expect(page).toHaveURL(/\/projetos$/);
     await page.waitForTimeout(900);
-    await page.getByRole("button", { name: /Etapa 3: Engrenagem/ }).click();
-    await page.getByRole("button", { name: "Vista explodida" }).click();
+    await page.getByRole("button", { name: /Etapa 3: Nervura/ }).click();
+    await page
+      .getByRole("button", { name: /Etapa 5: Vista explodida/ })
+      .click();
     await page.getByRole("link", { name: "Seja um cliente" }).first().click();
     await expect(page).toHaveURL(/\/seja-cliente$/);
     await page.waitForTimeout(1_200);
@@ -799,15 +819,16 @@ test.describe("teclado, zoom e reflow nas três páginas alteradas (RNF-04)", ()
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/projetos");
-    await page.getByRole("button", { name: /Etapa 2: Mancal/ }).focus();
+    await page
+      .getByRole("button", { name: /Etapa 2: Suporte para fixação/ })
+      .focus();
     await page.keyboard.press("Enter");
     await expect(page.locator(".asm-stage")).toHaveAttribute("data-step", "2");
-    await page.getByRole("button", { name: "Vista explodida" }).focus();
-    await page.keyboard.press("Space");
-    await expect(page.locator(".asm-stage")).toHaveAttribute(
-      "data-exploded",
-      "true",
-    );
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".asm-stage")).toHaveAttribute("data-step", "3");
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Nervura" }),
+    ).toBeVisible();
   });
 
   for (const route of ANIMATED_ROUTES) {

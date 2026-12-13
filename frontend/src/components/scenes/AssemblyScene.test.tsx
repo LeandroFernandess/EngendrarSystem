@@ -1,14 +1,15 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { useState } from "react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import gsap from "gsap";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AssemblyScene from "./AssemblyScene";
 
 type Observed = (entries: Partial<IntersectionObserverEntry>[]) => void;
 
-/** Last observer callback, delivered only while that observer is connected. */
+/** Last observer callback; replaced by each FakeObserver. */
 let trigger: Observed = () => undefined;
 let observed = 0;
-let disconnected = 0;
 
 /** A minimal IntersectionObserver the test drives by hand. */
 class FakeObserver {
@@ -29,7 +30,6 @@ class FakeObserver {
   /** Stops delivering, as a real observer does. */
   disconnect() {
     this.active = false;
-    disconnected += 1;
   }
 
   /** Part of the observer contract; unused here. */
@@ -41,187 +41,279 @@ class FakeObserver {
   }
 }
 
-/** Stubs IntersectionObserver so the test decides when the scene is visible. */
-function stubObserver() {
-  observed = 0;
-  disconnected = 0;
-  vi.stubGlobal("IntersectionObserver", FakeObserver);
+/** Makes the scene visible to the autoplay. */
+function show() {
+  act(() => trigger([{ intersectionRatio: 0.8 }]));
 }
 
-/** Reads the data-step attribute of the stage. */
-function stageStep(): string | null {
-  return document.querySelector(".asm-stage")!.getAttribute("data-step");
+/** The scene with a slot for its panel, as the header of /projetos gives it. */
+function Scene() {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  return (
+    <>
+      <div ref={setSlot} />
+      <AssemblyScene panelSlot={slot} />
+    </>
+  );
 }
+
+/** The step the stepper marks as current (1 to 6), or 0. */
+function currentStep(): number {
+  const current = document.querySelector('.ps-step[aria-current="step"]');
+  return current
+    ? Number(current.getAttribute("aria-label")?.match(/Etapa (\d)/)?.[1])
+    : 0;
+}
+
+/** Waits until no GSAP animation or timer is left running. */
+async function settled() {
+  await waitFor(
+    () =>
+      expect(gsap.globalTimeline.getChildren(false, true, true)).toHaveLength(
+        0,
+      ),
+    { timeout: 6_000 },
+  );
+}
+
+/** Opacity of the first layer of a part, as painted by the player. */
+function shown(part: string): boolean {
+  const layer = document.querySelector<SVGGElement>(`[data-part="${part}"]`);
+  return layer?.style.visibility !== "hidden";
+}
+
+/** Projected offset of the first layer of a part. */
+function offsetOf(part: string): string | null {
+  return (
+    document
+      .querySelector(`[data-part="${part}"]`)
+      ?.getAttribute("transform") ?? null
+  );
+}
+
+/** Stubs reduced motion. */
+function reduceMotion() {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({
+      matches: query.includes("reduce)") && !query.includes("no-preference"),
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+      addListener() {},
+      removeListener() {},
+    })),
+  );
+}
+
+const FAST = {
+  "--duration-scene-step": "40ms",
+  "--duration-scene-hold": "20ms",
+  "--duration-scene-part-in": "20ms",
+  "--duration-scene-line": "20ms",
+  "--duration-scene-badge": "20ms",
+};
 
 describe("AssemblyScene (RF-03)", () => {
   beforeEach(() => {
-    vi.useFakeTimers();
-    stubObserver();
+    observed = 0;
+    vi.stubGlobal("IntersectionObserver", FakeObserver);
+    for (const [name, value] of Object.entries(FAST)) {
+      document.documentElement.style.setProperty(name, value);
+    }
   });
 
   afterEach(() => {
-    vi.useRealTimers();
+    for (const name of Object.keys(FAST)) {
+      document.documentElement.style.removeProperty(name);
+    }
     vi.unstubAllGlobals();
   });
 
-  it("renders one labelled illustration with five step controls", () => {
-    render(<AssemblyScene />);
-    expect(
-      screen.getByRole("img", {
-        name: /Montagem ilustrativa de um conjunto mecânico/,
-      }),
-    ).toBeInTheDocument();
-    const steps = within(
-      screen.getByRole("list", { name: "Etapas da montagem" }),
-    ).getAllByRole("button");
-    expect(steps).toHaveLength(5);
-    expect(steps[0]).toHaveAccessibleName(/Etapa 1: Base/);
-    expect(
-      screen.getByRole("button", { name: "Vista explodida" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Montar de novo" }),
-    ).toBeInTheDocument();
-  });
-
-  it("puts the control bar above the card, as round steps and two outline actions", () => {
-    const { container } = render(<AssemblyScene />);
-    const figure = container.querySelector(".asm")!;
-    const order = Array.from(figure.children).map((child) => child.className);
-    expect(order.indexOf("asm-bar")).toBeLessThan(order.indexOf("asm-stage"));
+  it("names the six steps, from the plate to the drawing sheet", () => {
+    render(<Scene />);
     const steps = screen
       .getByRole("list", { name: "Etapas da montagem" })
       .querySelectorAll("button");
-    for (const step of steps) {
-      expect(step).toHaveClass("dot-btn");
-      expect(step.querySelector(".dot-fill")).not.toBeNull();
-    }
-    for (const name of ["Vista explodida", "Montar de novo"]) {
-      const action = screen.getByRole("button", { name });
-      expect(action).toHaveClass("btn-outline");
-      expect(action.querySelector(".btn-fx__fill")).not.toBeNull();
-    }
-  });
-
-  it("keeps the current step name in the pill inside the card", () => {
-    const { container } = render(<AssemblyScene />);
-    const stage = container.querySelector(".asm-stage")!;
-    expect(stage.querySelector(".asm-pill")).toHaveTextContent(
-      "Base. Chapa de base",
+    expect(
+      Array.from(steps, (step) => step.getAttribute("aria-label")),
+    ).toEqual([
+      "Etapa 1: Chapa de apoio",
+      "Etapa 2: Suporte para fixação",
+      "Etapa 3: Nervura",
+      "Etapa 4: Fixação",
+      "Etapa 5: Vista explodida",
+      "Etapa 6: Documentação técnica",
+    ]);
+    expect(
+      screen.getByRole("region", { name: "Montagem de um projeto" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("img")).toHaveAccessibleName(
+      /Suporte de fixação em perspectiva isométrica/,
     );
   });
 
-  it("does not start building at load, only when half of it is on screen", () => {
-    render(<AssemblyScene />);
+  it("starts at the introduction, with nothing drawn, until half of it is on screen", () => {
+    render(<Scene />);
     expect(observed).toBe(1);
-    act(() => vi.advanceTimersByTime(10_000));
-    expect(stageStep()).toBe("0");
-
-    act(() => trigger([{ isIntersecting: false, intersectionRatio: 0.2 }]));
-    act(() => vi.advanceTimersByTime(10_000));
-    expect(stageStep()).toBe("0");
-
-    act(() => trigger([{ isIntersecting: true, intersectionRatio: 0.6 }]));
-    expect(disconnected).toBeGreaterThanOrEqual(1);
-    act(() => vi.advanceTimersByTime(450 + 4 * 720 + 50));
-    expect(stageStep()).toBe("5");
-  });
-
-  it("counts a scene taller than the screen as visible when half the screen shows it", () => {
-    render(<AssemblyScene />);
-    act(() =>
-      trigger([
-        {
-          intersectionRatio: 0.3,
-          intersectionRect: { height: 450 } as DOMRectReadOnly,
-          rootBounds: { height: 800 } as DOMRectReadOnly,
-        },
-      ]),
+    expect(currentStep()).toBe(0);
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
+      "Do modelo ao documento",
     );
-    act(() => vi.advanceTimersByTime(450 + 4 * 720 + 50));
-    expect(stageStep()).toBe("5");
+    for (const part of [
+      "plate",
+      "bracket",
+      "rib",
+      "bolts",
+      "washers",
+      "nuts",
+    ]) {
+      expect(shown(part)).toBe(false);
+    }
   });
 
-  it("builds only once: a later view of the scene does not restart it", () => {
-    render(<AssemblyScene />);
-    act(() => trigger([{ intersectionRatio: 0.9 }]));
-    act(() => vi.advanceTimersByTime(450 + 4 * 720 + 50));
-    expect(stageStep()).toBe("5");
-    act(() => trigger([{ intersectionRatio: 0.9 }]));
-    act(() => vi.advanceTimersByTime(450));
-    expect(stageStep()).toBe("5");
+  it("puts the step panel in the slot of the text column", () => {
+    render(<Scene />);
+    const panel = document.querySelector(".ps-panel");
+    expect(panel?.closest(".asm")).toBeNull();
+    expect(panel).toHaveTextContent("Montagem");
   });
 
-  it("cancels the autoplay when the visitor uses a control", async () => {
-    vi.useRealTimers();
-    const user = userEvent.setup();
-    render(<AssemblyScene />);
-    act(() => trigger([{ intersectionRatio: 0.9 }]));
-    await user.click(screen.getByRole("button", { name: /Etapa 2: Mancal/ }));
-    expect(stageStep()).toBe("2");
-    await new Promise((resolve) => setTimeout(resolve, 1_800));
-    expect(stageStep()).toBe("2");
+  it("builds, explodes and ends on the drawing sheet, with nothing left running", async () => {
+    render(<Scene />);
+    show();
+    await waitFor(() => expect(currentStep()).toBe(6), { timeout: 6_000 });
+    await settled();
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
+      "Documentação técnica",
+    );
     expect(
-      screen.getByRole("button", { name: /Etapa 2: Mancal/ }),
-    ).toHaveAttribute("aria-current", "step");
-  });
-
-  it("does not build later when a control was used before the scene was seen", async () => {
-    vi.useRealTimers();
-    const user = userEvent.setup();
-    render(<AssemblyScene />);
-    await user.click(
-      screen.getByRole("button", { name: /Etapa 3: Engrenagem/ }),
-    );
-    act(() => trigger([{ intersectionRatio: 0.9 }]));
-    await new Promise((resolve) => setTimeout(resolve, 1_200));
-    expect(stageStep()).toBe("3");
-  });
-
-  it("toggles the exploded view and shows the assembly complete", async () => {
-    vi.useRealTimers();
-    const user = userEvent.setup();
-    render(<AssemblyScene />);
-    const stage = document.querySelector(".asm-stage")!;
-    await user.click(screen.getByRole("button", { name: "Vista explodida" }));
-    expect(stage).toHaveAttribute("data-exploded", "true");
-    expect(stage).toHaveAttribute("data-step", "5");
+      document.querySelector<HTMLElement>(".asm-sheet")?.style.visibility,
+    ).toBe("visible");
     expect(
-      screen.getByRole("button", { name: "Montar conjunto" }),
-    ).toHaveAttribute("aria-pressed", "true");
+      document.querySelector<SVGElement>(".asm-balloons")?.style.visibility,
+    ).toBe("hidden");
+    expect(screen.getByRole("button", { name: "Continuar" })).toBeDisabled();
   });
 
-  it("draws no centerline, assembled or exploded; the dimensions and balloons stay", async () => {
-    vi.useRealTimers();
+  it("mounts the parts in order and pulls them apart in the exploded view", async () => {
     const user = userEvent.setup();
-    render(<AssemblyScene />);
-    const stage = document.querySelector(".asm-stage")!;
-    await user.click(screen.getByRole("button", { name: /^Etapa 5: Cotas/ }));
-    expect(stage).toHaveAttribute("data-step", "5");
-    expect(stage.querySelector(".asm-centerline")).toBeNull();
-    expect(stage.querySelectorAll(".asm-dim")).toHaveLength(3);
-    expect(stage.querySelectorAll(".asm-label")).toHaveLength(2);
-    await user.click(screen.getByRole("button", { name: "Vista explodida" }));
-    expect(stage).toHaveAttribute("data-exploded", "true");
-    expect(stage.querySelector(".asm-centerline")).toBeNull();
-    expect(stage.querySelectorAll(".asm-balloons")).toHaveLength(1);
-    expect(stage.querySelectorAll(".asm-dim")).toHaveLength(3);
+    render(<Scene />);
+    await user.click(screen.getByRole("button", { name: /Etapa 2:/ }));
+    await settled();
+    expect(shown("plate")).toBe(true);
+    expect(shown("bracket")).toBe(true);
+    expect(shown("rib")).toBe(false);
+    expect(offsetOf("bracket")).toBe("translate(0.00 0.00)");
+
+    await user.click(screen.getByRole("button", { name: /Etapa 4:/ }));
+    await settled();
+    expect(shown("bolts")).toBe(true);
+    expect(shown("nuts")).toBe(true);
+    const shank = document.querySelector("[data-shank]");
+    expect(shank?.getAttribute("d")).toBe("");
+
+    await user.click(screen.getByRole("button", { name: /Etapa 5:/ }));
+    await settled();
+    expect(offsetOf("bracket")).not.toBe("translate(0.00 0.00)");
+    expect(offsetOf("plate")).toBe("translate(0.00 0.00)");
+    expect(shank?.getAttribute("d")).toMatch(/^M/);
+    expect(
+      document.querySelector<SVGElement>(".asm-balloons")?.style.visibility,
+    ).toBe("visible");
+    expect(document.querySelectorAll(".asm-balloon")).toHaveLength(6);
+  }, 12_000);
+
+  it("draws the sheet with the six items of the parts list", () => {
+    render(<Scene />);
+    const sheet = document.querySelector(".asm-sheet")!;
+    for (const text of [
+      "CHAPA DE APOIO",
+      "SUPORTE PARA FIXAÇÃO",
+      "NERVURA",
+      "DIN 933 - M20 - 2,5 - 55",
+      "DIN 934 - M20 - 2,5",
+      "DIN 125 - A21",
+      "ENGENDRAR",
+    ]) {
+      expect(sheet).toHaveTextContent(text);
+    }
+    expect(sheet.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("opens complete and without autoplay with reduced motion", () => {
-    vi.stubGlobal(
-      "matchMedia",
-      vi.fn((query: string) => ({
-        matches: query.includes("reduce)"),
-        media: query,
-        addEventListener() {},
-        removeEventListener() {},
-      })),
-    );
-    render(<AssemblyScene />);
-    expect(stageStep()).toBe("5");
+  it("does not announce the autoplay, only the steps the visitor chooses", async () => {
+    const user = userEvent.setup();
+    render(<Scene />);
+    const status = screen.getByRole("status");
+    show();
+    await waitFor(() => expect(currentStep()).toBe(6), { timeout: 6_000 });
+    expect(status).toHaveTextContent("");
+    await user.click(screen.getByRole("button", { name: /Etapa 3:/ }));
+    expect(status).toHaveTextContent("Etapa 3 de 6: Nervura");
+  });
+
+  it("steps with the arrow keys while the focus is inside", async () => {
+    const user = userEvent.setup();
+    render(<Scene />);
+    await user.click(screen.getByRole("button", { name: /Etapa 2:/ }));
+    await user.keyboard("{ArrowRight}");
+    expect(currentStep()).toBe(3);
+    await user.keyboard("{ArrowLeft}");
+    expect(currentStep()).toBe(2);
+  });
+
+  it("cancels the autoplay when a step is chosen", async () => {
+    const user = userEvent.setup();
+    render(<Scene />);
+    show();
+    await user.click(screen.getByRole("button", { name: /Etapa 2:/ }));
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(currentStep()).toBe(2);
+  });
+
+  it("waits while the cursor is inside and goes on when it leaves", async () => {
+    const user = userEvent.setup();
+    render(<Scene />);
+    const scene = screen.getByRole("region", {
+      name: "Montagem de um projeto",
+    });
+    await user.hover(scene);
+    show();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(currentStep()).toBe(1);
+    await user.unhover(scene);
+    await waitFor(() => expect(currentStep()).toBe(6), { timeout: 6_000 });
+  });
+
+  it("pauses, continues and repeats from the buttons", async () => {
+    const user = userEvent.setup();
+    render(<Scene />);
+    show();
+    await waitFor(() => expect(currentStep()).toBeGreaterThanOrEqual(1));
+    await user.click(screen.getByRole("button", { name: "Pausar" }));
+    const paused = currentStep();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(currentStep()).toBe(paused);
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
+    await waitFor(() => expect(currentStep()).toBe(6), { timeout: 6_000 });
+    await user.click(screen.getByRole("button", { name: "Repetir" }));
+    expect(currentStep()).toBe(1);
+    await waitFor(() => expect(currentStep()).toBe(6), { timeout: 6_000 });
+  }, 15_000);
+
+  it("opens on the drawing sheet with reduced motion, with no animation at all", async () => {
+    reduceMotion();
+    const user = userEvent.setup();
+    render(<Scene />);
     expect(observed).toBe(0);
-    act(() => vi.advanceTimersByTime(10_000));
-    expect(stageStep()).toBe("5");
+    expect(currentStep()).toBe(6);
+    expect(
+      document.querySelector<HTMLElement>(".asm-sheet")?.style.visibility,
+    ).toBe("visible");
+    expect(gsap.globalTimeline.getChildren(false, true, true)).toHaveLength(0);
+    await user.click(screen.getByRole("button", { name: /Etapa 1:/ }));
+    expect(shown("plate")).toBe(true);
+    expect(shown("bracket")).toBe(false);
+    expect(gsap.globalTimeline.getChildren(false, true, true)).toHaveLength(0);
   });
 });

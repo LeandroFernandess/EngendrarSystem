@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 /**
  * Sprint 12 (RF-03, RF-14, RNF-11): the hover leaves no trace of the resting
  * state (boxes and pixels, every variant, also on dark and accent bands) and
- * the assembly of /projetos has no centerline.
+ * the assembly of /projetos has no centerline and ends on its drawing sheet.
  */
 
 const ROUTES: { route: string; minimum: number }[] = [
@@ -354,40 +354,28 @@ test.describe("hover sem resíduo do estado de repouso (RF-14, RNF-11)", () => {
 test.describe("montagem sem linha de centro (RF-03, RNF-11)", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
-  test("na etapa 5, montada e explodida, não há linha de centro nem traço-ponto; cotas e balões ficam", async ({
+  test("na etapa 5 a vista explodida numera os seis itens e a etapa 6 mostra a folha", async ({
     page,
   }) => {
     await page.goto("/projetos");
     const stage = page.locator(".asm-stage");
     await stage.scrollIntoViewIfNeeded();
-    await page.getByRole("button", { name: /^Etapa 5: Cotas/ }).click();
+    await page
+      .getByRole("button", { name: /^Etapa 5: Vista explodida/ })
+      .click();
     await expect(stage).toHaveAttribute("data-step", "5");
-    await page.waitForTimeout(1_200);
+    await expect(page.locator(".asm-balloons")).toHaveCSS("opacity", "1", {
+      timeout: 4_000,
+    });
+    await expect(page.locator(".asm-balloon")).toHaveCount(6);
     await expect(page.locator(".asm-centerline")).toHaveCount(0);
-    const lines = async () =>
-      page.evaluate(() =>
-        Array.from(document.querySelectorAll(".asm-dim")).map((node) => ({
-          dash: getComputedStyle(node).strokeDasharray,
-          visible: getComputedStyle(node).strokeDashoffset,
-        })),
-      );
-    let dims = await lines();
-    expect(dims).toHaveLength(3);
-    for (const dim of dims) {
-      expect(dim.dash.split(/[ ,]+/).filter(Boolean)).toHaveLength(1);
-      expect(parseFloat(dim.visible)).toBe(0);
-    }
-    await expect(page.locator(".asm-label")).toHaveCount(2);
-    await expect(page.locator(".asm-label").first()).toHaveCSS("opacity", "1");
-
-    await page.getByRole("button", { name: "Vista explodida" }).click();
-    await page.waitForTimeout(1_200);
-    await expect(page.locator(".asm-centerline")).toHaveCount(0);
-    dims = await lines();
-    for (const dim of dims) {
-      expect(dim.dash.split(/[ ,]+/).filter(Boolean)).toHaveLength(1);
-    }
-    await expect(page.locator(".asm-balloons")).toHaveCSS("opacity", "1");
+    await page
+      .getByRole("button", { name: /^Etapa 6: Documentação técnica/ })
+      .click();
+    await expect(page.locator(".asm-sheet")).toHaveCSS("opacity", "1", {
+      timeout: 4_000,
+    });
+    await expect(page.locator(".asm-sheet")).toContainText("CHAPA DE APOIO");
   });
 });
 

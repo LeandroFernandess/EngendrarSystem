@@ -36,13 +36,6 @@ const EMPTY_STATE = (
   </div>
 );
 
-const INTRO = (
-  <PageHeader title="Projetos" scene={<AssemblyScene />}>
-    Projetos reais desenvolvidos pela Engendrar. Abra um projeto para ver a
-    solução técnica, as imagens e o modelo 3D.
-  </PageHeader>
-);
-
 /**
  * Projects listing (RF-03) with lazy 3D previews (concurrency 2, rootMargin
  * 160 px, pause outside the viewport and with a hidden tab) and the detail
@@ -53,6 +46,7 @@ const INTRO = (
  */
 export default function Projects() {
   const { slug } = useParams();
+  const [panelSlot, setPanelSlot] = useState<HTMLElement | null>(null);
   const navigate = useNavigate();
   const gridRef = useRef<HTMLDivElement>(null);
   const previewsRef = useRef<ProjectPreviewLoader | null>(null);
@@ -140,11 +134,39 @@ export default function Projects() {
     navigate("/projetos", { replace: true });
   }, [navigate]);
 
+  const intro = (
+    <PageHeader
+      title="Projetos"
+      fill
+      scene={<AssemblyScene panelSlot={panelSlot} />}
+      extra={
+        <>
+          <div ref={setPanelSlot} className="ps-panel-slot" />
+          <a
+            href="#projetos-lista"
+            className="text-link ps-form-link"
+            onClick={(event) => {
+              event.preventDefault();
+              document
+                .getElementById("projetos-lista")
+                ?.scrollIntoView({ block: "start" });
+            }}
+          >
+            Ver os projetos
+          </a>
+        </>
+      }
+    >
+      Projetos reais desenvolvidos pela Engendrar. Abra um projeto para ver a
+      solução técnica, as imagens e o modelo 3D.
+    </PageHeader>
+  );
+
   if (projects === null) {
     return (
       <>
-        {INTRO}
-        <section className="shell projects">
+        {intro}
+        <section id="projetos-lista" className="shell projects">
           <p className="visually-hidden" role="status">
             Carregando projetos…
           </p>
@@ -169,8 +191,8 @@ export default function Projects() {
 
   return (
     <>
-      {INTRO}
-      <section className="shell projects">
+      {intro}
+      <section id="projetos-lista" className="shell projects">
         {projects.length === 0 ? (
           EMPTY_STATE
         ) : (

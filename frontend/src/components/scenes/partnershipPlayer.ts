@@ -1,29 +1,16 @@
 import gsap from "gsap";
-import { durationOf, easeOf, reducedMotion } from "../../lib/gsapMotion";
-import { mostlyVisible, VISIBLE_THRESHOLDS } from "../../lib/inView";
+import { durationOf, easeOf } from "../../lib/gsapMotion";
 import { GEAR_WORKED, GEARS, gearPoints } from "./partnershipGeometry";
 import { PARTNERSHIP_STEPS } from "./partnershipSteps";
+import {
+  createScenePlayer,
+  type Player,
+  type PlayerEvents,
+} from "./scenePlayer";
+
+export type { PlayMode, Player, PlayerEvents } from "./scenePlayer";
 
 const STEP_COUNT = PARTNERSHIP_STEPS.length;
-
-/** How the autoplay stands: moving, held by the visitor, or off. */
-export type PlayMode = "running" | "paused" | "stopped";
-
-/** What the player tells the React component. */
-export interface PlayerEvents {
-  onStep: (step: number) => void;
-  onMode: (mode: PlayMode) => void;
-  onAnnounce: (message: string) => void;
-}
-
-/** What the controls ask of the player. */
-export interface Player {
-  go: (target: number, byUser: boolean) => void;
-  restart: () => void;
-  toggle: () => void;
-  hold: (source: "pointer" | "focus", on: boolean) => void;
-  destroy: () => void;
-}
 
 /**
  * Turns the gears to `theta` (the angle of the main gear; the others follow
@@ -144,12 +131,8 @@ export function playStep(root: Element, n: number): gsap.core.Timeline {
 }
 
 /**
- * Drives the partnership scene (RF-15): the four steps, the autoplay and its
- * pauses. The autoplay starts once, when half of the scene is on screen,
- * waits while the cursor or focus is inside, and ends at the last step; any
- * control used by the visitor cancels it. With reduced motion the scene
- * shows the final state and steps switch without animation. All state lives
- * in this closure; React only receives the events.
+ * Drives the partnership scene (RF-15) with the shared scene player: the four
+ * steps, the autoplay and its pauses.
  *
  * @param root - The scene element holding the drawing.
  * @param contextSafe - The wrapper of the GSAP context that owns the tweens.
@@ -163,103 +146,11 @@ export function createPlayer(
   events: PlayerEvents,
   initialStep: number,
 ): Player {
-  let step = initialStep;
-  let mode: PlayMode = "stopped";
-  let pointerInside = false;
-  let focusInside = false;
-  let overridden = false;
-  let timeline: gsap.core.Timeline | null = null;
-  let wait: gsap.core.Tween | null = null;
-  let observer: IntersectionObserver | null = null;
-
-  const setMode = (next: PlayMode) => {
-    mode = next;
-    events.onMode(next);
-  };
-
-  const schedule = () => {
-    wait?.kill();
-    wait = null;
-    if (mode !== "running" || step >= STEP_COUNT) return;
-    wait = gsap.delayedCall(durationOf("--duration-scene-step"), () =>
-      go(step + 1, false),
-    );
-    if ((pointerInside || focusInside) && !overridden) wait.pause();
-  };
-
-  const go = contextSafe((target: number, byUser: boolean) => {
-    const next = Math.min(Math.max(target, 1), STEP_COUNT);
-    timeline?.kill();
-    step = next;
-    events.onStep(next);
-    if (byUser) {
-      wait?.kill();
-      wait = null;
-      setMode("stopped");
-      events.onAnnounce(
-        `Etapa ${next} de ${STEP_COUNT}: ${PARTNERSHIP_STEPS[next - 1].title}`,
-      );
-    }
-    if (reducedMotion()) {
-      applyState(root, next);
-      return;
-    }
-    timeline = playStep(root, next);
-    if (byUser) return;
-    if (next >= STEP_COUNT) setMode("stopped");
-    else schedule();
-  }) as Player["go"];
-
-  applyState(root, initialStep);
-  if (!reducedMotion() && typeof IntersectionObserver !== "undefined") {
-    observer = new IntersectionObserver(
-      (entries) => {
-        if (!mostlyVisible(entries)) return;
-        observer?.disconnect();
-        if (mode === "stopped" && step === 0) {
-          setMode("running");
-          go(1, false);
-        }
-      },
-      { threshold: VISIBLE_THRESHOLDS },
-    );
-    observer.observe(root.querySelector(".ps-stage") ?? root);
-  }
-
-  return {
-    go,
-    restart: () => {
-      overridden = true;
-      setMode("running");
-      go(1, false);
-    },
-    toggle: contextSafe(() => {
-      if (mode === "running") {
-        setMode("paused");
-        wait?.pause();
-      } else if (step < STEP_COUNT) {
-        overridden = true;
-        setMode("running");
-        schedule();
-      }
-    }) as Player["toggle"],
-    hold: contextSafe((source: "pointer" | "focus", on: boolean) => {
-      const before = pointerInside || focusInside;
-      if (source === "pointer") pointerInside = on;
-      else focusInside = on;
-      const now = pointerInside || focusInside;
-      if (now === before) return;
-      if (now) {
-        if (!overridden) wait?.pause();
-        return;
-      }
-      overridden = false;
-      if (mode === "running") wait?.resume();
-    }) as Player["hold"],
-    destroy: () => {
-      observer?.disconnect();
-      timeline?.kill();
-      wait?.kill();
-    },
-  };
+  return createScenePlayer(root, contextSafe, events, initialStep, {
+    count: STEP_COUNT,
+    titleOf: (n) => PARTNERSHIP_STEPS[n - 1].title,
+    applyState,
+    playStep,
+    stage: ".ps-stage",
+  });
 }

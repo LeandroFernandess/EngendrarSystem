@@ -1,22 +1,22 @@
 /* =============================================================================
-   Assembly scene (RF-03): isometric 2.5D mechanical assembly that builds
-   itself step by step in the header of /projetos. The faces and the grid live
-   in iso-faces.css (shared with the partnership scene). Tokens only.
+   Assembly scene (RF-03): the 2.5D build of a fixing bracket in the header
+   of /projetos, its exploded view and the technical drawing sheet that
+   closes it. The control bar, the actions and the step panel use the classes
+   of the partnership scene (partnership-scene.css); the faces and the grid
+   live in iso-faces.css. GSAP moves the parts (assemblyPlayer.ts); this file
+   only draws them. Tokens only (RNF-02).
    ========================================================================== */
 
 @layer components {
   /* --- Layout -------------------------------------------------------------------------
-     Landscape (RF-03): the control bar sits above the card, so the scene is
-     as wide as it is tall and leaves no gap under the text of the header. */
+     The ratio of the stage reserves its space before anything is painted
+     (CLS): square on phones, 4:3 from 640 px and 16:10 from 1024 px. The
+     drawing is framed whole (meet) in every ratio. */
   .asm {
     display: grid;
-    gap: 0.75rem;
+    gap: 0.5rem;
   }
 
-  /* The stage keeps the ratio of the drawing (the viewBox is 16:10), so its
-     space is reserved before anything is painted. Under 1024 px it is a bit
-     taller, for the pill and the exploded view; the drawing fills the card
-     (slice, centered) and the grid fades out before the edges. */
   .asm-stage {
     position: relative;
     width: 100%;
@@ -45,104 +45,7 @@
     height: 100%;
   }
 
-  /* The drawing is scaled up when assembled and down when exploded, so each
-     state fills the card (transform only). Values in SVG units (viewBox
-     -400 -250 800 500): the top 80 are left to the pill. */
-  .asm-world {
-    transform: translateY(58px) scale(1.04);
-    transition: transform 0.6s var(--ease-out);
-  }
-
-  .asm-stage[data-exploded="true"] .asm-world {
-    transform: translateY(122px) scale(0.72);
-  }
-
-  /* --- Parts -------------------------------------------------------------------------
-     Parts drop in from above; in the exploded view each one rises by its own
-     --lift (SVG user units, larger for the parts higher in the stack). */
-  .asm-part {
-    transition:
-      transform 0.6s var(--ease-out),
-      opacity 0.35s var(--ease-out);
-  }
-
-  .asm-part[data-state="hidden"] {
-    opacity: 0;
-    transform: translateY(-70px);
-  }
-
-  .asm-stage[data-exploded="true"] .asm-part[data-state="shown"] {
-    transform: translateY(var(--lift, 0px));
-  }
-
-  .asm-part[data-part="base"] {
-    --lift: 0px;
-  }
-
-  .asm-part[data-part="boltsBack"],
-  .asm-part[data-part="boltFront"] {
-    --lift: -38px;
-  }
-
-  .asm-part[data-part="housing"] {
-    --lift: -75px;
-  }
-
-  .asm-part[data-part="gear"] {
-    --lift: -140px;
-  }
-
-  .asm-part[data-part="nut"] {
-    --lift: -200px;
-  }
-
-  /* --- Dimensions ---------------------------------------------------------------------
-     The dimension lines "draw" themselves (pathLength = 1). */
-  .asm-dim {
-    fill: none;
-    stroke: var(--color-fg-soft);
-    stroke-width: 1.5;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    vector-effect: non-scaling-stroke;
-    transition: stroke-dashoffset 0.8s var(--ease-out);
-  }
-
-  .asm-dims[data-on="true"] .asm-dim {
-    stroke-dashoffset: 0;
-  }
-
-  /* --- Labels and balloons ---------------------------------------------------------- */
-  .asm-label,
-  .asm-balloons {
-    opacity: 0;
-    transition: opacity 0.35s var(--ease-out);
-  }
-
-  .asm-dims[data-on="true"] .asm-label,
-  .asm-balloons[data-on="true"] {
-    opacity: 1;
-  }
-
-  .asm-dims[data-on="true"] .asm-label {
-    transition-delay: 0.45s;
-  }
-
-  .asm-label rect {
-    fill: var(--color-surface);
-    stroke: var(--color-ink-900);
-    stroke-width: 2;
-    vector-effect: non-scaling-stroke;
-  }
-
-  .asm-label text,
-  .asm-balloon-text {
-    fill: var(--color-fg);
-    font-family: var(--font-sans);
-    font-size: 15px;
-    font-weight: 700;
-  }
-
+  /* --- Balloons of the exploded view -------------------------------------------------- */
   .asm-leader {
     fill: none;
     stroke: var(--color-fg-soft);
@@ -157,110 +60,99 @@
     vector-effect: non-scaling-stroke;
   }
 
-  /* --- Step pill -------------------------------------------------------------------
-     What the current step adds, pinned to the top of the stage. */
-  .asm-pill {
+  .asm-balloon-text {
+    fill: var(--color-ink-900);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  /* --- Drawing sheet -------------------------------------------------------------------
+     The last step: the technical drawing rises over the stage, with a margin
+     that leaves the faded 3D drawing behind it in view. Outlines are filled
+     with the paper color, so a part drawn later hides the lines behind it. */
+  .asm-sheet {
     position: absolute;
-    top: 1rem;
-    left: 1rem;
-    right: 1rem;
-    z-index: 1;
-    display: flex;
-    max-width: 26rem;
-    align-items: center;
-    gap: 0.625rem;
-    padding: 0.5rem 1rem 0.5rem 0.5rem;
-    border: 2px solid var(--color-ink-900);
-    border-radius: 999px;
-    background: var(--color-surface);
-    font-size: 0.875rem;
-    line-height: 1.3;
-  }
-
-  .asm-pill__step {
+    inset: 0.5rem;
     display: grid;
-    flex-shrink: 0;
-    width: 1.75rem;
-    height: 1.75rem;
     place-items: center;
-    border-radius: 50%;
-    background: var(--color-accent);
-    font-weight: 700;
+    pointer-events: none;
   }
 
-  /* --- Controls ---------------------------------------------------------------------
-     The bar above the card: the numbered steps on the left and the two
-     actions on the right. The actions are outline buttons (buttons.css) in a
-     compact size; the steps are round (dot-button.css). */
-  .asm-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 0.75rem;
+  .asm-sheet__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
-  .asm-steps {
-    display: flex;
-    gap: 0.125rem;
+  .asm-sheet__paper {
+    fill: var(--color-surface);
+    stroke: var(--color-border);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
   }
 
-  .asm-step {
-    display: grid;
-    min-width: 44px;
-    min-height: 44px;
-    place-items: center;
-    border-radius: 50%;
-    color: var(--color-fg-soft);
-    font-size: 0.8125rem;
-    font-weight: 700;
+  .asm-sheet__line,
+  .asm-sheet__face {
+    fill: var(--color-surface);
+    stroke: var(--color-ink-900);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
   }
 
-  .asm-step__dot {
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    width: 1.875rem;
-    height: 1.875rem;
-    place-items: center;
-    border: 2px solid var(--color-border);
-    border-radius: 50%;
-    background: var(--color-surface);
-    transition:
-      background-color 0.2s var(--ease-standard),
-      border-color 0.2s var(--ease-standard);
+  .asm-sheet__thin,
+  .asm-sheet__hidden {
+    fill: none;
+    stroke: var(--color-ink-900);
+    stroke-width: 0.9;
+    vector-effect: non-scaling-stroke;
   }
 
-  .asm-step[data-done="true"] .asm-step__dot {
-    border-color: var(--color-ink-900);
+  .asm-sheet__hidden {
+    stroke-dasharray: 4 3;
   }
 
-  .asm-step[aria-current="step"] {
-    color: var(--color-fg);
+  .asm-sheet__hole {
+    fill: var(--color-surface);
+    stroke: var(--color-ink-900);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
   }
 
-  .asm-step[aria-current="step"] .asm-step__dot {
-    border-color: var(--color-ink-900);
-    background: var(--color-accent);
+  .asm-sheet__balloon {
+    fill: var(--color-surface);
+    stroke: var(--color-ink-900);
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
   }
 
-  .asm-actions {
-    @apply flex flex-wrap gap-2;
+  .asm-sheet__text,
+  .asm-sheet__head,
+  .asm-sheet__cell {
+    fill: var(--color-ink-900);
+    font-family: var(--font-sans);
   }
 
-  .btn-outline.asm-action {
-    min-height: 44px;
-    padding: 0 1rem;
-    border-radius: 999px;
-    font-size: 0.875rem;
-    font-weight: 700;
+  .asm-sheet__text {
+    font-size: 15px;
   }
 
-  /* The toggle that is on keeps the ink band. */
-  .btn-outline.asm-action[aria-pressed="true"] {
-    --btn-bg: var(--color-ink-900);
-    --btn-fg: var(--color-hero-text);
-    --btn-fill: var(--color-hero-text);
-    --btn-fg-hover: var(--color-ink-900);
+  .asm-sheet__head {
+    font-size: 13px;
+  }
+
+  .asm-sheet__cell {
+    font-size: 12.5px;
+  }
+
+  .asm-sheet__mark {
+    fill: var(--color-ink-900);
+  }
+
+  .asm-sheet__brand {
+    fill: var(--color-ink-900);
+    font-family: var(--font-display);
+    font-size: 32px;
   }
 }

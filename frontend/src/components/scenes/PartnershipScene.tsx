@@ -4,39 +4,12 @@ import { useGSAP } from "@gsap/react";
 import { reducedMotion } from "../../lib/gsapMotion";
 import ButtonFace from "../ButtonFace";
 import DotFace from "../DotFace";
+import ActionIcon from "./ActionIcon";
 import PartnershipArt from "./PartnershipArt";
 import { createPlayer, type PlayMode, type Player } from "./partnershipPlayer";
 import { PARTNERSHIP_INTRO, PARTNERSHIP_STEPS } from "./partnershipSteps";
 
 const STEP_COUNT = PARTNERSHIP_STEPS.length;
-
-/** Icon of an action, shown in place of its text below 640 px. */
-function ActionIcon({ kind }: { kind: "pause" | "play" | "repeat" }) {
-  const paths = {
-    pause: <path d="M7 5v14M17 5v14" />,
-    play: <path d="M8 5l11 7-11 7z" />,
-    repeat: (
-      <path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5" />
-    ),
-  };
-  return (
-    <svg
-      className="ps-action__icon"
-      viewBox="0 0 24 24"
-      width="18"
-      height="18"
-      aria-hidden="true"
-      focusable="false"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {paths[kind]}
-    </svg>
-  );
-}
 
 /**
  * 2.5D scene of the partnership between Engendrar and the client, in the

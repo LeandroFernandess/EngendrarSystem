@@ -7,6 +7,7 @@
   /* --- Grid --------------------------------------------------------------------------- */
   .projects {
     @apply py-14;
+    scroll-margin-top: var(--spacing-header);
   }
 
   .projects__grid {

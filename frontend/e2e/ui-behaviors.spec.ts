@@ -100,9 +100,11 @@ test("Enviando… aparece uma única vez durante o envio", async ({ page }) => {
     () =>
       [...document.querySelectorAll("body *")].filter(
         (el) =>
-          el.childElementCount === 0 &&
-          el.textContent?.trim() === "Enviando…" &&
-          !el.closest(".visually-hidden, [aria-hidden='true']"),
+          [...el.childNodes].some(
+            (node) =>
+              node.nodeType === Node.TEXT_NODE &&
+              node.textContent?.trim() === "Enviando…",
+          ) && !el.closest(".visually-hidden, [aria-hidden='true']"),
       ).length,
   );
   expect(shown).toBe(1);

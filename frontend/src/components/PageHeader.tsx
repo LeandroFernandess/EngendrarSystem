@@ -9,23 +9,28 @@ import type { ReactNode } from "react";
  * filling the right side; below that the scene follows the text. The scene
  * reserves its own space (aspect-ratio), so it never moves the content under
  * the band. `extra` goes under the lede, in the text column (the step panel
- * of the partnership scene).
+ * of the partnership scene). With `fill` the band takes the first screen,
+ * like the hero of the home page, so the content under it only shows on
+ * scroll.
  */
 export default function PageHeader({
   title,
   children,
   scene,
   extra,
+  fill = false,
 }: {
   title: string;
   children?: ReactNode;
   scene?: ReactNode;
   extra?: ReactNode;
+  fill?: boolean;
 }) {
+  const classes = ["page-header"];
+  if (scene) classes.push("page-header--scene");
+  if (fill) classes.push("page-header--fill");
   return (
-    <header
-      className={scene ? "page-header page-header--scene" : "page-header"}
-    >
+    <header className={classes.join(" ")}>
       <div className="shell page-header__inner">
         <div className="page-header__text">
           <h1 className="scroll-text page-header__title">{title}</h1>
