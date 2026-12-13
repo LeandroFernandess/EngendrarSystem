@@ -1,6 +1,6 @@
 # Política de Privacidade
 
-**Versão 1.1 — vigente a partir de 12/12/2026**
+## Versão 1.1 — vigente a partir de 12/12/2026
 
 Esta Política explica quais dados pessoais a Engendrar Soluções Mecânicas trata por meio do site <https://engendrar.ind.br> e de suas atividades de atendimento e relacionamento comercial B2B, para que os usa, com quem compartilha, por quanto tempo guarda e como você pode exercer seus direitos. Ela segue a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018 — LGPD) e o Marco Civil da Internet (Lei nº 12.965/2014).
 
