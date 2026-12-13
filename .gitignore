@@ -38,3 +38,6 @@ PRD.md
 
 # Local record of the removed infrastructure (kept out of the repository)
 Docker_POSTGRES.md
+
+# Local agent workspace
+.superpowers/

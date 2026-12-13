@@ -1,0 +1,87 @@
+{
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "Cache-Control": "public, max-age=300",
+    "Permissions-Policy": "accelerometer=(), camera=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), xr-spatial-tracking=(), geolocation=(), fullscreen=(), clipboard-read=(), clipboard-write=()",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Content-Security-Policy-Report-Only": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  },
+  "json": [
+    {
+      "slug": "garfo-paleteiro",
+      "title": "Garfo Paleteiro",
+      "summary": "Implemento para movimentação segura de cargas paletizadas em ambiente industrial.",
+      "cover": {
+        "url": "/static/projects/garfo-paleteiro/cover.015d911c96b9.webp",
+        "width": 1056,
+        "height": 1120,
+        "alt": "Garfo Paleteiro — imagem 1"
+      },
+      "model_url": "/static/projects/garfo-paleteiro/model.753302eee7a9.glb"
+    },
+    {
+      "slug": "skid-de-bomba-centrifuga",
+      "title": "Skid de Bomba Centrífuga",
+      "summary": "Base compacta para bomba centrífuga com alinhamento e manutenção facilitados.",
+      "cover": {
+        "url": "/static/projects/skid-de-bomba-centrifuga/cover.9ae5537d91c3.webp",
+        "width": 1600,
+        "height": 1280,
+        "alt": "Skid de Bomba Centrífuga — imagem 1"
+      },
+      "model_url": "/static/projects/skid-de-bomba-centrifuga/model.28a9f633613c.glb"
+    },
+    {
+      "slug": "trocador-de-calor-casco-e-tubo",
+      "title": "Trocador de Calor Casco e Tubo",
+      "summary": "Equipamento para troca térmica eficiente entre fluidos em processos industriais.",
+      "cover": {
+        "url": "/static/projects/trocador-de-calor-casco-e-tubo/cover.fb768c03a7b7.webp",
+        "width": 1600,
+        "height": 1280,
+        "alt": "Trocador de Calor Casco e Tubo — imagem 1"
+      },
+      "model_url": "/static/projects/trocador-de-calor-casco-e-tubo/model.e6f4353918d0.glb"
+    },
+    {
+      "slug": "termorregulador-de-processos-industriais",
+      "title": "Termorregulador de Processos Industriais",
+      "summary": "Sistema para manter fluidos industriais em temperatura estável e controlada.",
+      "cover": {
+        "url": "/static/projects/termorregulador-de-processos-industriais/cover.51ddd02ba67c.webp",
+        "width": 1600,
+        "height": 1280,
+        "alt": "Termorregulador de Processos Industriais — imagem 1"
+      },
+      "model_url": "/static/projects/termorregulador-de-processos-industriais/model.77380eec5b26.glb"
+    },
+    {
+      "slug": "portico-de-elevacao",
+      "title": "Pórtico de Elevação",
+      "summary": "Estrutura para movimentação e elevação segura de componentes pesados.",
+      "cover": {
+        "url": "/static/projects/portico-de-elevacao/cover.2a72923f04b3.webp",
+        "width": 1600,
+        "height": 1280,
+        "alt": "Pórtico de Elevação — imagem 1"
+      },
+      "model_url": "/static/projects/portico-de-elevacao/model.707175093c17.glb"
+    },
+    {
+      "slug": "mesa-modular-de-soldagem",
+      "title": "Mesa Modular de Soldagem",
+      "summary": "Mesa desenvolvida para aumentar a precisão, produtividade e organização no processo de fabricação.",
+      "cover": {
+        "url": "/static/projects/mesa-modular-de-soldagem/cover.78d285ad3137.webp",
+        "width": 1600,
+        "height": 1280,
+        "alt": "Mesa Modular de Soldagem — imagem 1"
+      },
+      "model_url": "/static/projects/mesa-modular-de-soldagem/model.b3c0cc9ab0da.glb"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "Permissions-Policy": "accelerometer=(), camera=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), xr-spatial-tracking=(), geolocation=(), fullscreen=(), clipboard-read=(), clipboard-write=()",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Content-Security-Policy-Report-Only": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  },
+  "json": [
+    {
+      "code": "mechanical_design",
+      "name": "Desenvolvimento de projetos mecânicos, máquinas e dispositivos",
+      "description": ""
+    },
+    {
+      "code": "modeling_detailing",
+      "name": "Modelagem 3D e detalhamento técnico para fabricação",
+      "description": ""
+    },
+    {
+      "code": "components_assemblies",
+      "name": "Desenvolvimento de componentes e conjuntos mecânicos",
+      "description": ""
+    },
+    {
+      "code": "steel_structures",
+      "name": "Projetos e documentação de estruturas metálicas",
+      "description": ""
+    },
+    {
+      "code": "bom_documentation",
+      "name": "Elaboração de listas de materiais e documentação técnica",
+      "description": ""
+    },
+    {
+      "code": "technical_support",
+      "name": "Apoio técnico às equipes de engenharia e manutenção industrial",
+      "description": ""
+    }
+  ]
+}

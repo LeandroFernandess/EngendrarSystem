@@ -1,0 +1,57 @@
+{
+  "status": 400,
+  "headers": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Permissions-Policy": "accelerometer=(), camera=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), xr-spatial-tracking=(), geolocation=(), fullscreen=(), clipboard-read=(), clipboard-write=()",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Content-Security-Policy-Report-Only": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  },
+  "json": {
+    "error": "Verifique os campos do formulário.",
+    "fields": {
+      "cnpj": [
+        "Este campo é obrigatório."
+      ],
+      "legal_name": [
+        "Este campo é obrigatório."
+      ],
+      "contact_name": [
+        "Este campo é obrigatório."
+      ],
+      "email": [
+        "Este campo é obrigatório."
+      ],
+      "phone": [
+        "Este campo é obrigatório."
+      ],
+      "city": [
+        "Este campo é obrigatório."
+      ],
+      "state": [
+        "Este campo é obrigatório."
+      ],
+      "segment": [
+        "Este campo é obrigatório."
+      ],
+      "services": [
+        "Selecione ao menos um serviço de interesse."
+      ],
+      "demand_type": [
+        "Este campo é obrigatório."
+      ],
+      "desired_deadline": [
+        "Este campo é obrigatório."
+      ],
+      "description": [
+        "Este campo é obrigatório."
+      ],
+      "privacy_consent": [
+        "Este campo é obrigatório.",
+        "É necessário concordar com a Política de Privacidade."
+      ]
+    }
+  }
+}

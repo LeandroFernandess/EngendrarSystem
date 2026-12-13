@@ -1,0 +1,122 @@
+{
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json",
+    "Permissions-Policy": "accelerometer=(), camera=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), xr-spatial-tracking=(), geolocation=(), fullscreen=(), clipboard-read=(), clipboard-write=()",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Content-Security-Policy-Report-Only": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  },
+  "json": [
+    {
+      "sigla": "AC",
+      "nome": "Acre"
+    },
+    {
+      "sigla": "AL",
+      "nome": "Alagoas"
+    },
+    {
+      "sigla": "AP",
+      "nome": "Amapá"
+    },
+    {
+      "sigla": "AM",
+      "nome": "Amazonas"
+    },
+    {
+      "sigla": "BA",
+      "nome": "Bahia"
+    },
+    {
+      "sigla": "CE",
+      "nome": "Ceará"
+    },
+    {
+      "sigla": "DF",
+      "nome": "Distrito Federal"
+    },
+    {
+      "sigla": "ES",
+      "nome": "Espírito Santo"
+    },
+    {
+      "sigla": "GO",
+      "nome": "Goiás"
+    },
+    {
+      "sigla": "MA",
+      "nome": "Maranhão"
+    },
+    {
+      "sigla": "MT",
+      "nome": "Mato Grosso"
+    },
+    {
+      "sigla": "MS",
+      "nome": "Mato Grosso do Sul"
+    },
+    {
+      "sigla": "MG",
+      "nome": "Minas Gerais"
+    },
+    {
+      "sigla": "PR",
+      "nome": "Paraná"
+    },
+    {
+      "sigla": "PB",
+      "nome": "Paraíba"
+    },
+    {
+      "sigla": "PA",
+      "nome": "Pará"
+    },
+    {
+      "sigla": "PE",
+      "nome": "Pernambuco"
+    },
+    {
+      "sigla": "PI",
+      "nome": "Piauí"
+    },
+    {
+      "sigla": "RN",
+      "nome": "Rio Grande do Norte"
+    },
+    {
+      "sigla": "RS",
+      "nome": "Rio Grande do Sul"
+    },
+    {
+      "sigla": "RJ",
+      "nome": "Rio de Janeiro"
+    },
+    {
+      "sigla": "RO",
+      "nome": "Rondônia"
+    },
+    {
+      "sigla": "RR",
+      "nome": "Roraima"
+    },
+    {
+      "sigla": "SC",
+      "nome": "Santa Catarina"
+    },
+    {
+      "sigla": "SE",
+      "nome": "Sergipe"
+    },
+    {
+      "sigla": "SP",
+      "nome": "São Paulo"
+    },
+    {
+      "sigla": "TO",
+      "nome": "Tocantins"
+    }
+  ]
+}

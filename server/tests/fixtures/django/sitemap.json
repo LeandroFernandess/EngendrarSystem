@@ -1,0 +1,13 @@
+{
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/xml",
+    "Permissions-Policy": "accelerometer=(), camera=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), xr-spatial-tracking=(), geolocation=(), fullscreen=(), clipboard-read=(), clipboard-write=()",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Content-Security-Policy-Report-Only": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  },
+  "text": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">\n<url><loc>https://engendrar.ind.br/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url><url><loc>https://engendrar.ind.br/projetos</loc><changefreq>weekly</changefreq><priority>0.9</priority></url><url><loc>https://engendrar.ind.br/seja-cliente</loc><changefreq>monthly</changefreq><priority>0.9</priority></url><url><loc>https://engendrar.ind.br/politica-de-privacidade</loc><changefreq>yearly</changefreq><priority>0.3</priority></url><url><loc>https://engendrar.ind.br/projetos/garfo-paleteiro</loc><changefreq>monthly</changefreq><priority>0.8</priority></url><url><loc>https://engendrar.ind.br/projetos/skid-de-bomba-centrifuga</loc><changefreq>monthly</changefreq><priority>0.8</priority></url><url><loc>https://engendrar.ind.br/projetos/trocador-de-calor-casco-e-tubo</loc><changefreq>monthly</changefreq><priority>0.8</priority></url><url><loc>https://engendrar.ind.br/projetos/termorregulador-de-processos-industriais</loc><changefreq>monthly</changefreq><priority>0.8</priority></url><url><loc>https://engendrar.ind.br/projetos/portico-de-elevacao</loc><changefreq>monthly</changefreq><priority>0.8</priority></url><url><loc>https://engendrar.ind.br/projetos/mesa-modular-de-soldagem</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>\n</urlset>\n"
+}
