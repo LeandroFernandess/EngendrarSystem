@@ -115,11 +115,7 @@ test.describe("Início → projeto → fechar no celular (RF-04)", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
     const card = page.locator(".project-card").first();
     await expect(card).toBeVisible();
-    const cardInside = await card.evaluate((node) => {
-      const box = node.getBoundingClientRect();
-      return box.top < window.innerHeight && box.bottom > 0;
-    });
-    expect(cardInside).toBe(true);
+    await expect(card).toBeInViewport({ timeout: 3_000 });
     expect(
       await page.evaluate(
         () => (window as unknown as { __noReload?: boolean }).__noReload,

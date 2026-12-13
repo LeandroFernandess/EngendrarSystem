@@ -322,7 +322,8 @@ Toda regra de negócio tem ao menos um teste automatizado:
 - **Suíte Django:** settings, catálogo de projetos, contratos da API,
   validadores, e-mails para a equipe e comandos.
 - **Vitest:** componentes, validação, cliente da API, ciclo de vida do
-  visualizador e uma varredura que mantém todas as cores nos tokens de design.
+  visualizador e uma varredura que mantém todas as cores e durações de animação
+  nos tokens de design.
 - **Playwright:** responsividade de 320 a 1920 px, navegação por teclado,
   acessibilidade com axe-core, zero violações de CSP, a jornada do lead, o hero
   (preload, variante única baixada, elemento LCP, contraste do texto), as cenas

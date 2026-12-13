@@ -323,7 +323,7 @@ Every business rule has at least one automated test:
 - **Django suite:** settings, the project catalog, API contracts, validators,
   team e-mails and commands.
 - **Vitest:** components, validation, the API client, the viewer lifecycle and
-  a scan that keeps every color in the design tokens.
+  a scan that keeps every color and animation duration in the design tokens.
 - **Playwright:** responsiveness from 320 to 1920 px, keyboard navigation,
   axe-core accessibility, zero CSP violations, the lead journey, the hero
   (preload, single downloaded variant, LCP element, text contrast), the 2.5D
