@@ -293,7 +293,7 @@ test.describe("montagem 2.5D em /projetos (RF-03)", () => {
       await expect(
         scope.getByRole("heading", {
           level: 2,
-          name: "Projetos desenvolvidos do escopo à fabricação",
+          name: "Do modelo 3D à fabricação",
         }),
       ).toBeAttached();
       await expect(scope.locator(".project-scope__list > li")).toHaveCount(4);

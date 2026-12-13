@@ -25,23 +25,23 @@ async function createViewer(
   return initViewer3D(container, modelUrl, options);
 }
 
-/** The four parts of the scope of a project, from the request to the shop floor. */
+/** The four steps of the mechanical development flow, from 3D to fabrication. */
 const SCOPE = [
   {
-    title: "Escopo e requisitos",
-    text: "Entendemos a necessidade, as condições de uso e as restrições do local antes do primeiro traço.",
-  },
-  {
     title: "Modelagem 3D",
-    text: "O conjunto é modelado peça por peça, com a montagem conferida no modelo antes de ir para o papel.",
+    text: "Desenvolvimento de peças e conjuntos mecânicos, considerando os requisitos funcionais, construtivos e de montagem.",
   },
   {
-    title: "Documentação técnica",
-    text: "Desenhos de fabricação com vistas, cotas e lista de materiais, com os itens normalizados identificados.",
+    title: "Detalhamento técnico",
+    text: "Elaboração de desenhos técnicos com cotas, tolerâncias e especificações necessárias à fabricação dos componentes.",
   },
   {
-    title: "Apoio à fabricação",
-    text: "Acompanhamos a fabricação e a montagem com as equipes de engenharia e de manutenção.",
+    title: "Documentação para fabricação",
+    text: "Organização do pacote de fabricação, incluindo desenhos técnicos, listas de materiais e arquivos digitais conforme a necessidade do processo produtivo.",
+  },
+  {
+    title: "Acompanhamento e revisão",
+    text: "Suporte técnico durante a fabricação e montagem, com adequações de projeto e atualização da documentação quando necessário.",
   },
 ] as const;
 
@@ -56,11 +56,12 @@ const SCOPE_SECTION = (
   <section className="project-scope" aria-labelledby="escopo-titulo">
     <div className="shell section">
       <h2 id="escopo-titulo" className="section-title">
-        Projetos desenvolvidos do escopo à fabricação
+        Do modelo 3D à fabricação
       </h2>
       <p className="lede">
-        Cada projeto abaixo percorreu as mesmas etapas da montagem acima: um
-        escopo claro, o modelo 3D e a documentação pronta para fabricar.
+        Projetos desenvolvidos seguindo o fluxo de desenvolvimento mecânico,
+        desde a modelagem 3D até a documentação para fabricação, com suporte à
+        montagem e aos ajustes de revisão.
       </p>
       <ol className="project-scope__list">
         {SCOPE.map((item, index) => (

@@ -13,13 +13,13 @@ Esta Política explica quais dados pessoais a Engendrar Soluções Mecânicas tr
 ## 1. Quem é o controlador dos dados
 
 | | |
-|---|---|
+| --- | --- |
 | Razão social | Engendrar Soluções Mecânicas Ltda |
 | Nome fantasia | Engendrar Soluções Mecânicas |
 | CNPJ | 70.166.313/0001-08 |
 | Matriz | [PREENCHER: logradouro, número, bairro, CEP] — Cataguases/MG |
 | Atendimento | Contagem/MG e região |
-| Canal de privacidade | contato.engendrar@gmail.com |
+| Canal de privacidade | <contato.engendrar@gmail.com> |
 
 Os pedidos e dúvidas sobre dados pessoais são atendidos pelo canal de privacidade acima. Quando atendidos os requisitos da Resolução CD/ANPD nº 2/2022, aplica-se a dispensa de indicação de encarregado prevista para agentes de tratamento de pequeno porte. [VALIDAR: enquadramento e eventual indicação de encarregado antes da publicação.]
 
@@ -28,6 +28,7 @@ Os pedidos e dúvidas sobre dados pessoais são atendidos pelo canal de privacid
 ### 2.1 Dados que você informa
 
 **Formulário "Seja um cliente":**
+
 - Nome do responsável e cargo;
 - E-mail e telefone/WhatsApp;
 - Cidade e UF;
@@ -65,7 +66,7 @@ Não vendemos dados pessoais. Não solicitamos dados pessoais sensíveis para pr
 ## 3. Para que usamos os dados e com qual base legal
 
 | Finalidade | Dados | Base legal (LGPD) |
-|---|---|---|
+| --- | --- | --- |
 | Responder à solicitação, preparar proposta e manter contato sobre a demanda | Dados dos formulários e contatos profissionais | Procedimentos preliminares a contrato a pedido do titular, quando aplicável (art. 7º, V), ou legítimo interesse no atendimento ao representante empresarial (art. 7º, IX) |
 | Executar contratos e administrar o relacionamento com clientes | Dados necessários à prestação dos serviços | Execução contratual, quando aplicável (art. 7º, V), ou legítimo interesse no relacionamento B2B (art. 7º, IX) |
 | Identificar potenciais clientes e realizar contatos comerciais B2B pertinentes | Dados profissionais e histórico comercial | Legítimo interesse (art. 7º, IX), sujeito à avaliação de necessidade, expectativas e impactos |
@@ -100,7 +101,7 @@ Também podemos compartilhar dados com autoridades públicas quando houver obrig
 O site não grava os formulários em banco de dados: o e-mail de notificação é o único registro da solicitação. Os prazos abaixo valem para esses e-mails, para as cópias de segurança e para os registros feitos nas ferramentas de atendimento.
 
 | Dados | Prazo |
-|---|---|
+| --- | --- |
 | Solicitações do "Seja um cliente" que não viraram contrato | 2 anos a partir do envio; depois os dados pessoais são eliminados ou anonimizados |
 | Solicitações que viraram contrato | Durante a relação comercial e, depois, pelos prazos exigidos por lei (por exemplo, fiscais e contratuais) |
 | Mensagens recebidas pelo canal de contato | 1 ano a partir do envio; depois os dados pessoais são eliminados ou anonimizados |
@@ -130,7 +131,7 @@ Pela LGPD (art. 18), você pode pedir a qualquer momento:
 - interrupção de comunicações comerciais;
 - revisão de decisões exclusivamente automatizadas que afetem seus interesses, se aplicável.
 
-**Como pedir:** envie um e-mail para contato.engendrar@gmail.com com o assunto "Privacidade" e o e-mail ou telefone usado no formulário. Podemos pedir uma confirmação de identidade antes de atender. Os pedidos serão atendidos nos prazos e condições legais aplicáveis. Para confirmação e acesso, observaremos as modalidades e os prazos previstos no art. 19 da LGPD e na regulamentação pertinente.
+**Como pedir:** envie um e-mail para <contato.engendrar@gmail.com> com o assunto "Privacidade" e o e-mail ou telefone usado no formulário. Podemos pedir uma confirmação de identidade antes de atender. Os pedidos serão atendidos nos prazos e condições legais aplicáveis. Para confirmação e acesso, observaremos as modalidades e os prazos previstos no art. 19 da LGPD e na regulamentação pertinente.
 
 A revogação interrompe o tratamento futuro baseado naquele consentimento. Se você solicitar a interrupção da prospecção, deixaremos de enviar contatos comerciais e poderemos conservar um registro mínimo para respeitar sua preferência. Comunicações necessárias ao atendimento solicitado, à execução contratual ou ao cumprimento de obrigações legais poderão continuar quando houver base legal adequada. A conservação de dados seguirá a seção 5.
 
@@ -141,7 +142,7 @@ Você também pode apresentar reclamação à Autoridade Nacional de Proteção 
 Nesta versão, o site usa apenas recursos essenciais ao funcionamento. Não há cookies de publicidade, ferramentas de análise de audiência nem painel de preferências de cookies.
 
 | Nome | Tipo | Para que serve | Duração |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `csrftoken` | Cookie essencial | Proteger os formulários contra envios forjados por outros sites | 1 ano |
 | Rascunho do formulário | `sessionStorage` do navegador | Não perder o que você digitou ao abrir esta Política no meio do preenchimento | Até fechar a aba ou enviar o formulário; não é enviado ao servidor |
 
@@ -173,7 +174,7 @@ Podemos atualizar esta Política para refletir mudanças no site ou na lei. A ve
 
 ## 11. Contato
 
-Dúvidas sobre esta Política ou sobre seus dados: **contato.engendrar@gmail.com**.
+Dúvidas sobre esta Política ou sobre seus dados: **<contato.engendrar@gmail.com>**.
 
 Engendrar Soluções Mecânicas Ltda — CNPJ 70.166.313/0001-08 — Cataguases/MG.
 
@@ -186,7 +187,7 @@ Engendrar Soluções Mecânicas Ltda — CNPJ 70.166.313/0001-08 — Cataguases/
 ## Validações técnicas desta revisão (2026-12-11)
 
 | Afirmação da política | Evidência no repositório | Conclusão |
-|---|---|---|
+| --- | --- | --- |
 | Não há Meta Pixel, GA4, API de Conversões nem análise de audiência | Nenhuma referência a `fbq`, `gtag`, `analytics` ou pixel em `frontend/src` e `core/`; a CSP de produção usa `script-src 'self'` (`core/settings.py`) | Confirmado; a redação de publicidade foi retirada até a ativação. |
 | Não há painel de cookies nem link de preferências | `Footer.tsx` só tem Política de Privacidade e LinkedIn; nenhum componente de consentimento em `frontend/src` | Confirmado; o texto diz que não há o que aceitar ou rejeitar nesta versão. |
 | Não há captura de UTM | Nenhum uso de `utm_` em `frontend/src`; os botões usam só `origem` (`/api/whatsapp/?origem=…`) | Confirmado; UTM pode aparecer apenas no log de acesso do servidor. |
@@ -218,10 +219,10 @@ Engendrar Soluções Mecânicas Ltda — CNPJ 70.166.313/0001-08 — Cataguases/
 
 ## Referências para revisão
 
-- LGPD (Lei nº 13.709/2018): https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm
+- LGPD (Lei nº 13.709/2018): <https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm>
 - Marco Civil da Internet (Lei nº 12.965/2014), art. 15.
-- ANPD — Guia orientativo sobre legítimo interesse: https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia_orientativo_hipoteses_legais_tratamento_de_dados_pessoais_legitimo_interesse
+- ANPD — Guia orientativo sobre legítimo interesse: <https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia_orientativo_hipoteses_legais_tratamento_de_dados_pessoais_legitimo_interesse>
 - ANPD — Guia orientativo Cookies e Proteção de Dados Pessoais.
-- ANPD — Resoluções CD/ANPD nº 2/2022, nº 15/2024 e nº 19/2024: https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd
+- ANPD — Resoluções CD/ANPD nº 2/2022, nº 15/2024 e nº 19/2024: <https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd>
 
 Revisão documental de 11/12/2026. Não constitui parecer jurídico nem certificação de conformidade. As validações acima foram feitas no código desta versão; não houve alteração de serviços externos.

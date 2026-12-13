@@ -59,7 +59,7 @@ export default function Footer() {
               Engendrar Soluções Mecânicas Ltda —{" "}
               <span translate="no">CNPJ 70.166.313/0001-08</span>
             </p>
-            <p>Matriz em Cataguases/MG — atendimento em Contagem e região</p>
+            <p>Atendimento em Contagem e região</p>
             <p>
               © {new Date().getFullYear()} Engendrar. Todos os direitos
               reservados.
