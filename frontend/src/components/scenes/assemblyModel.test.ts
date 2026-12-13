@@ -12,7 +12,7 @@ import {
   shankFrom,
 } from "./assemblyModel";
 
-describe("assembly model (RF-03)", () => {
+describe("assembly model", () => {
   it("projects in isometric, with (1, 1, 1) as the view direction", () => {
     expect(project([0, 0, 0])).toEqual([0, 0]);
     const [x, y] = project([10, 10, 10]);

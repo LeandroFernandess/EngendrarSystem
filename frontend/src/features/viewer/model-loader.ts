@@ -1,6 +1,6 @@
 /**
  * Loads, centers and scales a GLB model for the viewer.
- * Ported from PortfólioEngendrar/features/viewer/model-loader.js (RF-03).
+ * Ported from PortfólioEngendrar/features/viewer/model-loader.js.
  */
 import * as THREE from "three";
 import { updateLoadingText } from "./fallback";

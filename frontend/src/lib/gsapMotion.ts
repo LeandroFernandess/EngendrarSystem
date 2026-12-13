@@ -8,7 +8,7 @@ gsap.ticker.lagSmoothing(0);
  * GSAP helpers (D-16). Durations and curves are read from the `--duration-*`
  * and `--ease-*` tokens in tokens.css, so the TypeScript never restates a
  * design value. The fallbacks only serve where no stylesheet is loaded (unit
- * tests); colors never pass through here, they stay in the CSS (RNF-02).
+ * tests); colors never pass through here, they stay in the CSS.
  */
 
 /** Media query of devices with a precise hover (mouse, trackpad). */

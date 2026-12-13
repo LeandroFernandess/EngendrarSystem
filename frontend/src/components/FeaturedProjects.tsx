@@ -5,9 +5,9 @@ import { fetchProjects, type ProjectSummary } from "../lib/projects";
 const LIMIT = 3;
 
 /**
- * Proof strip inside the services section (PRD 1.4: value "demonstrated by
+ * Proof strip inside the services section (value "demonstrated by
  * real projects"). Covers only — lazy, below the fold, never a 3D preview,
- * so the home keeps zero .glb/three/draco requests (RF-03). Renders nothing
+ * so the home keeps zero .glb/three/draco requests. Renders nothing
  * when the API fails or there are no published projects.
  */
 export default function FeaturedProjects() {

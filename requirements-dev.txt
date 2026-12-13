@@ -1,4 +1,4 @@
-# Development dependencies — lint, coverage, security audit (RNF-11, RNF-16)
+# Development dependencies — lint, coverage, security audit
 -r requirements.txt
 coverage==7.18.0
 django-stubs==6.1.3

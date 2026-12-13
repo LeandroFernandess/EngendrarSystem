@@ -1,4 +1,4 @@
-"""Sitemap, robots.txt, JSON-LD and hero preload (RNF-09, RF-02, RNF-03)."""
+"""Sitemap, robots.txt, JSON-LD and hero preload."""
 
 from django.conf import settings
 from django.test import SimpleTestCase
@@ -9,7 +9,7 @@ SITE_URL = settings.SITE_URL
 
 
 class SitemapTests(SimpleTestCase):
-    """sitemap.xml lists only the public routes (RNF-09)."""
+    """sitemap.xml lists only the public routes."""
 
     HOST = "localhost:8000"
 
@@ -48,7 +48,7 @@ class SitemapTests(SimpleTestCase):
 
 
 class RobotsTxtTests(SimpleTestCase):
-    """robots.txt (RNF-09)."""
+    """robots.txt."""
 
     def test_blocks_api_and_points_to_sitemap(self):
         """Blocks the API and points to the sitemap."""
@@ -61,7 +61,7 @@ class RobotsTxtTests(SimpleTestCase):
 
 
 class JsonLdTests(SimpleTestCase):
-    """LocalBusiness JSON-LD in the shell (RNF-09)."""
+    """LocalBusiness JSON-LD in the shell."""
 
     def test_home_embeds_localbusiness_json_ld(self):
         """The home page embeds the LocalBusiness JSON-LD."""

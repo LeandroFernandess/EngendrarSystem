@@ -1,5 +1,5 @@
 /**
- * Text helpers shared by the client-side form validation (RF-08, RF-10).
+ * Text helpers shared by the client-side form validation.
  */
 
 // eslint-disable-next-line no-control-regex

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * Inside of a round `.dot-btn` control (RF-14): the fill circle that the hover
+ * Inside of a round `.dot-btn` control: the fill circle that the hover
  * grows from the center, and the glyph with the copy that takes the hover
  * color. With `spin` the glyph also turns a quarter (the close button of the
  * modal). The copy is hidden from assistive technology, so the accessible

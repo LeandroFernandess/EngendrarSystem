@@ -94,7 +94,7 @@ function reduceMotion() {
   );
 }
 
-describe("PartnershipScene (RF-15)", () => {
+describe("PartnershipScene", () => {
   beforeEach(() => {
     observed = 0;
     vi.stubGlobal("IntersectionObserver", FakeObserver);

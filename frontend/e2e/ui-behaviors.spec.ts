@@ -113,7 +113,7 @@ test("Enviando… aparece uma única vez durante o envio", async ({ page }) => {
   );
 });
 
-test("WhatsApp abre em nova guia e o site continua na guia de origem (RF-09)", async ({
+test("WhatsApp abre em nova guia e o site continua na guia de origem", async ({
   page,
   context,
 }) => {

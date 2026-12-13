@@ -1,5 +1,5 @@
 /* =============================================================================
-   Project modal (RF-04): the enlarged 3D model (or the image gallery) beside
+   Project modal: the enlarged 3D model (or the image gallery) beside
    the technical sheet. Centered (no origin at the trigger). GSAP plays the
    entrance, the exit, the tab switch and the close button (components/
    ProjectModal.tsx, D-19), so there is no transition here.
@@ -75,7 +75,7 @@
     @apply relative aspect-[4/3] w-full lg:aspect-auto lg:min-h-0 lg:flex-1;
   }
 
-  /* Where the tabs would be: tells why the 3D model is not shown (RF-04). */
+  /* Where the tabs would be: tells why the 3D model is not shown . */
   .project-modal__notice {
     @apply absolute left-4 right-4 top-4 z-10 rounded-[var(--radius-sm)] bg-surface-soft/90 px-4 py-2 text-sm text-fg backdrop-blur;
   }

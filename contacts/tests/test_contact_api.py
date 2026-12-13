@@ -1,4 +1,4 @@
-"""POST /api/contact/ behaviour — every RF-08 acceptance criterion (RNF-05, RNF-07)."""
+"""POST /api/contact/ behaviour — every acceptance criterion."""
 
 import json
 from collections.abc import Mapping
@@ -48,7 +48,7 @@ class ContactApiBase(SimpleTestCase):
 
 
 class ContactApiTests(ContactApiBase):
-    """POST /api/contact/: every RF-08 acceptance criterion."""
+    """POST /api/contact/: every acceptance criterion."""
 
     def test_valid_contact_returns_201_and_sends_the_email(self):
         """A valid contact returns 201 and goes to the team by e-mail."""

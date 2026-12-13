@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Sprint 12 (RF-02, RF-04, RNF-11): the "Início" → project → close flow on a
+ * Sprint 12: the "Início" → project → close flow on a
  * touch phone, in WebKit ("iPhone 13") and Chromium ("Pixel 7"). Runs only in
  * the two mobile projects of `playwright.config.ts`.
  */
@@ -46,7 +46,7 @@ async function tapFirstFeaturedProject(page: Page) {
   return { href: href! };
 }
 
-test.describe("Início → projeto → fechar no celular (RF-04)", () => {
+test.describe("Início → projeto → fechar no celular", () => {
   test("o modal abre completo em ≤ 1,5 s e fechar mostra a grade, sem recarregar", async ({
     page,
   }) => {
@@ -124,7 +124,7 @@ test.describe("Início → projeto → fechar no celular (RF-04)", () => {
   });
 });
 
-test.describe("carga 3D com o modal aberto (RF-03, RF-04, RNF-03)", () => {
+test.describe("carga 3D com o modal aberto", () => {
   test("com o modal aberto a partir de Início nenhum card monta viewer nem pede GLB", async ({
     page,
   }) => {
@@ -152,7 +152,7 @@ test.describe("carga 3D com o modal aberto (RF-03, RF-04, RNF-03)", () => {
     expect(glbs.length).toBeLessThanOrEqual(1);
   });
 
-  test("ao fechar o modal os cards voltam a carregar o preview, como em RF-03", async ({
+  test("ao fechar o modal os cards voltam a carregar o preview, como em", async ({
     page,
   }) => {
     await tapFirstFeaturedProject(page);
@@ -176,7 +176,7 @@ test.describe("carga 3D com o modal aberto (RF-03, RF-04, RNF-03)", () => {
   });
 });
 
-test.describe("perda do contexto WebGL (RF-04)", () => {
+test.describe("perda do contexto WebGL", () => {
   test("o modal mostra as imagens com o aviso e nenhum canvas vazio em ≤ 500 ms", async ({
     page,
   }) => {
@@ -225,7 +225,7 @@ test.describe("perda do contexto WebGL (RF-04)", () => {
   });
 });
 
-test.describe("acessibilidade do modal no celular (RNF-04)", () => {
+test.describe("acessibilidade do modal no celular", () => {
   /** Runs axe on the open modal and returns the serious and critical findings. */
   async function seriousViolations(page: Page) {
     const results = await new AxeBuilder({ page })

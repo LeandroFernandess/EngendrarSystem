@@ -1,4 +1,4 @@
-"""Choices of the "Seja um cliente" form (RF-10).
+"""Choices of the "Seja um cliente" form.
 
 Plain enums: the site has no database, the values only validate the form and
 label the e-mail sent to the team.
@@ -8,7 +8,7 @@ from django.db import models
 
 
 class UF(models.TextChoices):
-    """The 27 federation units (RF-10)."""
+    """The 27 federation units."""
 
     AC = "AC", "Acre"
     AL = "AL", "Alagoas"
@@ -40,7 +40,7 @@ class UF(models.TextChoices):
 
 
 class Segment(models.TextChoices):
-    """Industry segment of the client company (RF-10)."""
+    """Industry segment of the client company."""
 
     BOILERMAKING = "boilermaking", "Caldeiraria"
     METALWORKING = "metalworking", "Metalúrgica"

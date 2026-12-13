@@ -1,4 +1,4 @@
-"""Team e-mail for a contact message (RF-08, RF-11, D-08): the e-mail is the only record.
+"""Team e-mail for a contact message (D-08): the e-mail is the only record.
 
 Sent synchronously through Django's SMTP backend; the site has no database,
 so the view tells the visitor when the provider fails. Failures are logged
@@ -56,7 +56,7 @@ def build_contact_email(
 
 
 def send_contact_email(data: Mapping[str, Any], *, received_at: datetime) -> bool:
-    """Send the contact e-mail to the team (RF-11).
+    """Send the contact e-mail to the team.
 
     Args:
         data: ``ContactForm.cleaned_data``.

@@ -1,4 +1,4 @@
-"""System checks for incoherent e-mail settings (RF-11, D-20, RNF-05).
+"""System checks for incoherent e-mail settings (D-20).
 
 Run by ``python manage.py check`` (and at every start of the server). They
 only warn: a local setup with the ``console`` backend is legitimate, but with

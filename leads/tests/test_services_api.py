@@ -1,4 +1,4 @@
-"""GET /api/services/ behaviour (RF-02, section 7.5)."""
+"""GET /api/services/ behaviour."""
 
 from django.test import SimpleTestCase
 
@@ -13,7 +13,7 @@ EXPECTED = (
 
 
 class ServicesApiTests(SimpleTestCase):
-    """GET /api/services/ (RF-02)."""
+    """GET /api/services/."""
 
     def test_returns_the_six_official_services_in_display_order(self):
         """Returns the six official services in display order."""

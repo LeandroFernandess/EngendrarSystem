@@ -1,4 +1,4 @@
-"""Projects JSON API and the static catalog (RF-03, RF-04, section 7.5)."""
+"""Projects JSON API and the static catalog."""
 
 from pathlib import Path
 
@@ -50,7 +50,7 @@ class CatalogTests(SimpleTestCase):
 
 
 class ProjectsApiTests(SimpleTestCase):
-    """GET /api/projects/ and /api/projects/{slug}/ (RF-03, RF-04)."""
+    """GET /api/projects/ and /api/projects/{slug}/."""
 
     def test_list_returns_the_catalog_in_order(self):
         """The list follows the catalog order."""

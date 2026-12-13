@@ -1,4 +1,4 @@
-"""Per-route SEO metadata for the SPA shell (RNF-09, D-13).
+"""Per-route SEO metadata for the SPA shell (D-13).
 
 The Django-rendered shell is the SEO source of truth (title, description,
 canonical, Open Graph) so no metadata depends on client-side JS.
@@ -77,7 +77,7 @@ def seo_for_route(route: str, slug: str | None = None) -> dict[str, str | bool]:
 
 
 def json_ld() -> str:
-    """Build the LocalBusiness JSON-LD embedded with a nonce in the shell (RNF-09, D-10).
+    """Build the LocalBusiness JSON-LD embedded with a nonce in the shell (D-10).
 
     Static, code-controlled data (no user input) -> safe to embed directly.
     The full matrix address is pending (DP-17); locality/region are published.

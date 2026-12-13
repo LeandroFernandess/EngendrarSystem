@@ -1,4 +1,4 @@
-"""Vite asset template tag (RF-01, D-02).
+"""Vite asset template tag (D-02).
 
 Reads ``frontend/dist/.vite/manifest.json`` (enabled via ``build.manifest``
 in ``vite.config.ts``) and emits ``<script type="module">`` /

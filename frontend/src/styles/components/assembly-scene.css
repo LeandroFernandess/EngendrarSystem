@@ -1,10 +1,10 @@
 /* =============================================================================
-   Assembly scene (RF-03): the 2.5D build of a fixing bracket in the header
+   Assembly scene: the 2.5D build of a fixing bracket in the header
    of /projetos, its exploded view and the technical drawing sheet that
    closes it. The control bar, the actions and the step panel use the classes
    of the partnership scene (partnership-scene.css); the faces and the grid
    live in iso-faces.css. GSAP moves the parts (assemblyPlayer.ts); this file
-   only draws them. Tokens only (RNF-02).
+   only draws them. Tokens only.
    ========================================================================== */
 
 @layer components {

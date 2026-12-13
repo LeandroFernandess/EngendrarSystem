@@ -1,14 +1,14 @@
 /* =============================================================================
    Design tokens: Tailwind and the @theme variables (colors, typography,
-   spacing, radii, motion). The only source of colors of the SPA (RNF-02);
+   spacing, radii, motion). The only source of colors of the SPA ;
    every other file references these tokens.
    ========================================================================== */
 
 @import "tailwindcss";
 
 @theme {
-  /* Colors, from PortfólioEngendrar/assets/css/theme.css (PRD section 8.2).
-     Only color source of the front-end (RNF-02): no other literal color in src/. */
+  /* Colors, from PortfólioEngendrar/assets/css/theme.css.
+     Only color source of the front-end: no other literal color in src/. */
   --color-bg: #f3efe9; /* --bg */
   --color-surface: #ffffff; /* --bg-elev */
   --color-surface-soft: #ece5da; /* --bg-soft */
@@ -59,7 +59,7 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* on-screen movement */
 }
 
-/* Motion durations (Sprint 10, RF-14, RF-15). `static` keeps them in the CSS
+/* Motion durations (Sprint 10). `static` keeps them in the CSS
    even though only the TypeScript motion helper reads them
    (lib/gsapMotion.ts). The route durations are totals that leave headroom
    under the 250/450 ms limits and the 700 ms limit of the whole transition. */

@@ -23,7 +23,7 @@ const DIFFERENTIALS = [
   },
 ] as const;
 
-/** PRD 1.3: who is served and what each one needs. */
+/** Who is served and what each one needs. */
 const AUDIENCE = [
   {
     title: "Indústrias e equipes de manutenção industrial",
@@ -47,11 +47,11 @@ const PARTNERS = [
 ] as const;
 
 /**
- * Home page, "Início" in the navigation (RF-02): seven sections in the
+ * Home page, "Início" in the navigation: seven sections in the
  * defined order. The hero has the photo as background and the text entrance is
  * its single orchestrated animation moment; everything is still with
  * `prefers-reduced-motion: reduce` (CSS base). Each section has its own
- * structure — no repeated card grids (PRD 8.1).
+ * structure — no repeated card grids .
  */
 export default function Home() {
   return (

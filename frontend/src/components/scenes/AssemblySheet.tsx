@@ -340,7 +340,7 @@ const ISO_FRAME = frame([5], 0);
 const ISO_SCALE = 0.62;
 
 /**
- * The technical drawing sheet that closes the assembly scene (RF-03), after
+ * The technical drawing sheet that closes the assembly scene , after
  * the reference document of the client: side, front and top views, the
  * exploded isometric view with the item balloons, the parts list and the
  * Engendrar mark. Every line comes from the same dimensions as the scene.

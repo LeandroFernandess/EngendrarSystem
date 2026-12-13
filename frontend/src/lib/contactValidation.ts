@@ -1,5 +1,5 @@
 /**
- * Shared e-mail and phone helpers for the lead form (RF-08, RF-10). The
+ * Shared e-mail and phone helpers for the lead form . The
  * server (`contacts/forms.py`, `leads/forms.py`) stays the source of truth.
  */
 

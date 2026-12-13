@@ -7,7 +7,7 @@ import {
 } from "../lib/services";
 
 /**
- * Services section of the home page (RF-02): the six official services
+ * Services section of the home page: the six official services
  * from GET /api/services/, with the static embedded fallback when the API
  * is unavailable (no visible error).
  */

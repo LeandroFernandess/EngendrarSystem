@@ -34,7 +34,7 @@ const COARSE_POINTER =
 const TAB_SLIDE_PX = 16;
 
 /**
- * Accessible project modal (RF-04): dialog semantics, focus trap, Escape,
+ * Accessible project modal: dialog semantics, focus trap, Escape,
  * focus return and a fully disposed 3D viewer on every tab switch and close.
  *
  * Since 2026-12-08 it opens on the enlarged interactive 3D model (when the

@@ -1,5 +1,5 @@
 /**
- * Model of the bracket assembly drawn in the header of /projetos (RF-03): a
+ * Model of the bracket assembly drawn in the header of /projetos: a
  * support plate, an angle bracket with a rib, and two M20 bolts with washers
  * and nuts, after the reference drawing of the client. Sizes are in
  * millimetres, x points away from the plate (out of its face), y along its

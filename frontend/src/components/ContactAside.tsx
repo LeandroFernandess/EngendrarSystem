@@ -4,7 +4,7 @@ import { WHATSAPP_LINK } from "../lib/whatsapp";
 
 /**
  * Side panel for the contact and lead pages: the inline WhatsApp button
- * required by RF-08/RF-10 (server-side redirect — the number is never in the
+ * required by / (server-side redirect — the number is never in the
  * HTML). On mobile it comes before the form, so the WhatsApp path is not
  * buried under a long form (journey J2). Response time and region are not
  * repeated here: the lede and the footer already state them.

@@ -5,7 +5,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("loadServices (RF-02)", () => {
+describe("loadServices", () => {
   it("returns the API list on success", async () => {
     const api = [{ code: "x", name: "Serviço X", description: "d" }];
     const fetchFn = vi

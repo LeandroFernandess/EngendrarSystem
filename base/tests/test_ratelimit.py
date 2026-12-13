@@ -1,4 +1,4 @@
-"""check_rate_limit behaviour (RNF-07): windows, 429 decisions, Retry-After."""
+"""check_rate_limit behaviour: windows, 429 decisions, Retry-After."""
 
 from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured

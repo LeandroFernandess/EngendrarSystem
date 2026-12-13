@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Sprint 4 DoD (RF-03, RF-04, RNF-05): opening and closing the 3D model of
+ * Sprint 4 DoD: opening and closing the 3D model of
  * every published project leaves the browser console free of errors, page
  * errors and CSP violations.
  */

@@ -1,4 +1,4 @@
-"""Settings tests (RNF-12 localization and RNF-13 fail-fast rules)."""
+"""Settings tests (localization and fail-fast rules)."""
 
 from typing import Any
 
@@ -15,7 +15,7 @@ from core.settings import (
 
 
 class LocalizationSettingsTests(SimpleTestCase):
-    """Localization: pt-BR and America/Sao_Paulo (RNF-12)."""
+    """Localization: pt-BR and America/Sao_Paulo."""
 
     def test_language_is_pt_br(self):
         """LANGUAGE_CODE is pt-br."""
@@ -31,7 +31,7 @@ class LocalizationSettingsTests(SimpleTestCase):
 
 
 class ValidateProductionSettingsTests(SimpleTestCase):
-    """Required variables are enforced in production (RNF-13)."""
+    """Required variables are enforced in production."""
 
     def test_no_missing_variables_when_debug_true(self):
         """Local development (DEBUG) requires no variables."""
@@ -133,7 +133,7 @@ class StatelessSettingsTests(SimpleTestCase):
 
 
 class ContentSecurityPolicyTests(SimpleTestCase):
-    """The production CSP and the development additions (RNF-05, D-18, R-19)."""
+    """The production CSP and the development additions (D-18, R-19)."""
 
     def test_production_policy_has_no_development_sources(self):
         """Without the Vite dev server the policy is the strict production one."""
@@ -191,7 +191,7 @@ class ContentSecurityPolicyTests(SimpleTestCase):
 
 
 class BuildEmailSettingsTests(SimpleTestCase):
-    """The SMTP settings follow RESEND_API_KEY (RF-11, D-20)."""
+    """The SMTP settings follow RESEND_API_KEY (D-20)."""
 
     @staticmethod
     def build(key: str, *, port: int = 587, use_tls: bool = True) -> dict[str, Any]:

@@ -1,6 +1,6 @@
 /**
  * Queues and manages lazy 3D previews for project cards.
- * Ported from PortfólioEngendrar/features/projects/preview-loader.js (RF-03):
+ * Ported from PortfólioEngendrar/features/projects/preview-loader.js:
  * loads card viewers only when they enter the viewport (rootMargin 160 px),
  * with bounded concurrency (default 2).
  */
@@ -77,7 +77,7 @@ export class ProjectPreviewLoader {
   }
 
   /**
-   * Holds back GLB downloads until `release()` (RF-03/RNF-03): large models
+   * Holds back GLB downloads until `release()`: large models
    * must not compete with the LCP image for bandwidth right after render.
    * The page releases on idle (fallback timeout).
    */
@@ -94,7 +94,7 @@ export class ProjectPreviewLoader {
   /**
    * Starts queued loads up to the concurrency limit. Nothing starts while the
    * loader is held back (see `hold()`) or paused (modal open, hidden tab):
-   * the cards stay queued and no GLB is requested (RF-04).
+   * the cards stay queued and no GLB is requested.
    */
   flush(): void {
     if (this.held || this.paused) return;
@@ -134,7 +134,7 @@ export class ProjectPreviewLoader {
   /**
    * Sends a card back to its cover when its viewer loses the WebGL context:
    * the viewer is released, no empty canvas or spinner stays and the card is
-   * not loaded again (RF-04).
+   * not loaded again.
    */
   private backToCover(mediaEl: CardElement): void {
     this.lost.add(mediaEl);

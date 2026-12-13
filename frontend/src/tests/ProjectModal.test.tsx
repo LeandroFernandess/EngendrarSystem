@@ -107,7 +107,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("project modal (RF-04, D-19)", () => {
+describe("project modal (D-19)", () => {
   it("is one dialog from loading to loaded: it is not mounted again", () => {
     const { rerender } = render(
       <MemoryRouter>
@@ -266,7 +266,7 @@ describe("project modal (RF-04, D-19)", () => {
     expect(Number(gsap.getProperty(panel, "x"))).toBe(0);
   });
 
-  describe("loss of the WebGL context (RF-04)", () => {
+  describe("loss of the WebGL context", () => {
     const NOTICE = "Não foi possível exibir o modelo 3D neste aparelho.";
 
     /** Opens the modal on the model tab and returns the callback given to the viewer. */

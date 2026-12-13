@@ -1,4 +1,4 @@
-"""Sitemaps for public routes and published projects (RNF-09).
+"""Sitemaps for public routes and published projects.
 
 The Sites framework is not installed; domain and protocol come from
 ``SITE_URL``. Project entries come from the static catalog.

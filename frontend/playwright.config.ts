@@ -4,7 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
  * Desktop specs run once, in Chromium. `lead-form-layout.spec.ts` also runs in
  * the "desktop-webkit" project (WebKit, 1440×900) to measure the native Safari
  * `<select>`, and in the two mobile projects for the one-column case. The
- * mobile spec (`mobile.spec.ts`, touch flows of RF-02 and RF-04) runs only in
+ * mobile spec (`mobile.spec.ts`, touch flows of and) runs only in
  * the two mobile projects: "iPhone 13" (WebKit) and "Pixel 7" (Chromium), both
  * with touch and mobile emulation. WebKit needs `npx playwright install webkit` once.
  *

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Sprint 13 (RF-10, RNF-11): in /seja-cliente the UF `<select>` and the city
+ * Sprint 13: in /seja-cliente the UF `<select>` and the city
  * `<input>` share the same top and height in every state of the row, and all
  * text inputs and selects of the form have the same resting height.
  *

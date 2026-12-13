@@ -1,7 +1,7 @@
 /* =============================================================================
    Brand lockup: official symbol | vertical rule | ENGENDRAR over
    "Soluções Mecânicas". Below 400 px it shrinks so the header and the "Menu"
-   button fit 320 px (RNF-01). The --lg modifier is the footer size.
+   button fit 320 px . The --lg modifier is the footer size.
    ========================================================================== */
 
 @layer components {

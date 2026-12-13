@@ -1,4 +1,4 @@
-"""RF-11 lead e-mail: content, recipients, escaping and failures."""
+"""lead e-mail: content, recipients, escaping and failures."""
 
 import contextlib
 import io
@@ -46,7 +46,7 @@ def send(**overrides: object) -> bool:
 
 
 class LeadEmailTests(SimpleTestCase):
-    """Lead notification e-mail (RF-11)."""
+    """Lead notification e-mail."""
 
     def test_valid_lead_sends_exactly_one_email_with_every_field(self):
         """A valid lead sends one e-mail with the labels and the consent stamp."""

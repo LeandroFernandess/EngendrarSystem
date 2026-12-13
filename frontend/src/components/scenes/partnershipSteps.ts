@@ -11,7 +11,7 @@ export const PARTNERSHIP_INTRO: PartnershipStep = {
 };
 
 /**
- * The four steps of the partnership (RF-15), in the order of the cycle drawn
+ * The four steps of the partnership , in the order of the cycle drawn
  * in the scene: contact, demand, development and delivery.
  */
 export const PARTNERSHIP_STEPS: readonly PartnershipStep[] = [

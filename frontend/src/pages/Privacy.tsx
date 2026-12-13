@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import PageHeader from "../components/PageHeader";
 
 /**
- * Privacy policy page (RF-13). The Markdown file in `docs/` is the single
+ * Privacy policy page . The Markdown file in `docs/` is the single
  * source of the text; the server renders it to HTML (Python `markdown`)
  * and exposes it with the published version stamp at /api/privacy-policy/.
  * Publication is conditioned on the DP-08 legal review (see docs/ header).
@@ -14,7 +14,7 @@ interface PolicyResponse {
 }
 
 /**
- * Privacy policy page (RF-13): loads the server-rendered policy and its
+ * Privacy policy page: loads the server-rendered policy and its
  * version.
  */
 export default function Privacy() {

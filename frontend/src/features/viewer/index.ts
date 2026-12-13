@@ -1,10 +1,10 @@
 /**
  * Lazy Three.js viewer used by project cards and the modal.
- * Ported from PortfólioEngendrar/features/viewer/index.js (RF-03, RF-04).
+ * Ported from PortfólioEngendrar/features/viewer/index.js.
  *
  * Three.js, loaders and the Draco decoder are loaded through dynamic
- * `import()` — never on the initial page load (RNF-03). The Draco decoder
- * is self-hosted at /draco/ (RNF-05: no third-party CDN).
+ * `import()` — never on the initial page load . The Draco decoder
+ * is self-hosted at /draco/ (no third-party CDN).
  */
 import {
   clearLoading,
@@ -93,7 +93,7 @@ export async function initViewer3D(
     return createNoopViewer();
   }
 
-  /** Stops the render loop and releases every GPU and DOM resource (RF-04). */
+  /** Stops the render loop and releases every GPU and DOM resource . */
   function dispose() {
     if (loop.isDisposed()) return;
     loop.dispose();

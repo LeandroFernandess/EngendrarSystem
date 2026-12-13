@@ -1,10 +1,10 @@
-"""Fixed-window rate limiting on the framework cache (RNF-07, D-07).
+"""Fixed-window rate limiting on the framework cache (D-07).
 
 The counters live in the default cache (in-process ``LocMemCache``, so each
 server process keeps its own counts). Specs use the ``N/h`` and ``N/d``
 syntax from settings (``RATE_LIMIT_CONTACT=5/h``, ``RATE_LIMIT_LEADS=5/h,20/d``).
 Exceeding the limit returns ``(False, retry_after_seconds)`` so the views
-answer ``429`` with ``Retry-After`` (RNF-07).
+answer ``429`` with ``Retry-After``.
 """
 
 import re
@@ -96,7 +96,7 @@ def check_rate_limit(
 
     Returns:
         ``(True, 0)`` when allowed, or ``(False, retry_after_seconds)`` when
-        any window is exceeded (RNF-07: 429 with ``Retry-After``).
+        any window is exceeded (429 with ``Retry-After``).
     """
     value_cache = cache if cache is not None else default_cache
     identity = hash_ip(get_client_ip(request))

@@ -2,7 +2,7 @@
 export const NEW_TAB_NOTE_ID = "whatsapp-new-tab";
 
 /**
- * Attributes of every WhatsApp link (RF-09): the conversation opens in a new
+ * Attributes of every WhatsApp link: the conversation opens in a new
  * tab, so WhatsApp Web on desktop does not replace the site (and a form draft
  * in progress stays on screen). `noopener` keeps the new tab from reaching
  * this one; the description tells screen reader users about the new tab

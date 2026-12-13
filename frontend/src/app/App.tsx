@@ -7,7 +7,7 @@ import Privacy from "../pages/Privacy";
 import NotFound from "../pages/NotFound";
 
 /**
- * Route table of the SPA (RF-01): every public page inside the global layout,
+ * Route table of the SPA: every public page inside the global layout,
  * with the legacy /contato path redirected to the lead form.
  */
 export default function App() {

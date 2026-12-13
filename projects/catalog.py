@@ -1,4 +1,4 @@
-"""Static catalog of the published portfolio projects (RF-03, RF-04).
+"""Static catalog of the published portfolio projects.
 
 The site has no database: ``projects/catalog.json`` lists the projects in
 display order and the files live in ``projects/static/projects/<slug>/``,

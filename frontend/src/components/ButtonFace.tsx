@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * Inside of a `.btn-*` control (RF-14): the fill layer that the hover
+ * Inside of a `.btn-*` control: the fill layer that the hover
  * brings in from the edge the cursor came through, and the label with its
  * rolling copy. An optional icon sits inside the label, so it rolls and
  * changes color with the text. The copy is hidden from assistive technology,

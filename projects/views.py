@@ -1,4 +1,4 @@
-"""Read-only JSON API for the portfolio projects (RF-03, RF-04, section 7.5)."""
+"""Read-only JSON API for the portfolio projects."""
 
 from django.http import HttpRequest, JsonResponse
 from django.views.decorators.http import require_GET

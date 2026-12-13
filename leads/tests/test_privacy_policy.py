@@ -1,11 +1,11 @@
-"""GET /api/privacy-policy/ — the RF-13 content endpoint."""
+"""GET /api/privacy-policy/ — the content endpoint."""
 
 from django.conf import settings
 from django.test import SimpleTestCase
 
 
 class PrivacyPolicyApiTests(SimpleTestCase):
-    """GET /api/privacy-policy/ (RF-13)."""
+    """GET /api/privacy-policy/."""
 
     def test_returns_version_and_html(self):
         """Answers the policy version and the rendered HTML."""

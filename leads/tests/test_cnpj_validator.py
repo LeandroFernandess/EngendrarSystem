@@ -1,4 +1,4 @@
-"""Alphanumeric CNPJ (RF-10): PRD fixtures and algorithm rules."""
+"""Alphanumeric CNPJ: official fixtures and algorithm rules."""
 
 from django.test import SimpleTestCase
 
@@ -9,7 +9,7 @@ class CnpjTests(SimpleTestCase):
     """validate_cnpj_alphanumeric (IN RFB 2.229/2024)."""
 
     def test_prd_fixtures(self):
-        """The CNPJs from the PRD (alphanumeric and numeric) are valid."""
+        """The official CNPJs (alphanumeric and numeric) are valid."""
         self.assertTrue(validate_cnpj_alphanumeric("12.ABC.345/01DE-35")[0])
         self.assertTrue(validate_cnpj_alphanumeric("70.166.313/0001-08")[0])
 

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { readHeroData } from "../lib/hero";
 
 /**
- * Photo background of the home hero (RF-02). A real `<img>` inside a
+ * Photo background of the home hero . A real `<img>` inside a
  * `<picture>`, so the browser finds the LCP candidate early: the shell
  * preloads the very same srcset and media per crop, and the browser downloads
  * one variant. The photo is decorative (`alt=""`: the text of the hero carries

@@ -1,5 +1,5 @@
 /**
- * Legacy anchors from the static portfolio (RF-01): unknown in this SPA,
+ * Legacy anchors from the static portfolio: unknown in this SPA,
  * they are redirected on the client to the equivalent route.
  *
  * `#about`/`#services` point to the home page; Sprint 2 adds section ids

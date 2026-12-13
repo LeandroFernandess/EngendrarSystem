@@ -13,7 +13,7 @@ const STEP_COUNT = PARTNERSHIP_STEPS.length;
 
 /**
  * 2.5D scene of the partnership between Engendrar and the client, in the
- * header of /seja-cliente (RF-15): the cycle of four steps in which the client
+ * header of /seja-cliente: the cycle of four steps in which the client
  * gets in touch, hands over the technical demand, Engendrar develops the
  * solution and sends it back as a technical document. This component draws the scene, with the legend and the controls
  * above the card, and mirrors the state of the player (partnershipPlayer.ts).

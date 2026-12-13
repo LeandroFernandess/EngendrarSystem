@@ -1,5 +1,5 @@
 /**
- * RNF-02: 100% of colors in the front-end come from the `@theme` tokens, and
+ * 100% of colors in the front-end come from the `@theme` tokens, and
  * animation durations come from the `--duration-*` / `--delay-*` tokens.
  * Scans every .ts/.tsx/.css file under src/ (except the tokens file itself)
  * for color literals, and every stylesheet for raw time values.
@@ -34,7 +34,7 @@ function* walk(dir: string): Generator<string> {
   }
 }
 
-describe("RNF-02: no color literals outside tokens.css", () => {
+describe("no color literals outside tokens.css", () => {
   it("finds no hex/rgb literals in src/", () => {
     const offenders: string[] = [];
     for (const file of walk(SRC_DIR)) {
@@ -53,7 +53,7 @@ describe("RNF-02: no color literals outside tokens.css", () => {
   });
 });
 
-describe("RNF-02: no raw animation durations outside tokens.css", () => {
+describe("no raw animation durations outside tokens.css", () => {
   it("finds only the reduced-motion reset in stylesheets", () => {
     const offenders: string[] = [];
     for (const file of walk(SRC_DIR)) {

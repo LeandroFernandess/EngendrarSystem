@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Sprint 11 (RF-01, RF-03, RF-04, RF-14, RF-15, RNF-01, RNF-03, RNF-05):
+ * Sprint 11:
  * review of the S10: clean console, hover on any surface, WhatsApp hover,
  * cursor, animated project modal, landscape scene headers, mobile menu and the
  * clearance of the floating WhatsApp button.
@@ -68,7 +68,7 @@ async function openProject(page: Page) {
   await expect(page.getByRole("button", { name: "Fechar" })).toBeFocused();
 }
 
-test.describe("console limpo (RNF-05, D-18)", () => {
+test.describe("console limpo (D-18)", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
   test("nenhum erro, aviso nem violação de CSP nas rotas, no modal e nas trocas de rota", async ({
@@ -101,7 +101,7 @@ test.describe("console limpo (RNF-05, D-18)", () => {
   });
 });
 
-test.describe("cursor de clique (RF-14)", () => {
+test.describe("cursor de clique", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
   /** Reads the cursor of every visible control of the page. */
@@ -151,7 +151,7 @@ test.describe("cursor de clique (RF-14)", () => {
   });
 });
 
-test.describe("hover legível em qualquer superfície (RF-14, 8.3)", () => {
+test.describe("hover legível em qualquer superfície (8.3)", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
   test("o preenchimento de hover nunca é a cor do fundo do botão nem do contêiner", async ({
@@ -253,7 +253,7 @@ test.describe("hover legível em qualquer superfície (RF-14, 8.3)", () => {
   });
 });
 
-test.describe("hover do WhatsApp (RF-01, RF-14)", () => {
+test.describe("hover do WhatsApp", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
   test("o botão inline vai para o claro com texto escuro no painel escuro", async ({
@@ -351,7 +351,7 @@ test.describe("hover do WhatsApp (RF-01, RF-14)", () => {
   });
 });
 
-test.describe("controles das cenas (RF-03, RF-15, RF-14)", () => {
+test.describe("controles das cenas", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
   test.beforeEach(async ({ page }) => {
@@ -415,7 +415,7 @@ test.describe("controles das cenas (RF-03, RF-15, RF-14)", () => {
   });
 });
 
-test.describe("modal de projeto animado (RF-04, D-19)", () => {
+test.describe("modal de projeto animado (D-19)", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
   test("abre subindo em ≤ 400 ms e fecha em ≤ 250 ms, devolvendo o foco ao card", async ({
@@ -639,7 +639,7 @@ test.describe("modal de projeto animado (RF-04, D-19)", () => {
   });
 });
 
-test.describe("cabeçalhos com cena em paisagem (RF-03, RF-15)", () => {
+test.describe("cabeçalhos com cena em paisagem", () => {
   for (const [route, bar, card] of [
     ["/projetos", ".asm .ps-bar", ".asm-stage"],
     ["/seja-cliente", ".ps-bar", ".ps-stage"],
@@ -748,7 +748,7 @@ test.describe("cabeçalhos com cena em paisagem (RF-03, RF-15)", () => {
   });
 });
 
-test.describe("menu mobile (RF-01)", () => {
+test.describe("menu mobile", () => {
   for (const [width, height] of [
     [320, 568],
     [360, 780],
@@ -820,7 +820,7 @@ test.describe("menu mobile (RF-01)", () => {
   });
 });
 
-test.describe("WhatsApp flutuante: folga e primeira dobra (RF-01)", () => {
+test.describe("WhatsApp flutuante: folga e primeira dobra", () => {
   const WIDTHS = [320, 360, 390, 768, 1280];
   const PAGES = ["/", "/projetos", "/politica-de-privacidade"];
 
@@ -917,7 +917,7 @@ test.describe("WhatsApp flutuante: folga e primeira dobra (RF-01)", () => {
   }
 });
 
-test.describe("rótulos de botão numa linha (RNF-01)", () => {
+test.describe("rótulos de botão numa linha", () => {
   for (const width of [360, 390, 768]) {
     test(`nenhum rótulo quebra em duas linhas @ ${width}px`, async ({
       page,
@@ -946,7 +946,7 @@ test.describe("rótulos de botão numa linha (RNF-01)", () => {
   }
 });
 
-test.describe("INP de laboratório do modal e dos controles novos (RNF-03)", () => {
+test.describe("INP de laboratório do modal e dos controles novos", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
   test("abrir, trocar de aba, fechar, hover do flutuante e etapas passam ≤ 200 ms com CPU 4×", async ({

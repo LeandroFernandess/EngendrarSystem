@@ -1,4 +1,4 @@
-"""Hero image data for the home shell (RF-02, D-17).
+"""Hero image data for the home shell (D-17).
 
 ``scripts/build_hero_images.py`` writes the variants and ``manifest.json`` under
 ``pages/static/pages/hero/``. The shell turns that manifest into one preload per

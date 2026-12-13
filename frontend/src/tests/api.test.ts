@@ -15,7 +15,7 @@ afterEach(() => {
   Object.defineProperty(document, "cookie", { writable: true, value: "" });
 });
 
-describe("lib/api (RF-08, section 7.5)", () => {
+describe("lib/api", () => {
   it("fetches the CSRF token once and sends it in X-CSRFToken", async () => {
     setCsrfCookie();
     const fetchMock = vi

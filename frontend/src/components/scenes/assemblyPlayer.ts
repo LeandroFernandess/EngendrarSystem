@@ -182,7 +182,7 @@ export function playStep(root: Element, n: number): gsap.core.Timeline {
 }
 
 /**
- * Drives the assembly scene (RF-03) with the shared scene player.
+ * Drives the assembly scene with the shared scene player.
  *
  * @param root - The scene element holding the drawing.
  * @param contextSafe - The wrapper of the GSAP context that owns the tweens.

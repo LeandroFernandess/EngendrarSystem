@@ -1,7 +1,7 @@
 """Contacts app configuration.
 
-Public contact form (RF-08), WhatsApp redirect (RF-09),
-e-mail notifications (RF-11).
+Public contact form , WhatsApp redirect ,
+e-mail notifications.
 """
 
 from django.apps import AppConfig

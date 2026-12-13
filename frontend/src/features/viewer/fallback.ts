@@ -1,6 +1,6 @@
 /**
  * Loading, fallback and disposal helpers for the 3D viewer.
- * Ported from PortfólioEngendrar/features/viewer/fallback.js (RF-03, RF-04).
+ * Ported from PortfólioEngendrar/features/viewer/fallback.js.
  */
 
 /** Updates the loading label of a viewer container (e.g. download progress). */
@@ -43,7 +43,7 @@ interface Disposable {
   dispose(): void;
 }
 
-/** Recursively disposes geometries, materials and textures (RF-04). */
+/** Recursively disposes geometries, materials and textures . */
 export function disposeObject(object: {
   traverse(callback: (child: unknown) => void): void;
 }): void {

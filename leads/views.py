@@ -1,7 +1,7 @@
 """Leads app views.
 
-Services API (RF-02), lead creation (RF-10) and the
-privacy policy content (RF-13).
+Services API , lead creation and the
+privacy policy content.
 """
 
 from pathlib import Path
@@ -72,7 +72,7 @@ def municipalities_list(request: HttpRequest, state: str) -> JsonResponse:
 
 @require_http_methods(["POST"])
 def lead_create(request: HttpRequest) -> HttpResponse:
-    """Handle POST /api/leads/: validate, then e-mail the team (RF-10, RF-11).
+    """Handle POST /api/leads/: validate, then e-mail the team.
 
     Nothing is stored: the e-mail is the record.
 
@@ -118,7 +118,7 @@ def lead_create(request: HttpRequest) -> HttpResponse:
 @require_GET
 @cache_page(300)
 def privacy_policy(request: HttpRequest) -> JsonResponse:
-    """Handle GET /api/privacy-policy/: the policy page content (RF-13).
+    """Handle GET /api/privacy-policy/: the policy page content.
 
     The Markdown file in ``docs/`` is the single source of the text; the
     response carries the published version stamp and the raw rendered HTML

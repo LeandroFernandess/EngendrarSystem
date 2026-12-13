@@ -4,7 +4,7 @@ import { loadModel } from "../features/viewer/model-loader";
 
 type LoaderShape = Parameters<typeof loadModel>[0];
 
-describe("loadModel (RF-03)", () => {
+describe("loadModel", () => {
   it("updates the loading text with progress percentages", async () => {
     const container = document.createElement("div");
     container.innerHTML =

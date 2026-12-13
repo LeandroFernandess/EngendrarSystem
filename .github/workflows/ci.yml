@@ -1,4 +1,4 @@
-# CI — Sprint 0 (RNF-11, RNF-13, RNF-16).
+# CI — Sprint 0.
 # The site has no database: the Django job needs only Python.
 name: CI
 
@@ -19,9 +19,9 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
       - name: ruff check
-        run: ruff check .
+        run: ruff check.
       - name: ruff format --check
-        run: ruff format --check .
+        run: ruff format --check.
       # Same engine and level as Pylance strict ([tool.pyright] in pyproject).
       # --pythonpath points at the runner's Python, where the stubs are installed.
       - name: pyright (strict)
@@ -31,7 +31,7 @@ jobs:
     name: Django (tests, coverage)
     runs-on: ubuntu-latest
     env:
-      # CI runs with DEBUG=False to enforce the production settings gate (RNF-13).
+      # CI runs with DEBUG=False to enforce the production settings gate.
       DEBUG: "False"
       SECRET_KEY: ci-dummy-secret-key
       ALLOWED_HOSTS: localhost,127.0.0.1
@@ -50,11 +50,11 @@ jobs:
       # DEBUG=False uses the manifest storage: the shell and the project catalog need it.
       - name: Collect static files
         run: python manage.py collectstatic --noinput
-      - name: Test suite (RNF-11)
+      - name: Test suite
         run: coverage run manage.py test
-      - name: Coverage >= 90% (RNF-11)
+      - name: Coverage >= 90%
         run: coverage report --fail-under=90
-      - name: Deployment check (RNF-05)
+      - name: Deployment check
         run: |-
           DEBUG=False \
           SECRET_KEY=$(python -c "import secrets; print(secrets.token_urlsafe(64))") \

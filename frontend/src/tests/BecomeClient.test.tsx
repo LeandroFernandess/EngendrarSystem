@@ -121,7 +121,7 @@ async function fillValidForm(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("checkbox", { name: /Li e concordo/ }));
 }
 
-describe("BecomeClient (RF-10)", () => {
+describe("BecomeClient", () => {
   it("tells below the trade name that the site keeps no copy of the data", async () => {
     renderPage();
     const cnpj = await screen.findByLabelText(/CNPJ/);
@@ -185,7 +185,7 @@ describe("BecomeClient (RF-10)", () => {
     });
   }, 15_000);
 
-  it("keeps the draft in sessionStorage while filling (RF-10, J1)", async () => {
+  it("keeps the draft in sessionStorage while filling (J1)", async () => {
     const user = userEvent.setup();
     renderPage();
     await user.type(
@@ -219,7 +219,7 @@ describe("BecomeClient (RF-10)", () => {
     expect(whatsapp).toHaveAttribute("rel", "noopener");
   });
 
-  it("keeps the header text, the step panel slot and the form link in the text column (RF-15)", () => {
+  it("keeps the header text, the step panel slot and the form link in the text column", () => {
     renderPage();
     const header = document.querySelector(".page-header--scene");
     expect(header).not.toBeNull();

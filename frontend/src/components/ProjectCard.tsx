@@ -2,13 +2,13 @@ import { Link } from "react-router";
 import type { ProjectSummary } from "../lib/projects";
 
 /**
- * Project card (RF-03): cover always visible, title, summary and a
+ * Project card: cover always visible, title, summary and a
  * "Ver detalhes" action. The 3D preview replaces the cover only after the
  * card enters the viewport (handled by ProjectPreviewLoader, which targets
  * `[data-card-model]` elements under the grid).
  *
  * Cards above the fold load their cover eagerly (the first card is the LCP
- * candidate and must not be lazy-loaded — RNF-03).
+ * candidate and must not be lazy-loaded — ).
  */
 export default function ProjectCard({
   project,

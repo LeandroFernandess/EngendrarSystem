@@ -1,4 +1,4 @@
-"""Security headers on every response (RNF-05).
+"""Security headers on every response.
 
 The CSP mode is baked into the settings at import time, so the mode
 variants run in subprocesses with the target environment (same pattern as
@@ -30,7 +30,7 @@ def run_with_env(env_extra: dict[str, str], args: list[str]) -> subprocess.Compl
 
 
 class SecurityHeaderTests(SimpleTestCase):
-    """Security headers on every kind of response (RNF-05, D-10)."""
+    """Security headers on every kind of response (D-10)."""
 
     def assert_headers(self, path: str):
         """Assert the security headers shared by every response."""

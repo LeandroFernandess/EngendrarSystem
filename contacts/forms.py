@@ -1,4 +1,4 @@
-"""Contact form with the exact rules of RF-08 (server is the source of truth).
+"""Contact form with the exact validation rules; the server is the source of truth.
 
 Error messages match the portfolio ``contact-validation.js`` contract in
 pt-BR; the honeypot field ``website`` is part of the form so the view can
@@ -11,7 +11,7 @@ from base import validators
 
 
 class ContactForm(forms.Form):
-    """Contract of ``POST /api/contact/`` (RF-08, section 7.5).
+    """Contract of ``POST /api/contact/``.
 
     The public page is ``/seja-cliente``; ``/contato`` redirects there. This
     endpoint remains for embedded forms and keeps the same server rules.
@@ -46,7 +46,7 @@ class ContactForm(forms.Form):
         return self.cleaned_data["email"].strip().lower()
 
     def clean_message(self) -> str:
-        """Trim the message and check it has 5 characters up to the RF-08 maximum."""
+        """Trim the message and check it has 5 characters up to the maximum."""
         message = self.cleaned_data["message"].strip()
         if not message or len(message) < 5 or len(message) > validators.CONTACT_MESSAGE_MAX:
             raise forms.ValidationError(

@@ -11,7 +11,7 @@ export const ASSEMBLY_INTRO: AssemblyStep = {
 };
 
 /**
- * The six steps of the assembly scene (RF-03), in the order the bracket is
+ * The six steps of the assembly scene , in the order the bracket is
  * built, exploded and documented.
  */
 export const ASSEMBLY_STEPS: readonly AssemblyStep[] = [

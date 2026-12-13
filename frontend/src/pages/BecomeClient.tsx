@@ -84,10 +84,10 @@ const REFERRALS: Array<[string, string]> = [
 const DRAFT_KEY = "lead-draft";
 
 /**
- * "Seja um cliente" page (RF-10): lead form with mirrored validation, IBGE
+ * "Seja um cliente" page: lead form with mirrored validation, IBGE
  * localities, a sessionStorage draft preserved when the visitor opens the
  * privacy policy, focus on the first invalid field and the WhatsApp CTA with
- * `origem=seja-cliente` (RF-09). The honeypot field `website` is hidden; bots
+ * `origem=seja-cliente` . The honeypot field `website` is hidden; bots
  * that fill it get the identical success without anything being sent.
  */
 export default function BecomeClient() {

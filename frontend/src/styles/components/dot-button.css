@@ -1,13 +1,13 @@
 /* =============================================================================
-   Round controls (RF-14): the numbered steps of the 2.5D scenes and the close
+   Round controls: the numbered steps of the 2.5D scenes and the close
    button of the project modal. The hover grows a circle from the center and
    the number (or the cross) takes the hover color; GSAP plays it
    (hooks/useHoverMotion) with the layers made by components/DotFace.tsx. The
    current step of a stepper has no hover. Without GSAP (no JavaScript, touch,
    reduced motion) the same state shows at once, with no turn.
 
-     --dot-fill      color of the circle on hover (default: fg)
-     --dot-fg-hover  glyph color on hover (default: bg)
+     --dot-fill color of the circle on hover (default: fg)
+     --dot-fg-hover glyph color on hover (default: bg)
    ========================================================================== */
 
 @layer components {

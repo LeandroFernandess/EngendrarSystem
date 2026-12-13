@@ -1,7 +1,7 @@
-"""Team e-mail for a lead (RF-10, RF-11): the e-mail is the only record.
+"""Team e-mail for a lead: the e-mail is the only record.
 
 The site has no database, so the e-mail carries every field of the form plus
-the consent stamp (policy version and time, RF-13). The view sends it
+the consent stamp (policy version and time). The view sends it
 synchronously and tells the visitor when the provider fails, so nothing is
 lost silently.
 """
@@ -59,7 +59,7 @@ def lead_context(data: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def build_lead_email(data: Mapping[str, Any], *, received_at: datetime) -> EmailMultiAlternatives:
-    """Build the text+HTML lead e-mail (RF-11).
+    """Build the text+HTML lead e-mail.
 
     Args:
         data: ``LeadForm.cleaned_data``.
@@ -91,7 +91,7 @@ def build_lead_email(data: Mapping[str, Any], *, received_at: datetime) -> Email
 
 
 def send_lead_email(data: Mapping[str, Any], *, received_at: datetime) -> bool:
-    """Send the lead e-mail to the team (RF-11).
+    """Send the lead e-mail to the team.
 
     Args:
         data: ``LeadForm.cleaned_data``.

@@ -1,6 +1,6 @@
 /**
  * Visibility-aware render loop and teardown for the viewer.
- * Ported from PortfólioEngendrar/features/viewer/lifecycle.js (RF-03, RF-04):
+ * Ported from PortfólioEngendrar/features/viewer/lifecycle.js:
  * the loop pauses when the container leaves the viewport and disposes
  * renderer/context/canvas completely.
  */
@@ -17,8 +17,8 @@ export interface ViewerLoop {
 
 /**
  * Creates the render loop: it only draws while the container is visible, with a
- * full teardown of renderer, context and canvas on dispose (RF-03, RF-04).
- * A paused loop schedules no frame at all (RF-04: no preview of a card keeps
+ * full teardown of renderer, context and canvas on dispose.
+ * A paused loop schedules no frame at all (: no preview of a card keeps
  * a `requestAnimationFrame` while the modal is open), and the visibility
  * observer cannot wake it. When the browser takes the WebGL context away
  * (`webglcontextlost`) the loop tears itself down, so no empty `<canvas>`

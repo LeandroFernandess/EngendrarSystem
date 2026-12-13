@@ -1,4 +1,4 @@
-"""Shared e-mail helpers for the team notifications (RF-11)."""
+"""Shared e-mail helpers for the team notifications."""
 
 import logging
 import re
@@ -20,18 +20,18 @@ _SUBJECT_STRIP_RE = re.compile(r"[\x00-\x1f\x7f\r\n\t]+")
 
 
 def sanitize_subject(subject: str) -> str:
-    """Strip control characters/line breaks (header injection) and truncate (RF-11)."""
+    """Strip control characters/line breaks (header injection) and truncate."""
     cleaned = _SUBJECT_STRIP_RE.sub(" ", subject).strip()
     return cleaned[:SUBJECT_MAX_LENGTH]
 
 
 def sent_at_display(created_at: datetime) -> str:
-    """Format a timestamp in America/Sao_Paulo for the e-mail body (RF-11)."""
+    """Format a timestamp in America/Sao_Paulo for the e-mail body."""
     return localtime(created_at).strftime("%d/%m/%Y às %H:%M")
 
 
 def format_phone_for_display(digits: str) -> str:
-    """Format a 10/11-digit phone number for the e-mail body (RF-08)."""
+    """Format a 10/11-digit phone number for the e-mail body."""
     d = re.sub(r"\D", "", digits or "")[:11]
     if len(d) == 11:
         return f"({d[0:2]}) {d[2:3]} {d[3:7]}-{d[7:11]}"
@@ -88,7 +88,7 @@ def send_notification(build: Callable[[], EmailMultiAlternatives], logger: loggi
 
 
 def backend_delivers() -> bool:
-    """Tell whether the configured e-mail backend actually sends messages (RF-11, D-20).
+    """Tell whether the configured e-mail backend actually sends messages (D-20).
 
     The ``console`` and ``dummy`` backends accept a message without error but
     never deliver it, so a notification sent through them must stay pending.

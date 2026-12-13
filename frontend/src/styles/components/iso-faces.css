@@ -1,7 +1,7 @@
 /* =============================================================================
    Isometric faces: the face classes of the 2.5D scenes (assembly scene and
    partnership scene) and the isometric grid. Thick ink outline and light
-   faces shaded per side. Tokens only (RNF-02).
+   faces shaded per side. Tokens only.
    ========================================================================== */
 
 @layer components {

@@ -1,4 +1,4 @@
-"""GET /api/whatsapp/ — every RF-09 acceptance criterion."""
+"""GET /api/whatsapp/ — every acceptance criterion."""
 
 from urllib.parse import parse_qs, urlparse
 
@@ -9,7 +9,7 @@ VALID_NUMBER = "+55 (31) 0000-0000"
 
 @override_settings(WHATSAPP_NUMBER=VALID_NUMBER)
 class WhatsappRedirectTests(SimpleTestCase):
-    """GET /api/whatsapp/: every RF-09 acceptance criterion."""
+    """GET /api/whatsapp/: every acceptance criterion."""
 
     def test_contato_redirects_to_wa_me_with_no_store(self):
         """origem=contato redirects to wa.me without caching."""

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Sprint 10 (RF-02, RF-03, RF-14, RF-15): hero photo, assembly on /projetos,
+ * Sprint 10: hero photo, assembly on /projetos,
  * partnership scene, hover and route transition, with and without reduced
  * motion, touch and the lab INP.
  */
@@ -49,7 +49,7 @@ function matrixScale(transform: string): { x: number; y: number } {
   return { x: parts[0], y: parts[3] };
 }
 
-test.describe("hero com foto (RF-02)", () => {
+test.describe("hero com foto", () => {
   test("só a rota / carrega os preloads do hero, um por recorte; todas levam os dados", async ({
     request,
   }) => {
@@ -249,7 +249,7 @@ test.describe("hero com foto (RF-02)", () => {
   }
 });
 
-test.describe("montagem 2.5D em /projetos (RF-03)", () => {
+test.describe("montagem 2.5D em /projetos", () => {
   test("fica no cabeçalho, à direita do texto, com etapas, ações e painel na coluna do texto", async ({
     page,
   }) => {
@@ -333,7 +333,7 @@ test.describe("montagem 2.5D em /projetos (RF-03)", () => {
   });
 });
 
-test.describe("cena da parceria em /seja-cliente (RF-15)", () => {
+test.describe("cena da parceria em /seja-cliente", () => {
   test("fica à direita do texto, com legenda e controles acima do card (1280px)", async ({
     page,
   }) => {
@@ -474,7 +474,7 @@ test.describe("cena da parceria em /seja-cliente (RF-15)", () => {
   });
 });
 
-test.describe("hover dos botões (RF-14)", () => {
+test.describe("hover dos botões", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
   test("o preenchimento entra pelo lado do cursor e o rótulo troca de cor", async ({
@@ -591,7 +591,7 @@ test.describe("hover dos botões (RF-14)", () => {
   });
 });
 
-test.describe("hover não gruda em tela de toque (RF-14)", () => {
+test.describe("hover não gruda em tela de toque", () => {
   test.use({
     hasTouch: true,
     isMobile: true,
@@ -621,7 +621,7 @@ test.describe("hover não gruda em tela de toque (RF-14)", () => {
   });
 });
 
-test.describe("transição de rota (RF-14, RF-01)", () => {
+test.describe("transição de rota", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
   test("o primeiro carregamento nunca anima a página", async ({ page }) => {
@@ -748,7 +748,7 @@ test.describe("transição de rota (RF-14, RF-01)", () => {
   });
 });
 
-test.describe("INP de laboratório com CPU 4× (RNF-03)", () => {
+test.describe("INP de laboratório com CPU 4×", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
   test("nenhuma interação de hover, clique, etapa ou navegação passa de 200 ms", async ({
@@ -809,7 +809,7 @@ test.describe("INP de laboratório com CPU 4× (RNF-03)", () => {
   });
 });
 
-test.describe("teclado, zoom e reflow nas três páginas alteradas (RNF-04)", () => {
+test.describe("teclado, zoom e reflow nas três páginas alteradas", () => {
   test("Tab percorre o stepper e os controles da cena e Enter troca de etapa", async ({
     page,
   }) => {

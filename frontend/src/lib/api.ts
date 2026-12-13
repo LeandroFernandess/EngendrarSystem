@@ -1,5 +1,5 @@
 /**
- * API client for the SPA forms (section 7.5, RF-08, RNF-05).
+ * API client for the SPA forms.
  *
  * CSRF: the SPA calls `GET /api/csrf/` once (204 + `csrftoken` cookie) and
  * sends the token in `X-CSRFToken` — the documented Django AJAX pattern.
@@ -17,7 +17,7 @@ let csrfToken: string | null = null;
 /** Reads a cookie from `document.cookie`; returns null when it is not set. */
 function readCookie(name: string): string | null {
   const match = document.cookie
-    .split("; ")
+    .split(";")
     .find((entry) => entry.startsWith(`${name}=`));
   return match ? decodeURIComponent(match.slice(name.length + 1)) : null;
 }

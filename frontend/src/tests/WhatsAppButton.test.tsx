@@ -3,8 +3,8 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import Layout from "../app/Layout";
 
-/** Floating WhatsApp button, global in the layout (RF-01, RF-09). */
-describe("WhatsAppButton (RF-01)", () => {
+/** Floating WhatsApp button, global in the layout . */
+describe("WhatsAppButton", () => {
   it("renders on every route with the server-side redirect and no number", () => {
     render(
       <MemoryRouter initialEntries={["/"]}>

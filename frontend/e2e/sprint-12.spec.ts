@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /**
- * Sprint 12 (RF-03, RF-14, RNF-11): the hover leaves no trace of the resting
+ * Sprint 12: the hover leaves no trace of the resting
  * state (boxes and pixels, every variant, also on dark and accent bands) and
  * the assembly of /projetos has no centerline and ends on its drawing sheet.
  */
@@ -231,7 +231,7 @@ function geometry(button: Locator) {
   });
 }
 
-test.describe("hover sem resíduo do estado de repouso (RF-14, RNF-11)", () => {
+test.describe("hover sem resíduo do estado de repouso", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   for (const { route, minimum } of ROUTES) {
@@ -316,7 +316,7 @@ test.describe("hover sem resíduo do estado de repouso (RF-14, RNF-11)", () => {
         if (Math.abs(rest.textTop) > 0.5)
           problems.push(`${label}: texto não voltou à janela`);
       }
-      console.log(`${route}: ${tested} botões\n  ${log.join("\n  ")}`);
+      console.log(`${route}: ${tested} botões\n ${log.join("\n ")}`);
       expect(
         tested,
         `${route}: botões testados ${tested}, esperados ≥ ${minimum}`,
@@ -351,7 +351,7 @@ test.describe("hover sem resíduo do estado de repouso (RF-14, RNF-11)", () => {
   });
 });
 
-test.describe("montagem sem linha de centro (RF-03, RNF-11)", () => {
+test.describe("montagem sem linha de centro", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
   test("na etapa 5 a vista explodida numera os seis itens com nome e quantidade, e a etapa 6 mostra a folha", async ({
@@ -385,7 +385,7 @@ test.describe("montagem sem linha de centro (RF-03, RNF-11)", () => {
   });
 });
 
-test.describe("INP de laboratório de Início → projeto e do hover (RNF-03)", () => {
+test.describe("INP de laboratório de Início → projeto e do hover", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
   test("tocar num projeto de Início até o modal completo e passar o mouse nos botões passam ≤ 200 ms com CPU 4×", async ({

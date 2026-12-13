@@ -1,7 +1,7 @@
 # Política de Privacidade
 
 > **Status:** rascunho v1.1 para revisão técnica e jurídica (DP-08). Revisão de 2026-12-11: os pontos `[VALIDAR]` foram conferidos contra o código desta versão; o que depende de análise jurídica ou de confirmação da operação continua marcado. Os campos `[PREENCHER]` seguem pendentes. Não publicar antes da revisão jurídica e do preenchimento.
-> **Fonte da página:** `/politica-de-privacidade` (RF-13). Só o texto entre a linha horizontal abaixo e a marcação `FIM DO CONTEÚDO PÚBLICO` é servido por `/api/privacy-policy/`; o apêndice interno não é publicado.
+> **Fonte da página:** `/politica-de-privacidade`. Só o texto entre a linha horizontal abaixo e a marcação `FIM DO CONTEÚDO PÚBLICO` é servido por `/api/privacy-policy/`; o apêndice interno não é publicado.
 > **Liberação:** esta versão descreve o site sem publicidade, como ele está hoje. A redação sobre Meta Pixel e consentimento de publicidade só deve ser publicada quando o mecanismo e o rastreamento estiverem implementados e testados. Atualizar `PRIVACY_POLICY_VERSION` na publicação.
 
 ---

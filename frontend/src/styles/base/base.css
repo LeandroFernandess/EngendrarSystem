@@ -39,7 +39,7 @@
     text-wrap: balance;
   }
 
-  /* --- Cursor (RF-14) -----------------------------------------------------------
+  /* --- Cursor -----------------------------------------------------------
      The Tailwind 4 reset sets `cursor: default` on buttons, so every control
      that can be clicked says so here, and a disabled one says it cannot.
      Component rules (like the "progress" of a sending button) come later in
@@ -79,7 +79,7 @@
     touch-action: manipulation;
   }
 
-  /* --- Reduced motion (RF-02, RNF-04) --------------------------------------
+  /* --- Reduced motion --------------------------------------
      With reduced motion, nothing is animated. */
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -95,7 +95,7 @@
     }
   }
 
-  /* --- Focus (section 8.3, RNF-04) ------------------------------------------
+  /* --- Focus ---------------------------------------------------------
      Single focus outline for every control: 2 px solid with 2 px offset,
      contrast >= 7.25:1 in the worst case. */
   :focus-visible {
@@ -103,7 +103,7 @@
     outline-offset: 2px;
   }
 
-  /* <main> receives programmatic focus on route change (RF-01); the visible
+  /* <main> receives programmatic focus on route change ; the visible
      outline stays on the "Pular para o conteúdo" link. */
   #conteudo:focus {
     outline: none;

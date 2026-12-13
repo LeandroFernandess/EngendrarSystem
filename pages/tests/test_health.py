@@ -1,10 +1,10 @@
-"""Health endpoint behaviour (RNF-14)."""
+"""Health endpoint behaviour."""
 
 from django.test import SimpleTestCase
 
 
 class HealthEndpointTests(SimpleTestCase):
-    """GET /health/ (RNF-14)."""
+    """GET /health/."""
 
     def test_health_returns_200(self):
         """Health answers 200 with the ok status."""

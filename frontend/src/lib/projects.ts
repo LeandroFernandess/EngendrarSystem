@@ -1,5 +1,5 @@
 /**
- * Typed client for the projects read API (RF-03, RF-04, section 7.5).
+ * Typed client for the projects read API.
  */
 
 export interface CoverImage {

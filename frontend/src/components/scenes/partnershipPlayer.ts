@@ -131,7 +131,7 @@ export function playStep(root: Element, n: number): gsap.core.Timeline {
 }
 
 /**
- * Drives the partnership scene (RF-15) with the shared scene player: the four
+ * Drives the partnership scene with the shared scene player: the four
  * steps, the autoplay and its pauses.
  *
  * @param root - The scene element holding the drawing.

@@ -1,4 +1,4 @@
-"""System-check warnings for incoherent e-mail settings (RF-11, RNF-05)."""
+"""System-check warnings for incoherent e-mail settings."""
 
 from django.core.checks import CheckMessage
 from django.test import SimpleTestCase, override_settings

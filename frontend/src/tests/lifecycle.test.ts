@@ -27,7 +27,7 @@ class MockIntersectionObserver {
 
 type LoopDeps = Parameters<typeof createViewerLoop>[0];
 
-describe("createViewerLoop (RF-03, RF-04)", () => {
+describe("createViewerLoop", () => {
   let rafCallbacks: FrameRequestCallback[];
   let cancelledIds: number[];
 
@@ -112,7 +112,7 @@ describe("createViewerLoop (RF-03, RF-04)", () => {
     expect(loop.isDisposed()).toBe(false);
   });
 
-  it("a paused loop schedules no frame at all and the observer does not wake it (RF-04)", () => {
+  it("a paused loop schedules no frame at all and the observer does not wake it", () => {
     const deps = makeDependencies();
     const loop = createViewerLoop(deps);
     loop.start();
@@ -151,7 +151,7 @@ describe("createViewerLoop (RF-03, RF-04)", () => {
     expect(rafCallbacks).toHaveLength(scheduled);
   });
 
-  it("tells the owner when the WebGL context is lost and tears down (RF-04)", () => {
+  it("tells the owner when the WebGL context is lost and tears down", () => {
     const deps = makeDependencies();
     const onContextLost = vi.fn();
     const loop = createViewerLoop({ ...deps, onContextLost });

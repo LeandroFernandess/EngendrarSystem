@@ -13,7 +13,7 @@ function renderHeader(route: string) {
   );
 }
 
-describe("Header (RF-01)", () => {
+describe("Header", () => {
   it("renders the three nav items in the defined order (no Contato)", () => {
     renderHeader("/");
     const labels = NAV_ITEMS.map((item) => item.label);

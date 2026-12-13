@@ -1,4 +1,4 @@
-"""Public shell views (RF-01): SPA shell with per-route SEO, 404 and health."""
+"""Public shell views: SPA shell with per-route SEO, 404 and health."""
 
 from urllib.parse import urljoin
 
@@ -20,7 +20,7 @@ def _first_published_cover() -> dict[str, str | int] | None:
     """Find the first cover of the catalog, for the LCP preload on /projetos.
 
     The shell already knows the image, so the browser discovers it before the
-    React data fetch (RNF-03, D-13).
+    React data fetch (D-13).
 
     Returns:
         ``{"url", "width", "height"}``, or None with an empty catalog.
@@ -87,7 +87,7 @@ def spa_shell(request: HttpRequest, route: str, slug: str | None = None) -> Http
 
 
 def spa_not_found(request: HttpRequest, exception: Exception | None = None) -> HttpResponse:
-    """Handle 404: render the SPA shell with HTTP 404 and noindex (RF-01, RNF-09).
+    """Handle 404: render the SPA shell with HTTP 404 and noindex.
 
     Args:
         request: The incoming request.
@@ -114,7 +114,7 @@ def spa_not_found(request: HttpRequest, exception: Exception | None = None) -> H
 
 
 def spa_project_detail(request: HttpRequest, slug: str) -> HttpResponse:
-    """Render the SPA shell for /projetos/{slug} (RF-04, section 7.5).
+    """Render the SPA shell for /projetos/{slug}.
 
     Args:
         request: The incoming request.
@@ -130,7 +130,7 @@ def spa_project_detail(request: HttpRequest, slug: str) -> HttpResponse:
 
 
 def robots_txt(request: HttpRequest) -> HttpResponse:
-    """Serve robots.txt: block /api/, point to the sitemap (RNF-09)."""
+    """Serve robots.txt: block /api/, point to the sitemap."""
     lines = [
         "User-agent: *",
         "Disallow: /api/",
@@ -142,7 +142,7 @@ def robots_txt(request: HttpRequest) -> HttpResponse:
 
 @never_cache
 def health(request: HttpRequest) -> JsonResponse:
-    """Report that the application answers (RNF-14).
+    """Report that the application answers.
 
     The site has no database, so there is no dependency to check. Exempt from
     the HTTPS redirect via ``SECURE_REDIRECT_EXEMPT``.

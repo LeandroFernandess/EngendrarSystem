@@ -1,8 +1,8 @@
-"""Request-body helpers for the write APIs (RNF-05, section 7.5).
+"""Request-body helpers for the write APIs.
 
 The public APIs must reject bodies above 16 KiB **before** parsing, reject
 wrong content types and tolerate streaming (chunked) uploads. Errors use the
-standard JSON contract of section 7.5.
+standard JSON contract.
 """
 
 import json
@@ -17,7 +17,7 @@ MAX_BODY_BYTES = 16 * 1024
 def json_error(
     status: int, message: str, fields: Mapping[str, Sequence[object]] | None = None
 ) -> HttpResponse:
-    """Build the standard error body ``{"error": ..., "fields": {...}}`` (section 7.5).
+    """Build the standard error body ``{"error": ..., "fields": {...}}``.
 
     Args:
         status: HTTP status code of the response.

@@ -16,7 +16,7 @@
     @apply max-w-3xl font-display text-[2.6rem] font-bold leading-[1.04] sm:text-5xl lg:text-6xl;
   }
 
-  /* --- With a scene (RF-03, RF-15) ----------------------------------------------------
+  /* --- With a scene ----------------------------------------------------
      Text on the left, scene on the right from 1024 px, the text centered on
      the height of the scene; the scene follows the text below that. The
      optional extra block (the step panel of the partnership scene) sits under

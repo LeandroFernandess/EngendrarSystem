@@ -63,7 +63,7 @@ function noopViewer(): ViewerHandle {
   };
 }
 
-describe("ProjectPreviewLoader (RF-03)", () => {
+describe("ProjectPreviewLoader", () => {
   beforeEach(() => {
     MockIntersectionObserver.instances = [];
     vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
@@ -177,7 +177,7 @@ describe("ProjectPreviewLoader (RF-03)", () => {
     expect(card.dataset.viewerStatus).toBe("failed");
   });
 
-  it("holds GLB downloads until release() (RNF-03)", () => {
+  it("holds GLB downloads until release()", () => {
     const root = document.createElement("div");
     const card = makeCard(1);
     root.appendChild(card);
@@ -195,7 +195,7 @@ describe("ProjectPreviewLoader (RF-03)", () => {
     expect(factory).toHaveBeenCalledTimes(1);
   });
 
-  it("starts no load while paused, and starts the queue when resumed (RF-04)", () => {
+  it("starts no load while paused, and starts the queue when resumed", () => {
     const root = document.createElement("div");
     const cards = [1, 2].map(makeCard);
     cards.forEach((card) => root.appendChild(card));

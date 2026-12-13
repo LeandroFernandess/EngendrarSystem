@@ -1,4 +1,4 @@
-"""POST /api/leads/ — every RF-10 acceptance criterion (RNF-05, RNF-07)."""
+"""POST /api/leads/ — every acceptance criterion."""
 
 import json
 from collections.abc import Mapping
@@ -60,7 +60,7 @@ class LeadApiBase(SimpleTestCase):
 
 
 class LeadApiTests(LeadApiBase):
-    """POST /api/leads/: every RF-10 acceptance criterion."""
+    """POST /api/leads/: every acceptance criterion."""
 
     def test_valid_lead_with_numeric_cnpj_is_emailed(self):
         """A valid lead with a numeric CNPJ goes to the team by e-mail."""

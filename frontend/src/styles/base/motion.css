@@ -4,7 +4,7 @@
    ========================================================================== */
 
 @layer components {
-  /* --- Hero entrance (RF-02) ------------------------------------------------
+  /* --- Hero entrance ------------------------------------------------
      The single orchestrated animation moment: the hero content rises in, one
      child after the other. The hero image is never animated (LCP candidate). */
   @keyframes hero-in {

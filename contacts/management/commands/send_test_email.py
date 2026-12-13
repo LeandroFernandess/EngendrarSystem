@@ -1,4 +1,4 @@
-"""Send a test e-mail through the configured backend to one recipient (RF-11).
+"""Send a test e-mail through the configured backend to one recipient.
 
 Used to confirm the real delivery (D-20)::
 
@@ -46,7 +46,7 @@ class Command(BaseCommand):
 
     help = (
         "Envia um e-mail de teste ao destinatário informado usando o backend "
-        "e os templates reais de notificação (RF-11)."
+        "e os templates reais de notificação."
     )
 
     def add_arguments(self, parser: CommandParser) -> None:

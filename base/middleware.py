@@ -1,4 +1,4 @@
-"""Project security middleware (RNF-05)."""
+"""Project security middleware."""
 
 from collections.abc import Callable
 
@@ -11,7 +11,7 @@ PERMISSIONS_POLICY = (
 
 
 class PermissionsPolicyMiddleware:
-    """Adds ``Permissions-Policy`` to every response (RNF-05)."""
+    """Adds ``Permissions-Policy`` to every response."""
 
     def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
         """Keep the next handler of the middleware chain.

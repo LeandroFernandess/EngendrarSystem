@@ -1,5 +1,5 @@
 /* =============================================================================
-   Forms (RF-10): fields, choices, the city combobox, field messages and the
+   Forms: fields, choices, the city combobox, field messages and the
    form status. The lead form is the only form of the site.
    ========================================================================== */
 
@@ -251,7 +251,7 @@
 
   /* --- Field errors -------------------------------------------------------------
      Appear once they stop being empty (response to submit), with icon + text
-     (PRD 8.3: never color alone). The masked icon inherits the color. */
+     (never color alone). The masked icon inherits the color. */
   .field-error {
     color: var(--color-danger);
     font-size: 0.8125rem;

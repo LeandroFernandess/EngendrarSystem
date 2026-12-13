@@ -90,9 +90,9 @@ const EMPTY_STATE = (
 );
 
 /**
- * Projects listing (RF-03) with lazy 3D previews (concurrency 2, rootMargin
+ * Projects listing with lazy 3D previews (concurrency 2, rootMargin
  * 160 px, pause outside the viewport and with a hidden tab) and the detail
- * modal driven by the /projetos/:slug URL (RF-04). The modal stays mounted
+ * modal driven by the /projetos/:slug URL . The modal stays mounted
  * while it plays its exit, after the route has left the project (Esc, the
  * cross, the backdrop or "back"); a page opened straight on a project shows
  * it at once, without the first-paint transition.
@@ -177,7 +177,7 @@ export default function Projects() {
   /**
    * Closes the modal and puts the focus back on the card that opened it. A
    * modal opened from another page ("Início") has no such card: the focus goes
-   * to the first card, which also brings the grid into view (RF-04).
+   * to the first card, which also brings the grid into view.
    */
   const closeModal = useCallback(() => {
     const target =

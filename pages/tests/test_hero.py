@@ -1,4 +1,4 @@
-"""Hero image in the home shell: preloads, JSON data and the image script (RF-02, D-17)."""
+"""Hero image in the home shell: preloads, JSON data and the image script (D-17)."""
 
 import importlib.util
 import io
@@ -44,7 +44,7 @@ def _load_script() -> ModuleType:
 
 @override_settings(STORAGES=PLAIN_STATIC)
 class HeroShellTests(SimpleTestCase):
-    """Preloads and JSON data of the home shell (RF-02)."""
+    """Preloads and JSON data of the home shell."""
 
     def test_home_preloads_one_avif_image_per_crop_with_media(self):
         """The home shell preloads the mobile and desktop crops, each with its media."""
@@ -98,7 +98,7 @@ class HeroShellTests(SimpleTestCase):
 
 
 class HeroFilesTests(SimpleTestCase):
-    """Weight and consistency of the generated variants (RF-02, RNF-03)."""
+    """Weight and consistency of the generated variants."""
 
     def test_every_variant_exists_and_fits_the_weight_limit(self):
         """Each variant is at most 150 KiB; the 720 px mobile crop at most 70 KiB."""
@@ -132,7 +132,7 @@ class HeroFilesTests(SimpleTestCase):
 
 
 class BuildHeroImagesScriptTests(SimpleTestCase):
-    """The image script crops, encodes and enforces the weight limits (RF-02)."""
+    """The image script crops, encodes and enforces the weight limits."""
 
     def setUp(self):
         """Load the script and make a small synthetic photo."""

@@ -1,4 +1,4 @@
-"""Contact e-mail (RF-11): sanitized subject, escaped HTML and failures."""
+"""Contact e-mail: sanitized subject, escaped HTML and failures."""
 
 import contextlib
 import io

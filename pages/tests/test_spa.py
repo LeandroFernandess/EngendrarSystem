@@ -1,4 +1,4 @@
-"""SPA shell routes, per-route SEO and 404 behaviour (RF-01, RNF-09)."""
+"""SPA shell routes, per-route SEO and 404 behaviour."""
 
 from django.conf import settings
 from django.test import SimpleTestCase
@@ -16,7 +16,7 @@ ROUTES = {
 
 
 class SpaShellSeoTests(SimpleTestCase):
-    """SPA shell routes with per-route SEO and 404 (RF-01, RNF-09)."""
+    """SPA shell routes with per-route SEO and 404."""
 
     def test_each_public_route_serves_seo_metadata(self):
         """Each public route serves SEO metadata."""
@@ -40,7 +40,7 @@ class SpaShellSeoTests(SimpleTestCase):
         self.assertContains(response, f'rel="canonical" href="{SITE_URL}/projetos/{slug}"')
 
     def test_projects_shell_preloads_the_first_cover(self):
-        """/projetos preloads the first cover of the catalog (RNF-03)."""
+        """/projetos preloads the first cover of the catalog."""
         response = self.client.get("/projetos")
         stem = load_catalog()[0]["cover"]["file"].rsplit(".", 1)[0]
         self.assertContains(response, f"/static/projects/{stem}.")

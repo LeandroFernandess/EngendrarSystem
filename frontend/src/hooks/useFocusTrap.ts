@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import type { RefObject } from "react";
 
 /**
- * Traps the focus of a dialog (RF-04, RNF-04): keeps Tab/Shift+Tab inside the
+ * Traps the focus of a dialog: keeps Tab/Shift+Tab inside the
  * container while `active`, and closes it on Escape.
  */
 export function useFocusTrap(

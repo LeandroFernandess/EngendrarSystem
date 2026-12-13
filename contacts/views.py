@@ -1,10 +1,10 @@
-"""Write APIs: /api/csrf/, /api/contact/ (RF-08) and /api/whatsapp/ (RF-09).
+"""Write APIs: /api/csrf/, /api/contact/ and /api/whatsapp/.
 
-Standard responses of section 7.5: 201 created, 400 field errors, 403 CSRF,
+Standard responses: 201 created, 400 field errors, 403 CSRF,
 405 wrong method, 413 body > 16 KiB, 415 wrong content type, 429 rate limit
 with Retry-After, 503 when the e-mail could not be sent. Nothing is stored:
 the e-mail is the record. The honeypot returns the identical success body
-without sending anything (RF-08).
+without sending anything.
 """
 
 import re
@@ -43,13 +43,13 @@ WHATSAPP_MESSAGES = {
 @require_GET
 @ensure_csrf_cookie
 def csrf_token(request: HttpRequest) -> HttpResponse:
-    """Handle GET /api/csrf/: answer 204 with the csrftoken cookie (section 7.5)."""
+    """Handle GET /api/csrf/: answer 204 with the csrftoken cookie."""
     return HttpResponse(status=204)
 
 
 @require_http_methods(["POST"])
 def contact_create(request: HttpRequest) -> HttpResponse:
-    """Handle POST /api/contact/: validate, then e-mail the team (RF-08, RF-11)."""
+    """Handle POST /api/contact/: validate, then e-mail the team."""
     data, error_response = parse_json_body(request)
     if error_response is not None:
         return error_response
@@ -84,7 +84,7 @@ def contact_create(request: HttpRequest) -> HttpResponse:
 @csrf_exempt
 @require_http_methods(["GET", "HEAD"])
 def whatsapp_redirect(request: HttpRequest) -> HttpResponse:
-    """Handle GET /api/whatsapp/?origem=: redirect to wa.me; no number in HTML (RF-09)."""
+    """Handle GET /api/whatsapp/?origem=: redirect to wa.me; no number in HTML."""
     digits = re.sub(r"\D+", "", settings.WHATSAPP_NUMBER)
     if not (WHATSAPP_MIN_DIGITS <= len(digits) <= WHATSAPP_MAX_DIGITS):
         return JsonResponse({"error": "Serviço temporariamente indisponível."}, status=500)

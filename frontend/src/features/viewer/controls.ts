@@ -1,6 +1,6 @@
 /**
  * OrbitControls creation and reduced-motion synchronization.
- * Ported from PortfólioEngendrar/features/viewer/controls.js (RF-03, RNF-04).
+ * Ported from PortfólioEngendrar/features/viewer/controls.js.
  */
 import type { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { PerspectiveCamera, WebGLRenderer } from "three";
@@ -14,7 +14,7 @@ export interface ControlsBundle {
 
 /**
  * Creates the orbit controls of a viewer and keeps auto-rotation in sync with
- * the reduced-motion preference (RF-03, RNF-04).
+ * the reduced-motion preference.
  *
  * @param OrbitControlsCtor - OrbitControls class, loaded lazily by the caller.
  * @param interactive - False for card previews: no zoom or pan, only rotation.

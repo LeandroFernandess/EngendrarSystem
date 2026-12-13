@@ -3,10 +3,10 @@ import BrandLockup from "./BrandLockup";
 import DotFace from "./DotFace";
 
 /**
- * Global footer (RF-01): company registration data, matrix/coverage note
+ * Global footer: company registration data, matrix/coverage note
  * (DP-17), privacy policy and portfolio LinkedIn link. White version of the
  * official symbol on the dark band. The two links have the same hover as the
- * rest of the site (RF-14): the privacy link draws an accent underline from
+ * rest of the site: the privacy link draws an accent underline from
  * the side of the cursor, like the header links, and the LinkedIn button
  * fills a light circle from the center, like the other round controls.
  */

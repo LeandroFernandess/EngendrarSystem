@@ -9,9 +9,9 @@ import { routeFromLegacyHash } from "../lib/legacyAnchors";
 import { NEW_TAB_NOTE_ID } from "../lib/whatsapp";
 
 /**
- * Global layout (RF-01): skip link, fixed header, <main> focus target and
+ * Global layout: skip link, fixed header, <main> focus target and
  * footer. Redirects legacy portfolio anchors, runs the animated route
- * transition (RF-14) and moves focus to <main> on route changes (not on the
+ * transition and moves focus to <main> on route changes (not on the
  * initial load, so the first Tab reaches the skip link).
  */
 export default function Layout() {

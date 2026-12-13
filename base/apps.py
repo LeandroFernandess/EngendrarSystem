@@ -12,5 +12,5 @@ class BaseConfig(AppConfig):
     verbose_name = "Base"
 
     def ready(self) -> None:
-        """Register the e-mail system checks (RF-11, D-20)."""
+        """Register the e-mail system checks (D-20)."""
         import_module("base.checks")

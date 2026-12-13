@@ -16,7 +16,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("Home (RF-02)", () => {
+describe("Home", () => {
   it("renders the seven sections in the defined order", () => {
     renderHome();
     const h1 = screen.getByRole("heading", { level: 1 });

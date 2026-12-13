@@ -1,4 +1,4 @@
-"""parse_json_body behaviour (RNF-05): 16 KiB budget, 415/413/400."""
+"""parse_json_body behaviour: 16 KiB budget, 415/413/400."""
 
 from io import BytesIO
 from typing import Any
@@ -12,7 +12,7 @@ CONTACT_URL = "/api/contact/"
 
 
 class ParseJsonBodyTests(SimpleTestCase):
-    """parse_json_body: 16 KiB budget, content type and JSON errors (RNF-05)."""
+    """parse_json_body: 16 KiB budget, content type and JSON errors."""
 
     def setUp(self):
         """Create the request factory for the raw bodies."""

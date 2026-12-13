@@ -28,13 +28,13 @@
     }
   }
 
-  /* --- Main region (RF-01) ---------------------------------------------------------------
+  /* --- Main region ---------------------------------------------------------------
      Starts below the fixed header and fills at least one screen. */
   .site-main {
     @apply min-h-[calc(100vh-var(--spacing-header))] pt-[var(--spacing-header)];
   }
 
-  /* --- Route transition (RF-14) ---------------------------------------------------------
+  /* --- Route transition ---------------------------------------------------------
      The body wraps <main> and the floating button. During a route change GSAP
      fades the sections of <main> and moves them a few pixels; the clip keeps
      that movement from widening the page. */

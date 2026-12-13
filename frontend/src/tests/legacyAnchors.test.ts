@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LEGACY_HASH_ROUTES, routeFromLegacyHash } from "../lib/legacyAnchors";
 
-describe("routeFromLegacyHash (RF-01)", () => {
+describe("routeFromLegacyHash", () => {
   it("maps every legacy portfolio anchor to the equivalent route", () => {
     expect(routeFromLegacyHash("#contact")).toBe("/seja-cliente");
     expect(routeFromLegacyHash("#contato")).toBe("/seja-cliente");
@@ -13,7 +13,7 @@ describe("routeFromLegacyHash (RF-01)", () => {
     expect(routeFromLegacyHash("#servicos")).toBe("/");
   });
 
-  it("covers exactly the anchors required by the PRD", () => {
+  it("covers exactly the expected anchors", () => {
     expect(Object.keys(LEGACY_HASH_ROUTES).sort()).toEqual(
       [
         "#about",

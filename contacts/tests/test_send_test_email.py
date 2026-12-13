@@ -1,4 +1,4 @@
-"""The send_test_email command: delivery check of the configured backend (RF-11, RNF-13)."""
+"""The send_test_email command: delivery check of the configured backend."""
 
 import io
 import logging

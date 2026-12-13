@@ -7,7 +7,7 @@ export const VISIBLE_THRESHOLDS = [0, 0.1, 0.25, VISIBLE_RATIO, 0.75, 1];
 /**
  * Tells whether an observer report counts as "the scene is on screen": at
  * least half of it shows, or it shows over half of the screen when it is
- * taller than the screen (RF-03, RF-15 autoplay).
+ * taller than the screen (autoplay).
  *
  * @param entries - The entries of an IntersectionObserver callback.
  * @returns True when some entry shows enough of the scene.

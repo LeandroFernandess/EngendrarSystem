@@ -4,7 +4,7 @@ const GLB_PATTERN = /\.glb/i;
 const DRACO_PATTERN = /draco/i;
 const VIEWER_CHUNK = /viewer|three/i;
 
-test.describe("orçamento de rede (RF-03, RNF-03)", () => {
+test.describe("orçamento de rede", () => {
   test("home não baixa .glb, draco nem chunk do viewer", async ({ page }) => {
     const urls: string[] = [];
     page.on("request", (request) => urls.push(request.url()));
@@ -58,7 +58,7 @@ test.describe("orçamento de rede (RF-03, RNF-03)", () => {
   });
 });
 
-test.describe("modal 3D (RF-04)", () => {
+test.describe("modal 3D", () => {
   test("abre via card, troca de aba e fecha descartando o canvas", async ({
     page,
   }) => {
@@ -94,7 +94,7 @@ test.describe("modal 3D (RF-04)", () => {
     );
   });
 
-  test("URL direta /projetos/:slug abre o modal (RF-04)", async ({ page }) => {
+  test("URL direta /projetos/:slug abre o modal", async ({ page }) => {
     const listResponse = await page.request.get("/api/projects/");
     const projects = await listResponse.json();
     test.skip(projects.length === 0, "nenhum projeto publicado");

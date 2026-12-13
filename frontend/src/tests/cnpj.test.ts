@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { isValidCnpj, maskCnpj, normalizeCnpj } from "../lib/cnpj";
 
-describe("cnpj (RF-10) — mirrors base.validators", () => {
-  it("accepts the PRD fixtures", () => {
+describe("cnpj — mirrors base.validators", () => {
+  it("accepts the official fixtures", () => {
     expect(isValidCnpj("12.ABC.345/01DE-35")).toBe(true);
     expect(isValidCnpj("70.166.313/0001-08")).toBe(true);
   });

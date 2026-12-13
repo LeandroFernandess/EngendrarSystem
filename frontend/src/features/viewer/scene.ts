@@ -1,6 +1,6 @@
 /**
  * Three.js scene, camera, renderer, lights and controls.
- * Ported from PortfólioEngendrar/features/viewer/scene.js (RF-03).
+ * Ported from PortfólioEngendrar/features/viewer/scene.js.
  * DPR is capped at 1.25 on coarse pointers and 1.75 on fine pointers.
  */
 import * as THREE from "three";

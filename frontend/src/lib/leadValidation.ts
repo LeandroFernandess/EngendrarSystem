@@ -1,5 +1,5 @@
 /**
- * Client-side validation of the "Seja um cliente" form (RF-10) — mirrors
+ * Client-side validation of the "Seja um cliente" form — mirrors
  * `leads/forms.py` exactly; the server stays the source of truth.
  */
 

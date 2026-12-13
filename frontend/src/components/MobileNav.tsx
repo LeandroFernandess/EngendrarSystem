@@ -5,7 +5,7 @@ import { useFocusTrap } from "../hooks/useFocusTrap";
 import ButtonFace from "./ButtonFace";
 
 /**
- * Collapsible navigation for screens < 1024 px (RF-01, RNF-04):
+ * Collapsible navigation for screens < 1024 px:
  * button with aria-expanded, focus moves to the first link when opened,
  * focus is trapped while open, Esc closes and returns focus to the button,
  * and the menu closes on route change.

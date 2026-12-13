@@ -1,5 +1,5 @@
 /**
- * Stand-in for the partnership scene while its chunk loads (RF-15): the same
+ * Stand-in for the partnership scene while its chunk loads: the same
  * bar, legend and stage ratio, so the header does not change size when the
  * scene arrives.
  */

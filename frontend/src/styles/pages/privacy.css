@@ -1,5 +1,5 @@
 /* =============================================================================
-   Privacy policy page (RF-13): the policy text is Markdown rendered on the
+   Privacy policy page: the policy text is Markdown rendered on the
    server, so its elements are styled through the .policy-content container.
    ========================================================================== */
 
@@ -78,7 +78,7 @@
   }
 
   /* --- Tables ---------------------------------------------------------------------------
-     Scroll sideways instead of overflowing at 320 px (reflow, RNF-04). */
+     Scroll sideways instead of overflowing at 320 px (reflow). */
   .policy-content table {
     display: block;
     width: 100%;

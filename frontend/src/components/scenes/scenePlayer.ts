@@ -41,7 +41,7 @@ export interface SceneScript {
 }
 
 /**
- * Drives a 2.5D scene told in steps (RF-03, RF-15): the steps, the autoplay
+ * Drives a 2.5D scene told in steps: the steps, the autoplay
  * and its pauses. The autoplay starts once, when half of the scene is on screen,
  * waits while the cursor or focus is inside, and ends at the last step; any
  * control used by the visitor cancels it. With reduced motion the scene

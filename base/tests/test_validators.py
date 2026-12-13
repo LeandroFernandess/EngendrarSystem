@@ -1,4 +1,4 @@
-"""Field validators ported from the portfolio (RF-08)."""
+"""Field validators ported from the portfolio."""
 
 from django.test import SimpleTestCase
 
@@ -6,7 +6,7 @@ from base import validators
 
 
 class ValidatorsTests(SimpleTestCase):
-    """Field validators ported from the portfolio (RF-08)."""
+    """Field validators ported from the portfolio."""
 
     def test_control_chars_are_detected(self):
         """Control chars are detected."""

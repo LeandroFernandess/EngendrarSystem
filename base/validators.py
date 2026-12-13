@@ -1,8 +1,8 @@
-"""Field validators shared by the contact and lead forms (RF-08, RF-10).
+"""Field validators shared by the contact and lead forms.
 
 Rules ported 1:1 from the portfolio ``api/lib/contact-validation.js`` and
 ``assets/js/shared/validation.js``; messages in pt-BR are part of the
-public contract (section 7.5).
+public contract.
 """
 
 import re
@@ -45,7 +45,7 @@ DISPOSABLE_DOMAINS = frozenset(
 
 
 def has_control_chars(value: str) -> bool:
-    """Check for a control character, U+0000-U+001F or U+007F (RF-08)."""
+    """Check for a control character, U+0000-U+001F or U+007F."""
     return bool(CONTROL_CHARS_RE.search(value))
 
 
@@ -55,7 +55,7 @@ def only_digits(value: str) -> str:
 
 
 def validate_phone_digits(value: str) -> tuple[bool, str]:
-    """Check that the phone has 10 or 11 digits after normalization (RF-08, RF-10)."""
+    """Check that the phone has 10 or 11 digits after normalization."""
     digits = only_digits(value)
     if not digits:
         return False, "Telefone é obrigatório."
@@ -65,7 +65,7 @@ def validate_phone_digits(value: str) -> tuple[bool, str]:
 
 
 def is_disposable_email(email: str) -> bool:
-    """Reject disposable domains and ``{local}.com`` (portfolio rule, RF-08)."""
+    """Reject disposable domains and ``{local}.com`` (portfolio rule)."""
     at = email.rfind("@")
     if at < 0:
         return True
@@ -79,7 +79,7 @@ def is_disposable_email(email: str) -> bool:
 
 
 def validate_contact_email(value: str) -> tuple[bool, str]:
-    """Validate an e-mail: <= 254 chars, lowercase-normalized, not disposable (RF-08)."""
+    """Validate an e-mail: <= 254 chars, lowercase-normalized, not disposable."""
     email = (value or "").strip().lower()
     if not email or len(email) > EMAIL_MAX_LENGTH or not EMAIL_RE.fullmatch(email):
         return False, "E-mail inválido."
@@ -96,7 +96,7 @@ DV2_WEIGHTS = (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
 
 
 def normalize_cnpj(value: str) -> str:
-    """Uppercase a CNPJ and strip ``.`` ``/`` ``-`` and spaces (RF-10)."""
+    """Uppercase a CNPJ and strip ``.`` ``/`` ``-`` and spaces."""
     return _CNPJ_PATTERNS.sub("", (value or "").upper())
 
 
@@ -116,7 +116,7 @@ def _cnpj_check_digit(body: str, weights: tuple[int, ...]) -> str:
 
 
 def validate_cnpj_alphanumeric(value: str) -> tuple[bool, str]:
-    """Validate an alphanumeric CNPJ: 14 chars, body [0-9A-Z], numeric DVs (RF-10).
+    """Validate an alphanumeric CNPJ: 14 chars, body [0-9A-Z], numeric DVs.
 
     Rejects all-same-character strings. Verification digits use module 11
     with character value = ASCII - 48 and the official weight tables.

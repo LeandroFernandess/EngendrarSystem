@@ -1,4 +1,4 @@
-"""vite_assets template tag: dev mode and manifest mode (RF-01, D-02)."""
+"""vite_assets template tag: dev mode and manifest mode (D-02)."""
 
 import json
 import tempfile

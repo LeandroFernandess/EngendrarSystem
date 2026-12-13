@@ -1,4 +1,4 @@
-"""The official services offered by Engendrar (PRD table 1.2, RF-02).
+"""The official services offered by Engendrar.
 
 Static list in display order: the site has no database. ``GET /api/services/``
 and the "Seja um cliente" form read it from here.

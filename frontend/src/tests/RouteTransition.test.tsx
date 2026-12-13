@@ -87,7 +87,7 @@ afterEach(() => {
   Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
 });
 
-describe("route transition (RF-14, RF-01)", () => {
+describe("route transition", () => {
   it("does not animate the first load", () => {
     renderAt("/");
     expect(phase()).toBe("idle");

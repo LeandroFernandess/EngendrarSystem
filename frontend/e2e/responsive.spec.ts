@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 const ROUTES = ["/", "/projetos", "/seja-cliente", "/politica-de-privacidade"];
 const WIDTHS = [320, 360, 390, 768, 1024, 1280, 1920];
 
-test.describe("responsividade (RNF-01)", () => {
+test.describe("responsividade", () => {
   for (const route of ROUTES) {
     for (const width of WIDTHS) {
       test(`sem overflow horizontal: ${route} @ ${width}px`, async ({

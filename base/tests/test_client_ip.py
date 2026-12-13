@@ -1,4 +1,4 @@
-"""Client IP identification and salted hash (RNF-07, RNF-08)."""
+"""Client IP identification and salted hash."""
 
 import hashlib
 
@@ -32,7 +32,7 @@ class GetClientIpTests(SimpleTestCase):
 
 @override_settings(IP_HASH_SALT="test-salt")
 class HashIpTests(SimpleTestCase):
-    """hash_ip: salted SHA-256 of the client IP (RNF-08)."""
+    """hash_ip: salted SHA-256 of the client IP."""
 
     def test_is_a_sha256_hex_digest(self):
         """Is a SHA-256 hex digest."""

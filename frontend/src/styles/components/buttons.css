@@ -1,6 +1,6 @@
 /* =============================================================================
    Buttons: the solid and outline variants, the press feedback shared by every
-   pressable control and the hover with a color change (RF-14). The WhatsApp
+   pressable control and the hover with a color change . The WhatsApp
    buttons live in whatsapp.css and use the same pieces.
 
    Hover: GSAP (hooks/useHoverMotion) brings a fill layer in from the edge the
@@ -8,10 +8,10 @@
    (transform only, no repaint of colors). Each variant names its colors with
    four custom properties:
 
-     --btn-bg        resting background
-     --btn-fg        resting text
-     --btn-fill      color of the fill layer on hover
-     --btn-fg-hover  text color on hover (the rolling copy of the label)
+     --btn-bg resting background
+     --btn-fg resting text
+     --btn-fill color of the fill layer on hover
+     --btn-fg-hover text color on hover (the rolling copy of the label)
 
    Without GSAP (no JavaScript, touch, reduced motion) the same colors swap at
    once through the `html:not([data-fx])` rules at the end.
@@ -185,7 +185,7 @@
      its text, and its copy waits one box below. The room for descenders is
      padding of the text itself, so the window and the text have the same
      height: rolling the text out by 100% of its own box leaves no strip of
-     the resting label in view (RF-14, S12). GSAP sets the transforms. */
+     the resting label in view (S12). GSAP sets the transforms. */
   .btn-fx__fill {
     position: absolute;
     inset: 0;

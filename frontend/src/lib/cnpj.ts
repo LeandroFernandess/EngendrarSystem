@@ -1,5 +1,5 @@
 /**
- * Alphanumeric CNPJ (IN RFB nº 2.229/2024, RF-10) — mirrors
+ * Alphanumeric CNPJ (IN RFB nº 2.229/2024) — mirrors
  * `base.validators.validate_cnpj_alphanumeric` exactly.
  */
 
@@ -8,12 +8,12 @@ const CNPJ_LENGTH = 14;
 const DV1_WEIGHTS = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
 const DV2_WEIGHTS = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
 
-/** Uppercases a CNPJ and strips `.`, `/`, `-` and spaces (RF-10). */
+/** Uppercases a CNPJ and strips `.`, `/`, `-` and spaces . */
 export function normalizeCnpj(value: string): string {
   return (value || "").toUpperCase().replace(CNPJ_MASK_CHARS, "");
 }
 
-/** Applies the progressive `AA.AAA.AAA/AAAA-DV` mask while typing (RF-10). */
+/** Applies the progressive `AA.AAA.AAA/AAAA-DV` mask while typing . */
 export function maskCnpj(value: string): string {
   const chars = normalizeCnpj(value).slice(0, CNPJ_LENGTH);
   const parts = [

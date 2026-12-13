@@ -114,7 +114,7 @@ const FAST = {
   "--duration-scene-badge": "20ms",
 };
 
-describe("AssemblyScene (RF-03)", () => {
+describe("AssemblyScene", () => {
   beforeEach(() => {
     observed = 0;
     vi.stubGlobal("IntersectionObserver", FakeObserver);

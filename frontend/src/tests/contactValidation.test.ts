@@ -5,7 +5,7 @@ import {
   validateContactEmail,
 } from "../lib/contactValidation";
 
-describe("maskPhone (RF-08)", () => {
+describe("maskPhone", () => {
   it.each([
     ["", ""],
     ["31", "(31"],
@@ -23,7 +23,7 @@ describe("maskPhone (RF-08)", () => {
   });
 });
 
-describe("validateContactEmail (RF-08) — mirrors contacts/forms.py", () => {
+describe("validateContactEmail — mirrors contacts/forms.py", () => {
   it("rejects an invalid address", () => {
     expect(validateContactEmail("a@b")).toEqual([false, "E-mail inválido."]);
     expect(validateContactEmail("")).toEqual([false, "E-mail inválido."]);

@@ -3,16 +3,16 @@
    -----------------------------------------------------------------------------
    Every style of the SPA lives under src/styles/; components only reference
    semantic class names (block__element--modifier). Utilities from Tailwind
-   are composed here with @apply, on top of the design tokens (RNF-02).
+   are composed here with @apply, on top of the design tokens.
 
    Import order is cascade order: rules of the same layer and specificity
    that come later win, so files go from generic to specific:
 
-     tokens      Tailwind and the design tokens (@theme)
-     base/       element defaults, focus, global motion
+     tokens Tailwind and the design tokens (@theme)
+     base/ element defaults, focus, global motion
      components/ reusable pieces (typography, buttons, forms, cards, ...)
-     layout/     site frame: shell, header, navigation, footer
-     pages/      one file per route
+     layout/ site frame: shell, header, navigation, footer
+     pages/ one file per route
    ========================================================================== */
 
 @import "./tokens.css";

@@ -62,7 +62,7 @@ interface Options {
 }
 
 /**
- * Animated transition between the public routes (RF-14, RF-01).
+ * Animated transition between the public routes.
  *
  * When the first path segment changes, the old page rises a little and fades
  * out; with the page hidden the new one is rendered, the scroll goes to the
@@ -187,7 +187,7 @@ export function useRouteTransition({
    * Route changes with no animation: scroll and focus at once, but only when
    * the page changes. Inside one page (the project modal opening and closing)
    * the page itself owns the focus, so it can return it to the card that
-   * opened the modal (RF-04).
+   * opened the modal.
    */
   useEffect(() => {
     if (firstRender.current) {

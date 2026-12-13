@@ -19,7 +19,7 @@ function renderAt(initialEntry: string) {
   );
 }
 
-describe("Layout (RF-01)", () => {
+describe("Layout", () => {
   it("renders the skip link before the header, targeting <main>", () => {
     renderAt("/");
     const skipLink = screen.getByRole("link", {

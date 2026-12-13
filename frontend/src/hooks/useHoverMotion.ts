@@ -104,7 +104,7 @@ function hasKeyboardFocus(element: Element): boolean {
  * leaving fast never stacks tweens. When the fill is complete the button gets
  * `data-filled`, which paints its own background and ring in the fill color:
  * the antialiased rounded corner then blends two layers of the same color, and
- * no hairline of the resting color shows (RF-14).
+ * no hairline of the resting color shows.
  */
 function playButton(button: Element, direction: "in" | "out", edge: Edge) {
   const parts = buttonParts(button);
@@ -234,7 +234,7 @@ function playUnderline(link: Element, direction: "in" | "out", side: Edge) {
 
 /**
  * Hover and focus motion of the buttons, of the round controls and of the
- * header and footer links (RF-14, D-16).
+ * header and footer links (D-16).
  *
  * One delegated listener pair on the document serves every `.btn-*` control
  * and nav link, so no call site wires anything. It exists only for devices

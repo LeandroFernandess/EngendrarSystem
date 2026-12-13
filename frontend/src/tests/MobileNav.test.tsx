@@ -20,7 +20,7 @@ function renderNav() {
   );
 }
 
-describe("MobileNav (RF-01, RNF-04)", () => {
+describe("MobileNav", () => {
   it("opens with aria-expanded=true and moves focus to the first link", async () => {
     const user = userEvent.setup();
     renderNav();

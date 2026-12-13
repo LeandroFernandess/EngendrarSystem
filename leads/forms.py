@@ -1,4 +1,4 @@
-"""Lead form with every rule of the RF-10 table (server is the source of truth).
+"""Lead form with every rule of the table (server is the source of truth).
 
 Error messages in pt-BR mirror the front-end validation (``lib/leadValidation.ts``).
 The honeypot field ``website`` returns an identical success without sending anything.
@@ -20,7 +20,7 @@ PHONE_DDD_RE = re.compile(r"^([1-9][1-9])")
 
 
 class LeadForm(forms.Form):
-    """Fields and validations of the /seja-cliente form (RF-10)."""
+    """Fields and validations of the /seja-cliente form."""
 
     cnpj = forms.CharField(required=True, max_length=18)
     legal_name = forms.CharField(required=True, max_length=150)

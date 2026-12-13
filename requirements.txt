@@ -1,4 +1,4 @@
-# Runtime dependencies — pinned (PRD D-01, RNF-16)
+# Runtime dependencies — pinned
 asgiref==3.13.0
 Django==6.1.4
 django-environ==0.14.0

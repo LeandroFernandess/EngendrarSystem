@@ -1,5 +1,5 @@
 /**
- * Viewer contracts shared by cards and the modal (RF-03, RF-04).
+ * Viewer contracts shared by cards and the modal.
  */
 export interface ViewerHandle {
   dispose(): void;

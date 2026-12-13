@@ -1,5 +1,5 @@
 /* =============================================================================
-   WhatsApp (RF-01, RF-09): floating button and inline button, in the app's
+   WhatsApp: floating button and inline button, in the app's
    official green. The number never appears in the HTML (server redirect).
    ========================================================================== */
 
@@ -8,7 +8,7 @@
      Sticky dock at the end of the content: the button follows the screen and
      stops above the footer, with no scroll listener. The dock has the height
      of the button plus its offset and a 1 rem clearance, so at the end of the
-     page the button rests below the last block instead of over it (RF-01). */
+     page the button rests below the last block instead of over it . */
   .whatsapp-dock {
     --float-size: 56px;
     --float-offset: 1rem;
@@ -29,7 +29,7 @@
   }
 
   /* --- Floating button ---------------------------------------------------------------
-     A circle with the same hover as the buttons (RF-14): the dark fill comes
+     A circle with the same hover as the buttons: the dark fill comes
      in from the side the cursor entered, clipped by the circle, and the glyph
      rolls to the green. */
   .whatsapp-float {

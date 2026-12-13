@@ -16,7 +16,7 @@ import {
 } from "./partnershipGeometry";
 
 /**
- * Art of the partnership scene (RF-15): the cycle of the partnership as three
+ * Art of the partnership scene: the cycle of the partnership as three
  * stations (the client's company, the technical demand and Engendrar), the
  * four connectors between them, each numbered with its step, the packages that
  * travel on them and the seal over the client. Original drawing, tokens only.

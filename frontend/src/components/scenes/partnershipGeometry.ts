@@ -1,6 +1,6 @@
 /**
  * Geometry shared by the drawing and the player of the partnership scene
- * (RF-15): the isometric projection, the three stations of the cycle and the
+ * the isometric projection, the three stations of the cycle and the
  * connectors between them, and the outline of the gear, which the player turns
  * by rewriting its points.
  */

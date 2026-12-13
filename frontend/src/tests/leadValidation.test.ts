@@ -27,7 +27,7 @@ const VALID: LeadValues = {
   privacy_consent: true,
 };
 
-describe("leadValidation (RF-10) — mirrors leads/forms.py", () => {
+describe("leadValidation — mirrors leads/forms.py", () => {
   it("accepts a valid lead", () => {
     expect(validateLead(VALID)).toEqual({});
   });

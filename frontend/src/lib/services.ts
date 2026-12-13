@@ -1,7 +1,7 @@
 /**
- * Official services (PRD table 1.2) loaded from GET /api/services/.
+ * Official services loaded from GET /api/services/.
  * When the API is unavailable, the static embedded fallback keeps the
- * section complete and silent (RF-02).
+ * section complete and silent.
  */
 export interface ServiceItem {
   code: string;

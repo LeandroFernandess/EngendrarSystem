@@ -132,7 +132,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("entryEdge (RF-14)", () => {
+describe("entryEdge", () => {
   it.each([
     [102, 124, "left"],
     [298, 124, "right"],
@@ -148,7 +148,7 @@ describe("entryEdge (RF-14)", () => {
   });
 });
 
-describe("hover motion (RF-14)", () => {
+describe("hover motion", () => {
   it("brings the fill from the edge the cursor entered and rolls the label", async () => {
     render(<Page />);
     const button = screen.getByRole("link", { name: "Quero ser cliente" });
@@ -408,7 +408,7 @@ describe("hover motion (RF-14)", () => {
   });
 });
 
-describe("floating WhatsApp button (RF-01, RF-14)", () => {
+describe("floating WhatsApp button", () => {
   it("plays the same fill and rolling glyph as the other buttons", async () => {
     render(<Page />);
     const button = screen.getByRole("link", {
@@ -444,7 +444,7 @@ describe("floating WhatsApp button (RF-01, RF-14)", () => {
   });
 });
 
-describe("round controls (RF-14)", () => {
+describe("round controls", () => {
   /** Parts of a round control that GSAP moves. */
   function dot(name: string) {
     const button = screen.getByRole("button", { name });
@@ -552,7 +552,7 @@ function ruleOf(selector: string): string {
   return match[1];
 }
 
-describe("rolling label clipping window (RF-14)", () => {
+describe("rolling label clipping window", () => {
   it("clips to the text box: the label has no padding of its own", () => {
     expect(ruleOf(".btn-label")).toContain("overflow: hidden");
     expect(ruleOf(".btn-label")).not.toMatch(/padding/);
@@ -587,7 +587,7 @@ describe("rolling label clipping window (RF-14)", () => {
   });
 });
 
-describe("fill covers the border at the end of the hover (RF-14)", () => {
+describe("fill covers the border at the end of the hover", () => {
   it("marks the button as filled when the fill is complete and unmarks it on leave", async () => {
     render(<Page />);
     const button = screen.getByRole("link", { name: "Quero ser cliente" });
@@ -635,7 +635,7 @@ describe("fill covers the border at the end of the hover (RF-14)", () => {
   });
 });
 
-describe("button markup (RF-14)", () => {
+describe("button markup", () => {
   it("wraps the label in ButtonFace wherever a .btn-* class is used", () => {
     const root = path.resolve(
       path.dirname(fileURLToPath(import.meta.url)),

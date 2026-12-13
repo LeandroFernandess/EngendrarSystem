@@ -16,7 +16,7 @@ const [VX, VY, VW, VH] = VIEW;
 const GRID_PAD = 200;
 
 /**
- * 2.5D scene of a real assembly in the header of /projetos (RF-03), after the
+ * 2.5D scene of a real assembly in the header of /projetos , after the
  * client's reference model and drawing: a fixing bracket is built piece by
  * piece (support plate, bracket, rib, bolts with washers and nuts), pulled
  * apart in the exploded view with numbered items, and closes on its technical

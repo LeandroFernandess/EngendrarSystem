@@ -1,8 +1,8 @@
 """Django settings for EngendrarSystem.
 
 Single-file settings configured through environment variables via
-django-environ (PRD D-12, RNF-13). Defaults are safe for local development;
-production startup fails fast when required variables are missing (RNF-13).
+django-environ. Defaults are safe for local development;
+production startup fails fast when required variables are missing.
 
 The site runs without a database: projects and services come from static
 catalogs, and the forms only send e-mail.
@@ -74,7 +74,7 @@ def validate_production_settings(
     email_host_user: str,
     whatsapp_number: str,
 ) -> list[str]:
-    """Return the names of required variables missing in production (RNF-13).
+    """Return the names of required variables missing in production.
 
     Args:
         debug: Whether the site runs in development mode.
@@ -116,7 +116,7 @@ missing = validate_production_settings(
 )
 if missing:
     raise ImproperlyConfigured(
-        f"Missing required environment variables in production: {', '.join(missing)} (RNF-13)"
+        f"Missing required environment variables in production: {', '.join(missing)}"
     )
 
 SECRET_KEY = _secret_key or "dev-insecure-key-change-me"
@@ -281,7 +281,7 @@ SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
 
 
 def build_csp_policy(vite_dev_origin: str | None) -> dict[str, list[str]]:
-    """Build the Content-Security-Policy directives (RNF-05, D-18).
+    """Build the Content-Security-Policy directives (D-18).
 
     The production policy is strict: same-origin only, no inline script or
     style. With the Vite dev server (``DEBUG`` and ``VITE_DEV_MODE``) it also
