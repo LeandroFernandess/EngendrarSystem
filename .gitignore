@@ -41,3 +41,7 @@ Docker_POSTGRES.md
 
 # Local agent workspace
 .superpowers/
+
+# Node server (root)
+node_modules/
+/dist/
