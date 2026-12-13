@@ -1,6 +1,8 @@
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { ConfigError, emailWarnings, loadConfig, missingProductionVariables } from "../config.js";
+import type { Request } from "express";
+import { createToken, csrfFailure } from "../csrf.js";
 import { renderPolicy } from "../policy.js";
 import { cspDirectives, cspHeader } from "../security.js";
 import { csrfToken, makeApp, TEST_ENV } from "./helpers.js";
@@ -102,6 +104,21 @@ describe("security headers", () => {
     expect((await request(app).get("/").set("Host", "engendrar.ind.br")).status).toBe(200);
     expect((await request(app).get("/").set("Host", "www.example.org")).status).toBe(200);
     expect((await request(app).get("/health/").set("Host", "evil.example")).status).toBe(200);
+  });
+
+  it("refuses a latin1 X-CSRFToken of the cookie's length instead of throwing", () => {
+    const config = loadConfig(TEST_ENV);
+    const token = createToken(config.csrfSecret);
+    const req = {
+      method: "POST",
+      headers: {
+        host: "testserver",
+        cookie: `csrftoken=${token}`,
+        "x-csrftoken": "é" + token.slice(1),
+      },
+      socket: {},
+    } as unknown as Request;
+    expect(csrfFailure(req, config)).toBe("token");
   });
 
   it("sets a readable, signed CSRF cookie that is Secure in production", async () => {

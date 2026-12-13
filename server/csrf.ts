@@ -111,8 +111,10 @@ export function csrfFailure(req: Request, config: Config): string | null {
   if (!tokenValid(cookie, config.csrfSecret)) return "cookie";
   const header = req.headers[CSRF_HEADER];
   const token = Array.isArray(header) ? header[0] : header;
-  if (!token || token.length !== cookie!.length) return "token";
-  if (!timingSafeEqual(Buffer.from(token), Buffer.from(cookie!))) return "token";
+  if (!token) return "token";
+  const given = Buffer.from(token);
+  const expected = Buffer.from(cookie!);
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) return "token";
   return null;
 }
 
