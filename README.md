@@ -362,6 +362,6 @@ yet.
 ## Documentation
 
 - [`docs/adr/`](docs/adr/): architecture decision records
-- [`docs/ACCESSIBILITY_REPORT.md`](docs/ACCESSIBILITY_REPORT.md): accessibility audit
-- [`docs/PERFORMANCE_VALIDATION_REPORT.md`](docs/PERFORMANCE_VALIDATION_REPORT.md): Lighthouse measurements
+- [`docs/ACCESSIBILITY_REPORT.md`](docs/ACCESSIBILITY_REPORT.md): accessibility audit (historical baseline; remeasure before citing)
+- [`docs/PERFORMANCE_VALIDATION_REPORT.md`](docs/PERFORMANCE_VALIDATION_REPORT.md): Lighthouse measurements (historical baseline; remeasure before citing)
 - [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md): security review and LGPD checklist

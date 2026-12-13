@@ -362,6 +362,6 @@ escolhida.
 ## Documentação
 
 - [`docs/adr/`](docs/adr/): registros de decisões de arquitetura
-- [`docs/ACCESSIBILITY_REPORT.md`](docs/ACCESSIBILITY_REPORT.md): auditoria de acessibilidade
-- [`docs/PERFORMANCE_VALIDATION_REPORT.md`](docs/PERFORMANCE_VALIDATION_REPORT.md): medições do Lighthouse
+- [`docs/ACCESSIBILITY_REPORT.md`](docs/ACCESSIBILITY_REPORT.md): auditoria de acessibilidade (linha de base histórica; remedir antes de citar)
+- [`docs/PERFORMANCE_VALIDATION_REPORT.md`](docs/PERFORMANCE_VALIDATION_REPORT.md): medições do Lighthouse (linha de base histórica; remedir antes de citar)
 - [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md): revisão de segurança e checklist LGPD

@@ -245,8 +245,8 @@
     border-radius: 50%;
     background: var(--color-surface);
     transition:
-      background-color 0.2s var(--ease-standard),
-      border-color 0.2s var(--ease-standard);
+      background-color var(--duration-state) var(--ease-standard),
+      border-color var(--duration-state) var(--ease-standard);
   }
 
   .ps-step[data-done="true"] .ps-step__dot {

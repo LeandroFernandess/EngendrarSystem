@@ -43,7 +43,7 @@
     border: 3px solid var(--color-border);
     border-top-color: var(--color-fg);
     border-radius: 50%;
-    animation: project-spin 0.9s linear infinite;
+    animation: project-spin var(--duration-viewer-spin) linear infinite;
   }
 
   @keyframes project-spin {

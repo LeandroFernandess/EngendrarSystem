@@ -150,8 +150,8 @@
     font-weight: 400 !important;
     cursor: pointer;
     transition:
-      border-color 0.2s var(--ease-standard),
-      background-color 0.2s var(--ease-standard);
+      border-color var(--duration-state) var(--ease-standard),
+      background-color var(--duration-state) var(--ease-standard);
   }
 
   .choice:hover {
@@ -262,7 +262,7 @@
     display: flex;
     gap: 0.375rem;
     align-items: flex-start;
-    animation: status-in 0.18s var(--ease-out);
+    animation: status-in var(--duration-error-in) var(--ease-out);
   }
 
   .field-error:not(:empty)::before {
@@ -288,7 +288,7 @@
     border-left: 3px solid currentColor;
     border-radius: var(--radius-sm);
     font-weight: 600;
-    animation: status-in 0.22s var(--ease-out);
+    animation: status-in var(--duration-status-in) var(--ease-out);
   }
 
   .form-status[data-kind="success"] {

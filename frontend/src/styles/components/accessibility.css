@@ -16,7 +16,7 @@
     background: var(--color-ink-900);
     color: var(--color-hero-text);
     font-size: 0.9375rem;
-    transition: transform 0.2s var(--ease-out);
+    transition: transform var(--duration-state) var(--ease-out);
   }
 
   .skip-link:focus {

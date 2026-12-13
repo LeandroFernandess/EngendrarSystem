@@ -19,8 +19,8 @@
     transform-box: fill-box;
     transform-origin: center;
     transition:
-      transform 0.2s var(--ease-out),
-      opacity 0.15s var(--ease-out);
+      transform var(--duration-state) var(--ease-out),
+      opacity var(--duration-nav-fade) var(--ease-out);
   }
 
   [aria-expanded="true"] .burger .burger-top {
@@ -40,8 +40,8 @@
   .mobile-nav__panel {
     @apply fixed inset-x-0 top-[var(--spacing-header)] bottom-0 z-30 overflow-y-auto border-t border-border bg-bg px-4 py-6;
     transition:
-      opacity 0.2s var(--ease-out),
-      transform 0.2s var(--ease-out);
+      opacity var(--duration-state) var(--ease-out),
+      transform var(--duration-state) var(--ease-out);
   }
 
   @starting-style {
@@ -58,25 +58,25 @@
 
   .mobile-nav__list > li {
     transition:
-      opacity 0.22s var(--ease-out),
-      transform 0.22s var(--ease-out);
+      opacity var(--duration-nav-close) var(--ease-out),
+      transform var(--duration-nav-close) var(--ease-out);
   }
 
   /* Staggered arrival: 30 ms per item, in navigation order. */
   .mobile-nav__list > li:nth-child(2) {
-    transition-delay: 30ms;
+    transition-delay: calc(var(--delay-nav-item) * 1);
   }
   .mobile-nav__list > li:nth-child(3) {
-    transition-delay: 60ms;
+    transition-delay: calc(var(--delay-nav-item) * 2);
   }
   .mobile-nav__list > li:nth-child(4) {
-    transition-delay: 90ms;
+    transition-delay: calc(var(--delay-nav-item) * 3);
   }
   .mobile-nav__list > li:nth-child(5) {
-    transition-delay: 120ms;
+    transition-delay: calc(var(--delay-nav-item) * 4);
   }
   .mobile-nav__list > li:nth-child(6) {
-    transition-delay: 150ms;
+    transition-delay: calc(var(--delay-nav-item) * 5);
   }
 
   @starting-style {

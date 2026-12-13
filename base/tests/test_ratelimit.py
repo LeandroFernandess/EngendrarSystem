@@ -73,11 +73,16 @@ class CheckRateLimitTests(SimpleTestCase):
         self.assertGreaterEqual(retry_after, 1)
 
     def test_daily_window_blocks_after_its_own_limit(self):
-        """The daily counter blocks when its own limit is reached."""
+        """The daily counter blocks when its own limit is reached.
+
+        With 5/h,2/d, two hits do not exhaust the hourly window, so the block
+        comes from the daily window; its reset can be 1 s to 24 h from now.
+        """
         request = self._request()
         for _ in range(2):
             allowed, _ = check_rate_limit(request, "contact", "5/h,2/d")
             self.assertTrue(allowed)
         allowed, retry_after = check_rate_limit(request, "contact", "5/h,2/d")
         self.assertFalse(allowed)
-        self.assertGreater(retry_after, 3600)
+        self.assertGreaterEqual(retry_after, 1)
+        self.assertLessEqual(retry_after, 86400)

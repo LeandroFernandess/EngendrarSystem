@@ -242,8 +242,6 @@ export function slot(u0: number, u1: number, v: number, r: number): Pt[] {
   return points;
 }
 
-/* --- Dimensions (mm) ---------------------------------------------------------------- */
-
 /** Sizes of the assembly, shared by the scene and the drawing sheet. */
 export const DIM = {
   plate: { x0: -10, x1: 0, y: 75, z0: -170, z1: 100 },

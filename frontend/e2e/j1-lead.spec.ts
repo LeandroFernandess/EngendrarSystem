@@ -44,7 +44,7 @@ test("J1: visita industrial mobile completa até o envio do lead", async ({
   await firstCard.click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("heading", { level: 2 })).toContainText(/./); // title present
+  await expect(dialog.getByRole("heading", { level: 2 })).toContainText(/./);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 

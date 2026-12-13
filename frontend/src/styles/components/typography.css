@@ -43,7 +43,7 @@
     background: linear-gradient(currentColor, currentColor) no-repeat 0 100% /
       100% 1px;
     padding-bottom: 2px;
-    transition: background-size 0.25s var(--ease-out);
+    transition: background-size var(--duration-hover-out) var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
