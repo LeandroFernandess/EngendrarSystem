@@ -1018,13 +1018,20 @@ test.describe("INP de laboratório do modal e dos controles novos", () => {
       () =>
         (window as unknown as { __events: Array<[string, number]> }).__events,
     );
-    const worst = events.reduce(
+    // Event Timing also reports pointerenter/leave/out; INP only considers
+    // interaction events. Measuring all of them made a hover-driven
+    // `pointerleave` fail the interaction budget without representing an INP.
+    const interactionEvents = events.filter(([name]) =>
+      ["pointerdown", "pointerup", "click", "keydown", "keyup"].includes(name),
+    );
+    expect(interactionEvents.length).toBeGreaterThan(0);
+    const worst = interactionEvents.reduce(
       (max, [, duration]) => Math.max(max, duration),
       0,
     );
-    const top = [...events].sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const top = [...interactionEvents].sort((a, b) => b[1] - a[1]).slice(0, 6);
     console.log(
-      `INP-LAB-S11 (CPU 4×): maior duração ${Math.round(worst)} ms em ${events.length} eventos; os seis maiores: ${JSON.stringify(top)}`,
+      `INP-LAB-S11 (CPU 4×): maior duração ${Math.round(worst)} ms em ${interactionEvents.length} interações; os seis maiores: ${JSON.stringify(top)}`,
     );
     expect(worst).toBeLessThanOrEqual(200);
     await client.send("Emulation.setCPUThrottlingRate", { rate: 1 });
