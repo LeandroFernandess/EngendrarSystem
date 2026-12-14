@@ -3,9 +3,9 @@ import PageHeader from "../components/PageHeader";
 
 /**
  * Privacy policy page . The Markdown file in `docs/` is the single
- * source of the text; the server renders it to HTML (Python `markdown`)
+ * source of the text; the Node server renders it to HTML with `marked`
  * and exposes it with the published version stamp at /api/privacy-policy/.
- * Publication is conditioned on the DP-08 legal review (see docs/ header).
+ * Publication is conditioned on the DP-08 legal review.
  */
 
 interface PolicyResponse {

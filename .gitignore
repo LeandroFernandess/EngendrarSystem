@@ -36,7 +36,7 @@ PRD.md
 # Original hero photo (D-17): only the generated variants are versioned
 /assets/source/
 
-# Vercel CLI link metadata (the demo/ snapshot itself is versioned)
+# Vercel CLI link metadata (the demo snapshot is no longer versioned)
 .vercel/
 
 # Local record of the removed infrastructure (kept out of the repository)
