@@ -382,9 +382,9 @@ Node.js Web App (Express preset, Node 24, build command `build`, entry file
 `dist/server/index.js`), with the variables set in the hPanel.
 
 > **Go-live blocker:** the privacy policy is a v1.1 draft under legal review
-> (DP-08) and still has `[PREENCHER]` fields. Production publication remains
-> blocked until the review and the fields are completed. After any text change,
-> bump `PRIVACY_POLICY_VERSION` before publishing.
+> (DP-08). Production publication remains blocked until that review is
+> completed. After any text change, bump `PRIVACY_POLICY_VERSION` before
+> publishing.
 
 ## Documentation
 
