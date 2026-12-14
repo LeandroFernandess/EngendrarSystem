@@ -97,7 +97,6 @@ ignored by Git: recover it with `git checkout 00fc6fe -- BACKUP`.
 ├── pages/static/pages/hero/  generated hero variants
 ├── projects/                 static catalog (catalog.json)
 │   └── static/projects/      project images and 3D files
-├── scripts/                  Lighthouse checks
 ├── server/                   Express + TypeScript server
 │   ├── emails/               notification e-mail templates and their CSS
 │   ├── routes/               API, SEO and shell routes

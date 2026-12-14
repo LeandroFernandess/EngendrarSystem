@@ -100,7 +100,6 @@ ignorada pelo Git: recupere com `git checkout 00fc6fe -- BACKUP`.
 ├── pages/static/pages/hero/  variantes geradas do hero
 ├── projects/                 catálogo estático (catalog.json)
 │   └── static/projects/      imagens e arquivos 3D dos projetos
-├── scripts/                  checagens do Lighthouse
 ├── server/                   servidor Express + TypeScript
 │   ├── emails/               modelos dos e-mails de notificação e o CSS deles
 │   ├── routes/               rotas da API, de SEO e do shell
