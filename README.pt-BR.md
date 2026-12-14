@@ -222,7 +222,7 @@ cache imutável.
 | `npm run build` | Compila o servidor (`tsc`) e gera o front-end; nunca inicia o servidor |
 | `npm start` | Roda `dist/server/index.js` na `PORT` |
 | `npm run dev` | Servidor com recarga (`tsx watch`) |
-| `npm test` | Suíte do servidor (Vitest + Supertest, com as fixtures de paridade do Django) |
+| `npm test` | Suíte do servidor (Vitest + Supertest, com as fixtures de paridade do Django); rode antes `npm run build`: os testes do shell e dos estáticos leem o `frontend/dist` |
 | `npm run typecheck` | Tipos do servidor, testes incluídos |
 | `npm run lint` | ESLint do servidor, com as regras TSDoc |
 | `npm run format:check` | Prettier do servidor (`format` reescreve os arquivos) |
@@ -384,10 +384,10 @@ Toda regra de negócio tem ao menos um teste automatizado:
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda no Node 24 a cada
 push e pull request:
 
-1. Servidor: `tsc`, ESLint, Prettier, Vitest, `npm run build` e um start de
+1. Servidor: `tsc`, ESLint, Prettier, `npm run build`, Vitest e um start de
    produção sondado em `/health/`.
 2. Front-end: Prettier, ESLint, `tsc`, Vitest e `vite build`.
-3. Playwright contra o servidor Node.
+3. Playwright contra o servidor Node (Chromium e WebKit).
 4. Checagem de que o servidor nunca referencia `BACKUP/` nem Python.
 5. Varredura de segredos com gitleaks e `npm audit` das dependências de runtime.
 

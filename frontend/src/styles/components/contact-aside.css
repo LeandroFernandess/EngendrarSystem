@@ -20,7 +20,9 @@
     @apply mt-3 text-hero-text-muted;
   }
 
+  /* Below 640 px the panel leaves 280 px for the button: a narrower inline
+     padding keeps "Conversar pelo WhatsApp" on one line in Arial too. */
   .contact-aside__cta {
-    @apply mt-6 w-full;
+    @apply mt-6 w-full px-4 sm:px-[1.625rem];
   }
 }

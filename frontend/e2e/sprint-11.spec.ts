@@ -917,32 +917,46 @@ test.describe("WhatsApp flutuante: folga e primeira dobra", () => {
   }
 });
 
+/**
+ * The site uses the system sans (Helvetica Neue on Apple, Arial on Windows,
+ * Roboto on Android): the labels are also checked in Arial, the widest of
+ * the three, so a Mac run catches what a Windows or Linux one would.
+ */
+const LABEL_FONTS = [null, "Arial"] as const;
+
 test.describe("rótulos de botão numa linha", () => {
   for (const width of [360, 390, 768]) {
-    test(`nenhum rótulo quebra em duas linhas @ ${width}px`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 800 });
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      const wrapped: string[] = [];
-      for (const route of ROUTES) {
-        await page.goto(route);
-        await page.waitForLoadState("networkidle");
-        const found = await page.evaluate(() =>
-          Array.from(
-            document.querySelectorAll<HTMLElement>(
-              "main .btn-label__text, .mobile-nav .btn-label__text",
-            ),
-          )
-            .filter((label) => label.getBoundingClientRect().width > 0)
-            .filter((label) => label.getClientRects().length > 0)
-            .filter((label) => label.getBoundingClientRect().height > 30)
-            .map((label) => label.textContent?.trim() ?? ""),
-        );
-        wrapped.push(...found.map((text) => `${route}: ${text}`));
-      }
-      expect(wrapped).toEqual([]);
-    });
+    for (const font of LABEL_FONTS) {
+      test(`nenhum rótulo quebra em duas linhas @ ${width}px${font ? ` (${font})` : ""}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        const wrapped: string[] = [];
+        for (const route of ROUTES) {
+          await page.goto(route);
+          await page.waitForLoadState("networkidle");
+          if (font) {
+            await page.addStyleTag({
+              content: `:root { --font-sans: "${font}", sans-serif; } body { font-family: "${font}", sans-serif; }`,
+            });
+          }
+          const found = await page.evaluate(() =>
+            Array.from(
+              document.querySelectorAll<HTMLElement>(
+                "main .btn-label__text, .mobile-nav .btn-label__text",
+              ),
+            )
+              .filter((label) => label.getBoundingClientRect().width > 0)
+              .filter((label) => label.getClientRects().length > 0)
+              .filter((label) => label.getBoundingClientRect().height > 30)
+              .map((label) => label.textContent?.trim() ?? ""),
+          );
+          wrapped.push(...found.map((text) => `${route}: ${text}`));
+        }
+        expect(wrapped).toEqual([]);
+      });
+    }
   }
 });
 

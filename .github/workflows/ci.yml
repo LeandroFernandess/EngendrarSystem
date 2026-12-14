@@ -26,11 +26,12 @@ jobs:
         run: npm run lint
       - name: Prettier
         run: npm run format:check
-      - name: Vitest (server)
-        run: npm test
       # The same command the Hostinger runs; it must finish without starting the server.
       - name: npm run build
         run: npm run build
+      # After the build: the shell and static-file tests read frontend/dist.
+      - name: Vitest (server)
+        run: npm test
       - name: Start in production mode and probe /health/
         env:
           NODE_ENV: production
@@ -95,8 +96,9 @@ jobs:
           npm --prefix frontend ci
       - name: vite build
         run: npm --prefix frontend run build
-      - name: Install Chromium
-        run: npx --prefix frontend playwright install --with-deps chromium
+      # Chromium for the desktop and Pixel 7 projects, WebKit for desktop-webkit and iPhone 13.
+      - name: Install browsers
+        run: npx --prefix frontend playwright install --with-deps chromium webkit
       - name: Playwright
         run: npm run test:e2e
       - uses: actions/upload-artifact@v4
