@@ -79,8 +79,7 @@ ignored by Git: recover it with `git checkout 00fc6fe -- BACKUP`.
 │   └── static/               copied build assets
 ├── docs/                     deployment, environment variables, reports and ADRs
 │   ├── adr/                  architecture decision records
-│   ├── revisao/              historical policy material (not served)
-│   └── screenshots/          visual evidence
+│   └── revisao/              historical policy material (not served)
 ├── frontend/                 React/Vite SPA
 │   ├── e2e/                  Playwright specs
 │   ├── public/               Draco decoder and e-mail brand assets

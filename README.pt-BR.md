@@ -82,8 +82,7 @@ ignorada pelo Git: recupere com `git checkout 00fc6fe -- BACKUP`.
 │   └── static/               arquivos copiados do build
 ├── docs/                     deploy, variáveis de ambiente, relatórios e ADRs
 │   ├── adr/                  registros de decisão de arquitetura
-│   ├── revisao/              material histórico da política (não servido)
-│   └── screenshots/          evidências visuais
+│   └── revisao/              material histórico da política (não servido)
 ├── frontend/                 SPA React/Vite
 │   ├── e2e/                  specs do Playwright
 │   ├── public/               decodificador Draco e marca do e-mail
