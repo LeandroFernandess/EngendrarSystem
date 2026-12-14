@@ -358,8 +358,9 @@ Every business rule has at least one automated test:
   a clean console (no error, warning or CSP violation), the animated project
   modal, the mobile menu box, the clearance of the floating WhatsApp button and
   a lab INP check with the CPU throttled 4x. The timing checks depend on a
-  quiet CPU; a full run with `--workers=2` can flake, so isolate the failing
-  spec with `cd frontend && npx playwright test <spec> --workers=1`. Playwright
+  quiet CPU; CI runs the suite serially, and a local full run with
+  `--workers=2` can flake, so isolate the failing spec with
+  `cd frontend && npx playwright test <spec> --workers=1`. Playwright
   starts the Node server on its own (synthetic settings, in-memory e-mail);
   build the front end first with `npm --prefix frontend run build`.
 

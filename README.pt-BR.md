@@ -363,8 +363,9 @@ Toda regra de negócio tem ao menos um teste automatizado:
   limpo (sem erro, aviso nem violação de CSP), o modal de projeto animado, a
   caixa do menu mobile, a folga do botão flutuante de WhatsApp e uma checagem de
   INP de laboratório com a CPU 4x mais lenta. As checagens de tempo dependem
-  de uma CPU livre; uma execução completa com `--workers=2` pode oscilar, então
-  isole a spec com `cd frontend && npx playwright test <spec> --workers=1`.
+  de uma CPU livre; o CI roda a suíte em série, e uma execução completa local
+  com `--workers=2` pode oscilar, então isole a spec com
+  `cd frontend && npx playwright test <spec> --workers=1`.
   O Playwright sobe o servidor Node sozinho (configuração sintética, e-mail em
   memória); gere antes o build com `npm --prefix frontend run build`.
 

@@ -20,6 +20,8 @@ export default defineConfig({
   testDir: "./e2e",
   timeout: 30_000,
   retries: 0,
+  // Timing assertions need a quiet runner; CI runs the suite serially.
+  workers: process.env.CI ? 1 : undefined,
   use: {
     baseURL: `http://localhost:${port}`,
     trace: "retain-on-failure",
