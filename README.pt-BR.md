@@ -387,10 +387,9 @@ O app não tem estado (sem banco, sem uploads). A produção é um Web App Node.
 da Hostinger (preset Express, Node 24, comando de build `build`, entry file
 `dist/server/index.js`), com as variáveis no hPanel.
 
-> **Bloqueio do go-live:** a política de privacidade é um rascunho v1.1 em
-> revisão jurídica (DP-08). A publicação em produção continua bloqueada até a
-> conclusão dessa revisão. Depois de qualquer mudança no texto, atualize
-> `PRIVACY_POLICY_VERSION` antes de publicar.
+> **Política de privacidade:** a v1.1 foi aprovada na revisão jurídica
+> (DP-08) e está pronta para publicação. Depois de qualquer mudança no texto,
+> atualize `PRIVACY_POLICY_VERSION` antes de publicar.
 
 ## Documentação
 

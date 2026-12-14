@@ -177,4 +177,4 @@ Engendrar Soluções Mecânicas Ltda — CNPJ 70.166.313/0001-08 — Cataguases/
 - ANPD — Guia orientativo Cookies e Proteção de Dados Pessoais.
 - ANPD — Resoluções CD/ANPD nº 2/2022, nº 15/2024 e nº 19/2024: <https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd>
 
-Revisão documental de 11/12/2026. Não constitui parecer jurídico nem certificação de conformidade. As validações acima foram feitas no código desta versão; não houve alteração de serviços externos.
+Revisão documental de 11/12/2026; aprovação jurídica registrada em 14/12/2026. As validações acima foram feitas no código desta versão; não houve alteração de serviços externos.
