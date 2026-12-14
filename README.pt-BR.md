@@ -75,8 +75,8 @@ ignorada pelo Git: recupere com `git checkout 00fc6fe -- BACKUP`.
 ├── .github/workflows/        CI: tipos, lint, testes, build, E2E, segredos e auditoria
 ├── BACKUP/                   código legado local (ignorado pelo Git, commit 00fc6fe)
 │   └── legacy-django/        o antigo back-end Django e os testes dele
-├── docs/                     deploy, variáveis de ambiente e ADRs
-│   └── adr/                  registros de decisão de arquitetura
+├── docs/                     fonte pública da política de privacidade
+│   └── politica-de-privacidade.md
 ├── frontend/                 SPA React/Vite
 │   ├── e2e/                  specs do Playwright
 │   ├── public/               decodificador Draco e marca do e-mail
@@ -133,8 +133,7 @@ cp .env.example .env
 
 Preencha os valores. O `.env` nunca é commitado; o `.env.example` só tem
 marcadores. O servidor só lê o `.env` fora de produção; na Hostinger todos os
-valores ficam no hPanel. Cada variável está descrita em
-[`docs/env-vars.md`](docs/env-vars.md).
+valores ficam no hPanel.
 
 ### E-mail (Resend)
 
@@ -157,8 +156,8 @@ O `mail:test` mostra o backend, o host e o remetente, e termina com código
 diferente de zero e o erro do provedor quando falha. A chave e a senha do SMTP
 nunca aparecem na saída nem nos logs. No start, o servidor avisa quando a chave
 convive com um backend que não é SMTP ou com um remetente de provedor gratuito.
-Veja [`docs/adr/0006-email-resend.md`](docs/adr/0006-email-resend.md) para os
-registros de DNS e a conferência da entrega.
+Configure os registros de DNS na Resend e use `npm run mail:test` para conferir
+a entrega.
 
 ### 2. Instalar
 
@@ -281,7 +280,7 @@ nem estilo inline). Com o servidor do Vite (fora de produção e `VITE_DEV_MODE=
 a política também aceita a origem do servidor, o websocket e um nonce por
 requisição, e o console do navegador fica limpo enquanto você desenvolve;
 `'unsafe-inline'` nunca entra. Quem monta a política é `cspDirectives`, em
-`server/security.ts`, e o [ADR-0005](docs/adr/0005-dev-csp.md) explica a decisão.
+A política é montada por `cspDirectives`, em `server/security.ts`.
 
 A foto do hero da home não está no repositório (só as variantes). Os recortes
 AVIF/WebP e o `manifest.json` ficam em `pages/static/pages/hero/` (150 KiB por
@@ -387,9 +386,6 @@ O app não tem estado (sem banco, sem uploads). A produção é um Web App Node.
 da Hostinger (preset Express, Node 24, comando de build `build`, entry file
 `dist/server/index.js`), com as variáveis no hPanel.
 
-- [`docs/deploy.md`](docs/deploy.md): a configuração da Hostinger
-- [`docs/env-vars.md`](docs/env-vars.md): variáveis de ambiente
-
 > **Bloqueio do go-live:** a política de privacidade é um rascunho v1.1 em
 > revisão jurídica (DP-08) e ainda tem campos `[PREENCHER]`. A publicação em
 > produção continua bloqueada até a revisão e o preenchimento dos campos.
@@ -398,4 +394,4 @@ da Hostinger (preset Express, Node 24, comando de build `build`, entry file
 
 ## Documentação
 
-- [`docs/adr/`](docs/adr/): registros de decisões de arquitetura
+- [`docs/politica-de-privacidade.md`](docs/politica-de-privacidade.md): fonte pública servida por `/api/privacy-policy/`

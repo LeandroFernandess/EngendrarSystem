@@ -72,8 +72,8 @@ ignored by Git: recover it with `git checkout 00fc6fe -- BACKUP`.
 ├── .github/workflows/        CI: types, lint, tests, build, E2E, secret scan and audit
 ├── BACKUP/                   local frozen legacy code (ignored by Git, commit 00fc6fe)
 │   └── legacy-django/        the former Django back end and its tests
-├── docs/                     deployment, environment variables and ADRs
-│   └── adr/                  architecture decision records
+├── docs/                     public privacy policy source
+│   └── politica-de-privacidade.md
 ├── frontend/                 React/Vite SPA
 │   ├── e2e/                  Playwright specs
 │   ├── public/               Draco decoder and e-mail brand assets
@@ -130,8 +130,7 @@ cp .env.example .env
 
 Fill in the values. `.env` is never committed; `.env.example` holds
 placeholders only. The server reads `.env` only outside production; on the
-Hostinger every value is set in the hPanel. Every variable is described in
-[`docs/env-vars.md`](docs/env-vars.md).
+Hostinger every value is set in the hPanel.
 
 ### E-mail delivery (Resend)
 
@@ -154,9 +153,8 @@ npm run mail:test -- contato.engendrar@gmail.com
 `mail:test` prints the backend, the host and the sender, and exits with a
 non-zero code and the provider's error on failure. The key and the SMTP
 password never appear in the output or the logs. At start, the server warns
-about a key set with a non-SMTP backend or a free-provider sender. See
-[`docs/adr/0006-email-resend.md`](docs/adr/0006-email-resend.md) for the DNS
-records and the delivery check.
+about a key set with a non-SMTP backend or a free-provider sender. Configure
+the DNS records in Resend and use `npm run mail:test` for the delivery check.
 
 ### 2. Install
 
@@ -299,8 +297,7 @@ inline script or style). With the Vite dev server (outside production and
 `VITE_DEV_MODE=true`) the policy also allows the dev server origin, its
 websocket and a per-request nonce, so the browser console stays clean while
 you develop; `'unsafe-inline'` is never added. `cspDirectives` in
-`server/security.ts` builds it and [ADR-0005](docs/adr/0005-dev-csp.md) explains
-it.
+`server/security.ts` builds it.
 
 The home hero photo is not in the repository (only its variants are). The
 AVIF/WebP crops and `manifest.json` live in `pages/static/pages/hero/` (150 KiB
@@ -384,9 +381,6 @@ The app is stateless (no database, no uploads). Production is a Hostinger
 Node.js Web App (Express preset, Node 24, build command `build`, entry file
 `dist/server/index.js`), with the variables set in the hPanel.
 
-- [`docs/deploy.md`](docs/deploy.md): the Hostinger setup
-- [`docs/env-vars.md`](docs/env-vars.md): environment variables
-
 > **Go-live blocker:** the privacy policy is a v1.1 draft under legal review
 > (DP-08) and still has `[PREENCHER]` fields. Production publication remains
 > blocked until the review and the fields are completed. After any text change,
@@ -394,4 +388,4 @@ Node.js Web App (Express preset, Node 24, build command `build`, entry file
 
 ## Documentation
 
-- [`docs/adr/`](docs/adr/): architecture decision records
+- [`docs/politica-de-privacidade.md`](docs/politica-de-privacidade.md): public policy source served by `/api/privacy-policy/`
