@@ -58,7 +58,7 @@ and commit messages are in English.
 | Front end | React 19, TypeScript, Vite 8, Tailwind CSS 4, Three.js |
 | Tests | Vitest + Supertest (server), Vitest (front end), Playwright, axe-core |
 | Quality | Prettier, ESLint with TSDoc rules, `tsc` strict |
-| Hosting | Hostinger Node.js Web App (Express preset); Vercel for the demo |
+| Hosting | Hostinger Node.js Web App (Express preset) |
 | Continuous integration | GitHub Actions |
 
 The previous Django back end was frozen in `BACKUP/legacy-django/` for
@@ -72,23 +72,16 @@ ignored by Git: recover it with `git checkout 00fc6fe -- BACKUP`.
 ├── .github/workflows/        CI: types, lint, tests, build, E2E, secret scan and audit
 ├── BACKUP/                   local frozen legacy code (ignored by Git, commit 00fc6fe)
 │   └── legacy-django/        the former Django back end and its tests
-├── demo/                     static snapshot published by the Vercel demo
-│   ├── _demo/                captured API payloads
-│   ├── _pages/               captured HTML routes
-│   ├── api/                  demo serverless functions
-│   └── static/               copied build assets
 ├── docs/                     deployment, environment variables, reports and ADRs
 │   ├── adr/                  architecture decision records
 │   └── revisao/              historical policy material (not served)
 ├── frontend/                 React/Vite SPA
 │   ├── e2e/                  Playwright specs
 │   ├── public/               Draco decoder and e-mail brand assets
-│   ├── scripts/              demo-function and e-mail-mark builders
 │   └── src/
 │       ├── app/              routes and global layout
 │       ├── components/       UI components
 │       │   └── scenes/       2.5D scenes
-│       ├── demo/             Vercel demo functions and lead e-mail HTML
 │       ├── features/         project previews and the 3D viewer
 │       │   ├── projects/
 │       │   └── viewer/
@@ -393,15 +386,14 @@ The app is stateless (no database, no uploads). Production is a Hostinger
 Node.js Web App (Express preset, Node 24, build command `build`, entry file
 `dist/server/index.js`), with the variables set in the hPanel.
 
-- [`docs/deploy.md`](docs/deploy.md): the Hostinger setup, and the Vercel demo
+- [`docs/deploy.md`](docs/deploy.md): the Hostinger setup
 - [`docs/env-vars.md`](docs/env-vars.md): environment variables
 - [`docs/migracao-hostinger-node.md`](docs/migracao-hostinger-node.md): the Django → Node migration plan and its record
 
 > **Go-live blocker:** the privacy policy is a v1.1 draft under legal review
-> (DP-08) and still has `[PREENCHER]` fields. The demo serves it for visual
-> validation only; production publication remains blocked until the review and
-> the fields are completed. After any text change, bump
-> `PRIVACY_POLICY_VERSION` before publishing.
+> (DP-08) and still has `[PREENCHER]` fields. Production publication remains
+> blocked until the review and the fields are completed. After any text change,
+> bump `PRIVACY_POLICY_VERSION` before publishing.
 
 ## Documentation
 

@@ -61,7 +61,7 @@ mensagens de commit são em inglês.
 | Front-end | React 19, TypeScript, Vite 8, Tailwind CSS 4, Three.js |
 | Testes | Vitest + Supertest (servidor), Vitest (front-end), Playwright, axe-core |
 | Qualidade | Prettier, ESLint com regras TSDoc, `tsc` strict |
-| Hospedagem | Web App Node.js da Hostinger (preset Express); Vercel para a demo |
+| Hospedagem | Web App Node.js da Hostinger (preset Express) |
 | Integração contínua | GitHub Actions |
 
 O back-end Django anterior foi congelado em `BACKUP/legacy-django/` apenas
@@ -75,23 +75,16 @@ ignorada pelo Git: recupere com `git checkout 00fc6fe -- BACKUP`.
 ├── .github/workflows/        CI: tipos, lint, testes, build, E2E, segredos e auditoria
 ├── BACKUP/                   código legado local (ignorado pelo Git, commit 00fc6fe)
 │   └── legacy-django/        o antigo back-end Django e os testes dele
-├── demo/                     retrato estático publicado pela demo na Vercel
-│   ├── _demo/                payloads capturados da API
-│   ├── _pages/               rotas HTML capturadas
-│   ├── api/                  funções serverless da demo
-│   └── static/               arquivos copiados do build
 ├── docs/                     deploy, variáveis de ambiente, relatórios e ADRs
 │   ├── adr/                  registros de decisão de arquitetura
 │   └── revisao/              material histórico da política (não servido)
 ├── frontend/                 SPA React/Vite
 │   ├── e2e/                  specs do Playwright
 │   ├── public/               decodificador Draco e marca do e-mail
-│   ├── scripts/              geradores das funções da demo e da marca do e-mail
 │   └── src/
 │       ├── app/              rotas e layout global
 │       ├── components/       componentes de interface
 │       │   └── scenes/       cenas 2.5D
-│       ├── demo/             funções da demo na Vercel e HTML do e-mail de lead
 │       ├── features/         prévias de projetos e o visualizador 3D
 │       │   ├── projects/
 │       │   └── viewer/
@@ -396,15 +389,15 @@ O app não tem estado (sem banco, sem uploads). A produção é um Web App Node.
 da Hostinger (preset Express, Node 24, comando de build `build`, entry file
 `dist/server/index.js`), com as variáveis no hPanel.
 
-- [`docs/deploy.md`](docs/deploy.md): a configuração da Hostinger e a demo da Vercel
+- [`docs/deploy.md`](docs/deploy.md): a configuração da Hostinger
 - [`docs/env-vars.md`](docs/env-vars.md): variáveis de ambiente
 - [`docs/migracao-hostinger-node.md`](docs/migracao-hostinger-node.md): o plano de migração Django → Node e o registro dela
 
 > **Bloqueio do go-live:** a política de privacidade é um rascunho v1.1 em
-> revisão jurídica (DP-08) e ainda tem campos `[PREENCHER]`. A demo a serve
-> apenas para validação visual; a publicação em produção continua bloqueada até
-> a revisão e o preenchimento dos campos. Depois de qualquer mudança no texto,
-> atualize `PRIVACY_POLICY_VERSION` antes de publicar.
+> revisão jurídica (DP-08) e ainda tem campos `[PREENCHER]`. A publicação em
+> produção continua bloqueada até a revisão e o preenchimento dos campos.
+> Depois de qualquer mudança no texto, atualize `PRIVACY_POLICY_VERSION` antes
+> de publicar.
 
 ## Documentação
 

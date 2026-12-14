@@ -1,7 +1,7 @@
 /**
  * Official Engendrar symbol (helmet with a gear), as SVG path data. Shared by
  * the site (`components/BrandMark.tsx`) and the PNG of the team e-mail
- * (`scripts/render-email-mark.mjs`), since e-mail clients do not show SVG.
+ * (`frontend/public/email/brand-mark.png`), since e-mail clients do not show SVG.
  */
 
 /** View box of the symbol: x, y, width (363) and height (392). */
