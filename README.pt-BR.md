@@ -75,9 +75,8 @@ ignorada pelo Git: recupere com `git checkout 00fc6fe -- BACKUP`.
 ├── .github/workflows/        CI: tipos, lint, testes, build, E2E, segredos e auditoria
 ├── BACKUP/                   código legado local (ignorado pelo Git, commit 00fc6fe)
 │   └── legacy-django/        o antigo back-end Django e os testes dele
-├── docs/                     deploy, variáveis de ambiente, relatórios e ADRs
-│   ├── adr/                  registros de decisão de arquitetura
-│   └── revisao/              material histórico da política (não servido)
+├── docs/                     deploy, variáveis de ambiente e ADRs
+│   └── adr/                  registros de decisão de arquitetura
 ├── frontend/                 SPA React/Vite
 │   ├── e2e/                  specs do Playwright
 │   ├── public/               decodificador Draco e marca do e-mail
@@ -390,7 +389,6 @@ da Hostinger (preset Express, Node 24, comando de build `build`, entry file
 
 - [`docs/deploy.md`](docs/deploy.md): a configuração da Hostinger
 - [`docs/env-vars.md`](docs/env-vars.md): variáveis de ambiente
-- [`docs/migracao-hostinger-node.md`](docs/migracao-hostinger-node.md): o plano de migração Django → Node e o registro dela
 
 > **Bloqueio do go-live:** a política de privacidade é um rascunho v1.1 em
 > revisão jurídica (DP-08) e ainda tem campos `[PREENCHER]`. A publicação em
@@ -401,6 +399,3 @@ da Hostinger (preset Express, Node 24, comando de build `build`, entry file
 ## Documentação
 
 - [`docs/adr/`](docs/adr/): registros de decisões de arquitetura
-- [`docs/ACCESSIBILITY_REPORT.md`](docs/ACCESSIBILITY_REPORT.md): auditoria de acessibilidade (linha de base histórica; remedir antes de citar)
-- [`docs/PERFORMANCE_VALIDATION_REPORT.md`](docs/PERFORMANCE_VALIDATION_REPORT.md): medições do Lighthouse (linha de base histórica; remedir antes de citar)
-- [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md): revisão de segurança e checklist LGPD

@@ -72,9 +72,8 @@ ignored by Git: recover it with `git checkout 00fc6fe -- BACKUP`.
 ├── .github/workflows/        CI: types, lint, tests, build, E2E, secret scan and audit
 ├── BACKUP/                   local frozen legacy code (ignored by Git, commit 00fc6fe)
 │   └── legacy-django/        the former Django back end and its tests
-├── docs/                     deployment, environment variables, reports and ADRs
-│   ├── adr/                  architecture decision records
-│   └── revisao/              historical policy material (not served)
+├── docs/                     deployment, environment variables and ADRs
+│   └── adr/                  architecture decision records
 ├── frontend/                 React/Vite SPA
 │   ├── e2e/                  Playwright specs
 │   ├── public/               Draco decoder and e-mail brand assets
@@ -387,7 +386,6 @@ Node.js Web App (Express preset, Node 24, build command `build`, entry file
 
 - [`docs/deploy.md`](docs/deploy.md): the Hostinger setup
 - [`docs/env-vars.md`](docs/env-vars.md): environment variables
-- [`docs/migracao-hostinger-node.md`](docs/migracao-hostinger-node.md): the Django → Node migration plan and its record
 
 > **Go-live blocker:** the privacy policy is a v1.1 draft under legal review
 > (DP-08) and still has `[PREENCHER]` fields. Production publication remains
@@ -397,6 +395,3 @@ Node.js Web App (Express preset, Node 24, build command `build`, entry file
 ## Documentation
 
 - [`docs/adr/`](docs/adr/): architecture decision records
-- [`docs/ACCESSIBILITY_REPORT.md`](docs/ACCESSIBILITY_REPORT.md): accessibility audit (historical baseline; remeasure before citing)
-- [`docs/PERFORMANCE_VALIDATION_REPORT.md`](docs/PERFORMANCE_VALIDATION_REPORT.md): Lighthouse measurements (historical baseline; remeasure before citing)
-- [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md): security review and LGPD checklist
